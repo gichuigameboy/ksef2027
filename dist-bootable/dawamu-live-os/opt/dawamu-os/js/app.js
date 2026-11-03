@@ -859,15 +859,319 @@ function startDawamuOS() {
   if (!desktopShellListenersBound) {
     desktopShellListenersBound = true;
 
-    // Desktop Icons Click Handler & Drag-and-Drop (Windows Style)
+    // Desktop Grid & Drag-and-Drop System
+    const GRID_X = 20;
+    const GRID_Y = 20;
+    const CELL_W = 92;
+    const CELL_H = 98;
+
+    let currentDraggedIcon = null;
+    let dragOffsetX = 0;
+    let dragOffsetY = 0;
+
     const desktopIconsContainer = document.getElementById('desktop-icons');
+    const desktopCanvas = document.getElementById('desktop');
+
+    // Prevent accidental browser navigation on global file drag and drop
+    window.addEventListener('dragover', (e) => {
+      e.preventDefault();
+    }, false);
+    window.addEventListener('drop', (e) => {
+      e.preventDefault();
+    }, false);
+
+    // Grid snap helper
+    function getGridCoords(clientX, clientY) {
+      const deskRect = desktopCanvas ? desktopCanvas.getBoundingClientRect() : { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight };
+      let rawX = clientX - deskRect.left - dragOffsetX;
+      let rawY = clientY - deskRect.top - dragOffsetY;
+      const maxX = Math.max(GRID_X, deskRect.width - CELL_W);
+      const maxY = Math.max(GRID_Y, deskRect.height - CELL_H - 72);
+      rawX = Math.max(GRID_X, Math.min(rawX, maxX));
+      rawY = Math.max(GRID_Y, Math.min(rawY, maxY));
+      const col = Math.round((rawX - GRID_X) / CELL_W);
+      const row = Math.round((rawY - GRID_Y) / CELL_H);
+      const snapX = GRID_X + col * CELL_W;
+      const snapY = GRID_Y + row * CELL_H;
+      return { snapX, snapY, col, row };
+    }
+
+    // Synchronize desktop icons (shortcuts + VFS files/folders) with saved positions
+    function syncDesktopIcons() {
+      if (!desktopIconsContainer) return;
+
+      // Ensure grid indicator element exists
+      let gridIndicator = document.getElementById('desktop-grid-indicator');
+      if (!gridIndicator && desktopCanvas) {
+        gridIndicator = document.createElement('div');
+        gridIndicator.id = 'desktop-grid-indicator';
+        desktopCanvas.appendChild(gridIndicator);
+      }
+
+      // Remove previously dynamically rendered VFS desktop icons
+      desktopIconsContainer.querySelectorAll('.desktop-icon[data-item-type^="vfs-"]').forEach(el => el.remove());
+
+      // Render items from student's VFS 'desktop' folder
+      const vfsFiles = stateStore.getFolderFiles ? stateStore.getFolderFiles('desktop') : [];
+      if (Array.isArray(vfsFiles)) {
+        vfsFiles.forEach(file => {
+          const isFolder = file.type === 'folder';
+          const iconEl = document.createElement('div');
+          iconEl.className = 'desktop-icon';
+          iconEl.dataset.itemType = isFolder ? 'vfs-folder' : 'vfs-file';
+          iconEl.dataset.fileName = file.name;
+          iconEl.dataset.fileType = file.type || (isFolder ? 'folder' : 'file');
+          if (file.target) iconEl.dataset.fileTarget = file.target;
+          iconEl.draggable = true;
+
+          const box = document.createElement('div');
+          box.className = 'desktop-icon-box';
+          if (isFolder) {
+            box.style.background = 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)';
+            box.style.color = '#ffffff';
+            box.innerHTML = `<i class="${file.icon || 'fas fa-folder'}"></i>`;
+          } else {
+            box.style.background = 'linear-gradient(135deg, #3b82f6 0%, #1e40af 100%)';
+            box.style.color = '#ffffff';
+            box.innerHTML = `<i class="${file.icon || 'fas fa-file-alt'}"></i>`;
+          }
+
+          const label = document.createElement('span');
+          label.className = 'desktop-icon-label';
+          label.textContent = file.name;
+
+          iconEl.appendChild(box);
+          iconEl.appendChild(label);
+          desktopIconsContainer.appendChild(iconEl);
+        });
+      }
+
+      // Read saved positions
+      const savedPositions = (stateStore.getDesktopIconPositions ? stateStore.getDesktopIconPositions() : {}) || {};
+      const icons = Array.from(desktopIconsContainer.querySelectorAll('.desktop-icon'));
+
+      const maxRows = Math.max(1, Math.floor(((window.innerHeight || 800) - 140) / CELL_H));
+      let defaultCol = 0;
+      let defaultRow = 0;
+      const occupiedCells = new Set();
+
+      icons.forEach((icon) => {
+        icon.draggable = true;
+        const isApp = !!icon.dataset.appId;
+        const iconId = isApp ? icon.dataset.appId : `vfs-${icon.dataset.fileName}`;
+        icon.dataset.iconId = iconId;
+
+        let posX, posY;
+        if (savedPositions[iconId] && typeof savedPositions[iconId].x === 'number' && typeof savedPositions[iconId].y === 'number') {
+          posX = savedPositions[iconId].x;
+          posY = savedPositions[iconId].y;
+        } else {
+          while (occupiedCells.has(`${defaultCol},${defaultRow}`)) {
+            defaultRow++;
+            if (defaultRow >= maxRows) {
+              defaultRow = 0;
+              defaultCol++;
+            }
+          }
+          posX = GRID_X + defaultCol * CELL_W;
+          posY = GRID_Y + defaultRow * CELL_H;
+          defaultRow++;
+          if (defaultRow >= maxRows) {
+            defaultRow = 0;
+            defaultCol++;
+          }
+        }
+
+        const cellCol = Math.round((posX - GRID_X) / CELL_W);
+        const cellRow = Math.round((posY - GRID_Y) / CELL_H);
+        occupiedCells.add(`${cellCol},${cellRow}`);
+
+        icon.style.left = `${posX}px`;
+        icon.style.top = `${posY}px`;
+
+        // Wire drag events on this icon
+        wireDesktopIconEvents(icon);
+      });
+    }
+
+    function wireDesktopIconEvents(iconEl) {
+      if (iconEl.__dawamuEventsBound) return;
+      iconEl.__dawamuEventsBound = true;
+
+      iconEl.addEventListener('dragstart', (e) => {
+        const rect = iconEl.getBoundingClientRect();
+        dragOffsetX = e.clientX - rect.left;
+        dragOffsetY = e.clientY - rect.top;
+        currentDraggedIcon = iconEl;
+        iconEl.classList.add('dragging');
+
+        if (iconEl.dataset.appId) {
+          e.dataTransfer.setData('text/plain', iconEl.dataset.appId);
+          e.dataTransfer.setData('application/dawamu-icon', iconEl.dataset.appId);
+          e.dataTransfer.effectAllowed = 'move';
+        } else if (iconEl.dataset.fileName) {
+          const item = {
+            name: iconEl.dataset.fileName,
+            sourceFolder: 'desktop',
+            type: iconEl.dataset.fileType,
+            target: iconEl.dataset.fileTarget
+          };
+          window.__dawamuDraggingItem = item;
+          e.dataTransfer.setData('text/plain', iconEl.dataset.fileName);
+          e.dataTransfer.setData('application/json', JSON.stringify(item));
+          e.dataTransfer.effectAllowed = 'copyMove';
+        }
+      });
+
+      iconEl.addEventListener('dragend', () => {
+        iconEl.classList.remove('dragging');
+        currentDraggedIcon = null;
+        window.__dawamuDraggingItem = null;
+        const gridIndicator = document.getElementById('desktop-grid-indicator');
+        if (gridIndicator) gridIndicator.style.display = 'none';
+        desktopIconsContainer.querySelectorAll('.desktop-icon').forEach(ic => {
+          ic.classList.remove('drop-target-active', 'drop-target-invalid');
+        });
+      });
+
+      // Target dragover for apps & folders
+      iconEl.addEventListener('dragover', (e) => {
+        if (currentDraggedIcon === iconEl) return;
+        const appId = iconEl.dataset.appId;
+        const isFolder = iconEl.dataset.itemType === 'vfs-folder';
+        const isApp = !!appId;
+
+        if (isFolder || (isApp && ['explorer', 'word', 'spreadsheet', 'docs', 'database'].includes(appId))) {
+          e.preventDefault();
+          e.stopPropagation();
+          if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+          iconEl.classList.add('drop-target-active');
+        }
+      });
+
+      iconEl.addEventListener('dragleave', (e) => {
+        if (!iconEl.contains(e.relatedTarget)) {
+          iconEl.classList.remove('drop-target-active', 'drop-target-invalid');
+        }
+      });
+
+      // Drop on app shortcuts or folders
+      iconEl.addEventListener('drop', async (e) => {
+        if (currentDraggedIcon === iconEl) return;
+        const appId = iconEl.dataset.appId;
+        const isFolder = iconEl.dataset.itemType === 'vfs-folder';
+        iconEl.classList.remove('drop-target-active', 'drop-target-invalid');
+
+        // Let explorer desktop icon handler handle its own drop specifically
+        if (appId === 'explorer') return;
+
+        if (isFolder) {
+          e.preventDefault();
+          e.stopPropagation();
+          const targetFolder = iconEl.dataset.fileTarget || 'documents';
+          const dragItem = window.__dawamuDraggingItem;
+          if (dragItem && dragItem.name && dragItem.sourceFolder) {
+            if (e.ctrlKey) {
+              stateStore.copyItemInVFS(dragItem.sourceFolder, targetFolder, dragItem.name);
+              dawamuDialogs.toast(`Copied "${dragItem.name}" to folder`, 'success');
+            } else {
+              stateStore.moveItemInVFS(dragItem.sourceFolder, targetFolder, dragItem.name);
+              dawamuDialogs.toast(`Moved "${dragItem.name}" to folder`, 'success');
+            }
+            syncDesktopIcons();
+          } else {
+            const files = e.dataTransfer?.files;
+            if (files && files.length > 0) {
+              for (let i = 0; i < files.length; i++) {
+                const file = files[i];
+                const content = await readDroppedFile(file);
+                stateStore.saveFileToVFS(targetFolder, {
+                  name: file.name,
+                  size: formatFileSize(file.size),
+                  type: file.type,
+                  content: content,
+                  date: 'Imported just now'
+                });
+              }
+              dawamuDialogs.toast(`Imported ${files.length} file(s) into folder`, 'success');
+            }
+          }
+          return;
+        }
+
+        if (appId) {
+          e.preventDefault();
+          e.stopPropagation();
+          const app = appRegistry.find(a => a.id === appId);
+          if (!app) return;
+
+          const files = e.dataTransfer?.files;
+          if (files && files.length > 0) {
+            const file = files[0];
+            const content = await readDroppedFile(file);
+            app.launch({ fileName: file.name, fileData: content });
+            dawamuDialogs.toast(`Opened "${file.name}" in ${app.title}`, 'success');
+          } else if (window.__dawamuDraggingItem) {
+            const item = window.__dawamuDraggingItem;
+            app.launch({ fileName: item.name, fileData: item.file?.content || '' });
+            dawamuDialogs.toast(`Opened "${item.name}" in ${app.title}`, 'success');
+          }
+        }
+      });
+    }
+
+    // Rearrange icons helper
+    window.__dawamuRearrangeIcons = function(icons) {
+      if (!desktopIconsContainer) return;
+      const list = icons || Array.from(desktopIconsContainer.querySelectorAll('.desktop-icon'));
+      const maxRows = Math.max(1, Math.floor(((window.innerHeight || 800) - 140) / CELL_H));
+      const newPositions = {};
+
+      let col = 0;
+      let row = 0;
+      list.forEach(icon => {
+        const iconId = icon.dataset.iconId || icon.dataset.appId || `vfs-${icon.dataset.fileName}`;
+        const x = GRID_X + col * CELL_W;
+        const y = GRID_Y + row * CELL_H;
+        icon.style.left = `${x}px`;
+        icon.style.top = `${y}px`;
+        newPositions[iconId] = { x, y };
+
+        row++;
+        if (row >= maxRows) {
+          row = 0;
+          col++;
+        }
+      });
+
+      if (stateStore.saveAllDesktopIconPositions) {
+        stateStore.saveAllDesktopIconPositions(newPositions);
+      }
+    };
+
+    window.__dawamuSyncDesktopIcons = syncDesktopIcons;
+    window.addEventListener('dawamu-vfs-updated', () => syncDesktopIcons());
+
+    // Desktop Icons Click Handler & Drag-and-Drop (Windows Style)
     if (desktopIconsContainer) {
       desktopIconsContainer.addEventListener('click', (e) => {
         const iconEl = e.target.closest('.desktop-icon');
         if (!iconEl) return;
         const appId = iconEl.dataset.appId;
-        const app = appRegistry.find(a => a.id === appId);
-        if (app) app.launch();
+        if (appId) {
+          const app = appRegistry.find(a => a.id === appId);
+          if (app) app.launch();
+        } else if (iconEl.dataset.itemType === 'vfs-folder') {
+          const explorerApp = appRegistry.find(a => a.id === 'explorer');
+          if (explorerApp) explorerApp.launch({ folderKey: iconEl.dataset.fileTarget || 'documents' });
+        } else if (iconEl.dataset.itemType === 'vfs-file') {
+          const fileName = iconEl.dataset.fileName;
+          const files = stateStore.getFolderFiles ? stateStore.getFolderFiles('desktop') : [];
+          const fileObj = files.find(f => f.name === fileName) || { name: fileName, type: iconEl.dataset.fileType };
+          if (window.dawamuOS && window.dawamuOS.openFile) {
+            window.dawamuOS.openFile(fileObj);
+          }
+        }
       });
 
       // Drag and drop files onto the "This PC" / My PC desktop icon
@@ -903,23 +1207,81 @@ function startDawamuOS() {
             dawamuDialogs.toast(`Imported ${count} file${count > 1 ? 's' : ''} to This PC (Documents)`, 'success');
             const explorerApp = appRegistry.find(a => a.id === 'explorer');
             if (explorerApp) explorerApp.launch({ folderKey: 'documents' });
+          } else if (window.__dawamuDraggingItem) {
+            const dragItem = window.__dawamuDraggingItem;
+            if (dragItem.sourceFolder !== 'documents') {
+              if (e.ctrlKey) {
+                stateStore.copyItemInVFS(dragItem.sourceFolder, 'documents', dragItem.name);
+                dawamuDialogs.toast(`Copied "${dragItem.name}" to This PC (Documents)`, 'success');
+              } else {
+                stateStore.moveItemInVFS(dragItem.sourceFolder, 'documents', dragItem.name);
+                dawamuDialogs.toast(`Moved "${dragItem.name}" to This PC (Documents)`, 'success');
+              }
+              const explorerApp = appRegistry.find(a => a.id === 'explorer');
+              if (explorerApp) explorerApp.launch({ folderKey: 'documents' });
+              syncDesktopIcons();
+            }
           }
         });
       }
     }
 
     // Drop files onto desktop wallpaper to save to Desktop folder in VFS
-    const desktopCanvas = document.getElementById('desktop');
     if (desktopCanvas) {
       desktopCanvas.addEventListener('dragover', (e) => {
         if (e.target === desktopCanvas || e.target.id === 'desktop-icons') {
           e.preventDefault();
           if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+          const { snapX, snapY } = getGridCoords(e.clientX, e.clientY);
+          const gridIndicator = document.getElementById('desktop-grid-indicator');
+          if (gridIndicator) {
+            gridIndicator.style.display = 'block';
+            gridIndicator.style.left = `${snapX}px`;
+            gridIndicator.style.top = `${snapY}px`;
+          }
         }
       });
+
+      desktopCanvas.addEventListener('dragleave', (e) => {
+        if (e.target === desktopCanvas) {
+          const gridIndicator = document.getElementById('desktop-grid-indicator');
+          if (gridIndicator) gridIndicator.style.display = 'none';
+        }
+      });
+
       desktopCanvas.addEventListener('drop', async (e) => {
+        const gridIndicator = document.getElementById('desktop-grid-indicator');
+        if (gridIndicator) gridIndicator.style.display = 'none';
+
         if (e.target === desktopCanvas || e.target.id === 'desktop-icons') {
           e.preventDefault();
+
+          // 1. Repositioning an existing desktop icon
+          if (currentDraggedIcon) {
+            const { snapX, snapY } = getGridCoords(e.clientX, e.clientY);
+            currentDraggedIcon.style.left = `${snapX}px`;
+            currentDraggedIcon.style.top = `${snapY}px`;
+            stateStore.saveDesktopIconPosition(currentDraggedIcon.dataset.iconId, snapX, snapY);
+            currentDraggedIcon = null;
+            return;
+          }
+
+          // 2. Dragging a file from Explorer or another folder onto Desktop
+          const dragItem = window.__dawamuDraggingItem;
+          if (dragItem && dragItem.name && dragItem.sourceFolder && dragItem.sourceFolder !== 'desktop') {
+            if (e.ctrlKey) {
+              stateStore.copyItemInVFS(dragItem.sourceFolder, 'desktop', dragItem.name);
+              dawamuDialogs.toast(`Copied "${dragItem.name}" to Desktop`, 'success');
+            } else {
+              stateStore.moveItemInVFS(dragItem.sourceFolder, 'desktop', dragItem.name);
+              dawamuDialogs.toast(`Moved "${dragItem.name}" to Desktop`, 'success');
+            }
+            window.__dawamuDraggingItem = null;
+            syncDesktopIcons();
+            return;
+          }
+
+          // 3. External files dropped onto Desktop wallpaper
           const files = e.dataTransfer?.files;
           if (files && files.length > 0) {
             for (let i = 0; i < files.length; i++) {
@@ -935,10 +1297,14 @@ function startDawamuOS() {
               });
             }
             dawamuDialogs.toast(`Saved ${files.length} file${files.length > 1 ? 's' : ''} to Desktop in My PC`, 'success');
+            syncDesktopIcons();
           }
         }
       });
     }
+
+    // Initial desktop icon positioning & VFS sync
+    syncDesktopIcons();
 
     // Cross-App Dawamu URL Navigation (from File Explorer or Web to Offline Browser)
     window.addEventListener('open-dawamu-url', (e) => {

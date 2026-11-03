@@ -336,6 +336,7 @@ function getDefaultStudentData(admNo = '1001', name = 'Student') {
       totalMinutes: 0
     },
     personalization: { ...DEFAULT_PERSONALIZATION },
+    desktopIconPositions: {},
     vfs: getDefaultVFS(admNo, name),
     appWorkspaces: {
       word: null,
@@ -425,6 +426,7 @@ class OSState {
             ...DEFAULT_PERSONALIZATION,
             ...(parsed.personalization || {})
           },
+          desktopIconPositions: parsed.desktopIconPositions || {},
           vfs: parsed.vfs && parsed.vfs.folders
             ? {
                 folderMeta: { ...defaults.vfs.folderMeta, ...(parsed.vfs.folderMeta || {}) },
@@ -677,6 +679,57 @@ class OSState {
     this.studentState.appWorkspaces[appKey] = data;
     this.notify();
     return data;
+  }
+
+  /* ─── PER-STUDENT DESKTOP ICON POSITIONS ─── */
+  getDesktopIconPositions() {
+    if (!this.studentState.desktopIconPositions) {
+      this.studentState.desktopIconPositions = {};
+    }
+    try {
+      if (Object.keys(this.studentState.desktopIconPositions).length === 0) {
+        const globalKey = this.currentAdmNo ? `dawamu_desktop_icon_positions_${this.currentAdmNo}` : 'dawamu_desktop_icon_positions';
+        const saved = localStorage.getItem(globalKey) || localStorage.getItem('dawamu_desktop_icon_positions');
+        if (saved) {
+          this.studentState.desktopIconPositions = JSON.parse(saved);
+        }
+      }
+    } catch (_) {}
+    return { ...(this.studentState.desktopIconPositions || {}) };
+  }
+
+  saveDesktopIconPosition(id, x, y) {
+    if (!id) return;
+    if (!this.studentState.desktopIconPositions) {
+      this.studentState.desktopIconPositions = {};
+    }
+    this.studentState.desktopIconPositions[id] = { x: Math.round(x), y: Math.round(y) };
+    try {
+      const globalKey = this.currentAdmNo ? `dawamu_desktop_icon_positions_${this.currentAdmNo}` : 'dawamu_desktop_icon_positions';
+      localStorage.setItem(globalKey, JSON.stringify(this.studentState.desktopIconPositions));
+      localStorage.setItem('dawamu_desktop_icon_positions', JSON.stringify(this.studentState.desktopIconPositions));
+    } catch (_) {}
+    this.saveStudentState();
+  }
+
+  saveAllDesktopIconPositions(positions = {}) {
+    this.studentState.desktopIconPositions = { ...positions };
+    try {
+      const globalKey = this.currentAdmNo ? `dawamu_desktop_icon_positions_${this.currentAdmNo}` : 'dawamu_desktop_icon_positions';
+      localStorage.setItem(globalKey, JSON.stringify(this.studentState.desktopIconPositions));
+      localStorage.setItem('dawamu_desktop_icon_positions', JSON.stringify(this.studentState.desktopIconPositions));
+    } catch (_) {}
+    this.saveStudentState();
+  }
+
+  resetDesktopIconPositions() {
+    this.studentState.desktopIconPositions = {};
+    try {
+      const globalKey = this.currentAdmNo ? `dawamu_desktop_icon_positions_${this.currentAdmNo}` : 'dawamu_desktop_icon_positions';
+      localStorage.removeItem(globalKey);
+      localStorage.removeItem('dawamu_desktop_icon_positions');
+    } catch (_) {}
+    this.saveStudentState();
   }
 
   /* ─── PER-STUDENT VIRTUAL FILE SYSTEM (VFS) ─── */

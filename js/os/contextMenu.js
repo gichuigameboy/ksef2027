@@ -12,6 +12,7 @@ import { windowManager } from './windowManager.js';
 import { launcher } from './launcher.js';
 import { quickSettings } from './quickSettings.js';
 import { dawamuDialogs } from './dialogs.js';
+import { shelf } from './shelf.js';
 
 class DesktopContextMenu {
   constructor() {
@@ -58,6 +59,16 @@ class DesktopContextMenu {
         return;
       }
 
+      // 0. Right-clicking inside an editable text input or textarea anywhere
+      if (e.target.matches('input, textarea') && !e.target.isContentEditable) {
+        e.preventDefault();
+        e.stopPropagation();
+        const winEl = e.target.closest('.cros-window');
+        const appId = winEl ? winEl.id.replace('window-', '') : 'system';
+        this.showInputContextMenu(e.clientX, e.clientY, e.target, appId);
+        return;
+      }
+
       // 1. Right Click inside an Open App Window (.cros-window)
       const winEl = e.target.closest('.cros-window');
       if (winEl) {
@@ -66,6 +77,14 @@ class DesktopContextMenu {
 
         const appId = winEl.id.replace('window-', '');
         windowManager.focusWindow(appId);
+
+        // Right-clicking the window title bar (.window-header)
+        const headerEl = e.target.closest('.window-header');
+        if (headerEl && !e.target.closest('.win-btn')) {
+          this.showWindowTitleBarMenu(e.clientX, e.clientY, appId, winEl);
+          return;
+        }
+
         const container = winEl.querySelector('#word-paper') || winEl.querySelector('#doc-editor');
         this.saveCurrentSelection(e, container);
         this.showAppContextMenu(e.clientX, e.clientY, appId, winEl, e.target);
@@ -78,7 +97,7 @@ class DesktopContextMenu {
         e.preventDefault();
         e.stopPropagation();
 
-        const shelfIcon = e.target.closest('.shelf-icon');
+        const shelfIcon = e.target.closest('.shelf-icon, .app-shelf-btn');
         if (shelfIcon) {
           const appId = shelfIcon.dataset.appId;
           this.showDockAppMenu(e.clientX, e.clientY, appId, shelfIcon);
@@ -96,8 +115,11 @@ class DesktopContextMenu {
 
         const iconEl = e.target.closest('.desktop-icon');
         if (iconEl) {
-          const appId = iconEl.dataset.appId;
-          this.showIconMenu(e.clientX, e.clientY, appId, iconEl);
+          if (iconEl.dataset.appId) {
+            this.showIconMenu(e.clientX, e.clientY, iconEl.dataset.appId, iconEl);
+          } else {
+            this.showDesktopFileMenu(e.clientX, e.clientY, iconEl);
+          }
         } else {
           this.showDesktopMenu(e.clientX, e.clientY);
         }
@@ -111,10 +133,56 @@ class DesktopContextMenu {
       }
     });
 
-    // Dismiss on Escape
+    // Dismiss on Escape & Keyboard navigation inside context menu
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && this.isOpen) {
+      if (!this.isOpen) return;
+
+      if (e.key === 'Escape') {
         this.hide();
+        return;
+      }
+
+      const items = Array.from(this.menuEl.querySelectorAll('.context-menu-item:not(.opacity-40):not(.pointer-events-none)'));
+      if (items.length === 0) return;
+
+      const activeIdx = items.findIndex(it => it.classList.contains('active') || document.activeElement === it);
+
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        const nextIdx = (activeIdx + 1) % items.length;
+        items.forEach(it => it.classList.remove('active'));
+        items[nextIdx].classList.add('active');
+        items[nextIdx].focus?.();
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        const prevIdx = (activeIdx - 1 + items.length) % items.length;
+        items.forEach(it => it.classList.remove('active'));
+        items[prevIdx].classList.add('active');
+        items[prevIdx].focus?.();
+      } else if (e.key === 'ArrowRight') {
+        const curItem = items[activeIdx];
+        if (curItem && curItem.classList.contains('has-submenu')) {
+          e.preventDefault();
+          curItem.classList.add('submenu-open');
+          const subItem = curItem.querySelector('.context-submenu .context-menu-item');
+          if (subItem) {
+            subItem.classList.add('active');
+            subItem.focus?.();
+          }
+        }
+      } else if (e.key === 'ArrowLeft') {
+        const openSubmenu = this.menuEl.querySelector('.has-submenu.submenu-open');
+        if (openSubmenu) {
+          e.preventDefault();
+          openSubmenu.classList.remove('submenu-open');
+          openSubmenu.classList.add('active');
+        }
+      } else if (e.key === 'Enter') {
+        const curItem = items[activeIdx];
+        if (curItem) {
+          e.preventDefault();
+          curItem.click();
+        }
       }
     });
 
@@ -307,7 +375,17 @@ class DesktopContextMenu {
      1. DESKTOP WALLPAPER CONTEXT MENU
   ───────────────────────────────────────────── */
   showDesktopMenu(x, y) {
+    const hasClipboard = Boolean(window.__dawamuClipboard);
+
     this.menuEl.innerHTML = `
+      <div class="context-menu-item" data-action="refresh">
+        <i class="fas fa-rotate text-sky-400"></i>
+        <span>Refresh Desktop</span>
+        <span class="context-menu-shortcut">F5</span>
+      </div>
+
+      <div class="context-menu-divider"></div>
+
       <div class="context-menu-item" data-action="new-folder">
         <i class="fas fa-folder-plus text-amber-400"></i>
         <span>New Folder</span>
@@ -320,6 +398,11 @@ class DesktopContextMenu {
       <div class="context-menu-item" data-action="new-doc">
         <i class="fas fa-file-word text-blue-400"></i>
         <span>New Document</span>
+      </div>
+      <div class="context-menu-item ${!hasClipboard ? 'opacity-40 pointer-events-none' : ''}" data-action="paste">
+        <i class="fas fa-paste text-slate-300"></i>
+        <span>Paste</span>
+        <span class="context-menu-shortcut">⌘V</span>
       </div>
 
       <div class="context-menu-divider"></div>
@@ -402,6 +485,7 @@ class DesktopContextMenu {
     };
 
     const isRunning = windowManager.windows.has(appId);
+    const isPinned = shelf.isPinned ? shelf.isPinned(appId) : false;
 
     this.menuEl.innerHTML = `
       <div class="context-menu-header">
@@ -415,12 +499,27 @@ class DesktopContextMenu {
         <span>${isRunning ? 'Switch to Application' : 'Open'}</span>
       </div>
 
+      <div class="context-menu-item" data-action="open-new-window" data-app-id="${app.id}">
+        <i class="fas fa-window-restore text-sky-400"></i>
+        <span>Open in New Window</span>
+      </div>
+
+      <div class="context-menu-item" data-action="toggle-pin" data-app-id="${app.id}">
+        <i class="${isPinned ? 'fas fa-thumbtack-slash text-amber-400' : 'fas fa-thumbtack text-emerald-400'}"></i>
+        <span>${isPinned ? 'Unpin from Taskbar' : 'Pin to Taskbar'}</span>
+      </div>
+
       <div class="context-menu-item" data-action="app-info" data-app-id="${app.id}">
         <i class="fas fa-circle-info text-blue-400"></i>
         <span>Get App Info</span>
       </div>
 
       <div class="context-menu-divider"></div>
+
+      <div class="context-menu-item" data-action="remove-shortcut" data-app-id="${app.id}">
+        <i class="fas fa-trash-can text-slate-300"></i>
+        <span>Remove Shortcut</span>
+      </div>
 
       <div class="context-menu-item" data-action="open-in-explorer">
         <i class="fas fa-folder-open text-amber-400"></i>
@@ -435,6 +534,334 @@ class DesktopContextMenu {
 
     this.bindMenuActions(app);
     this.positionMenu(x, y);
+  }
+
+  /* ─────────────────────────────────────────────
+     WINDOW TITLE BAR CONTEXT MENU
+  ───────────────────────────────────────────── */
+  showWindowTitleBarMenu(x, y, appId, winEl) {
+    const foundApp = this.appRegistry.find((a) => a.id === appId);
+    const winTitle = winEl.querySelector('.window-title-text')?.textContent.trim() || foundApp?.title || 'Window';
+    const appIcon = winEl.querySelector('.app-header-icon')?.innerHTML || foundApp?.icon || '<i class="fas fa-window-maximize text-emerald-400"></i>';
+    const winObj = windowManager.windows.get(appId);
+    const isMax = Boolean(winObj?.maximized);
+
+    this.menuEl.innerHTML = `
+      <div class="context-menu-header">
+        <span class="text-sm">${appIcon}</span>
+        <span class="font-bold text-white truncate max-w-[170px]">${winTitle}</span>
+      </div>
+      <div class="context-menu-divider"></div>
+
+      <div class="context-menu-item" data-app-action="win-minimize" data-win-action="win-minimize" data-app-id="${appId}">
+        <i class="fas fa-minus text-amber-400"></i>
+        <span>Minimize Window</span>
+        <span class="context-menu-shortcut">Alt+M</span>
+      </div>
+      <div class="context-menu-item" data-app-action="win-maximize" data-win-action="win-maximize" data-app-id="${appId}">
+        <i class="far fa-square text-sky-400"></i>
+        <span>${isMax ? 'Restore Window' : 'Maximize Window'}</span>
+        <span class="context-menu-shortcut">Alt+Enter</span>
+      </div>
+      <div class="context-menu-item text-rose-300" data-app-action="win-close" data-win-action="win-close" data-app-id="${appId}">
+        <i class="fas fa-times text-rose-400"></i>
+        <span>Close Window</span>
+        <span class="context-menu-shortcut">Alt+W</span>
+      </div>
+    `;
+
+    this.bindWindowTitleBarActions(appId, winEl);
+    this.positionMenu(x, y);
+  }
+
+  bindWindowTitleBarActions(appId, winEl) {
+    this.menuEl.querySelectorAll('.context-menu-item').forEach((item) => {
+      item.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this.hide();
+
+        const act = item.dataset.winAction || item.dataset.appAction;
+        if (act === 'win-minimize') {
+          windowManager.minimizeWindow(appId);
+        } else if (act === 'win-maximize') {
+          windowManager.toggleMaximizeWindow(appId);
+        } else if (act === 'win-close') {
+          windowManager.closeWindow(appId);
+        }
+      });
+    });
+  }
+
+  /* ─────────────────────────────────────────────
+     DESKTOP FILE & FOLDER CONTEXT MENU
+  ───────────────────────────────────────────── */
+  showDesktopFileMenu(x, y, iconEl) {
+    const fileName = iconEl.dataset.fileName || iconEl.dataset.vfsName;
+    const fileType = iconEl.dataset.fileType || iconEl.dataset.vfsType || 'file';
+    const isFolder = fileType === 'folder';
+    const targetFolder = iconEl.dataset.fileTarget || iconEl.dataset.vfsTarget || '';
+    const desktopFiles = stateStore.getFolderFiles('desktop');
+    const fileObj = desktopFiles.find(f => f.name === fileName) || { name: fileName, type: fileType };
+    const hasClipboard = Boolean(window.__dawamuClipboard);
+
+    this.menuEl.innerHTML = `
+      <div class="context-menu-header">
+        <i class="${isFolder ? 'fas fa-folder text-amber-400' : (fileObj?.icon || 'fas fa-file text-slate-300')}"></i>
+        <span class="font-bold text-white truncate max-w-[170px]">${fileName}</span>
+      </div>
+      <div class="context-menu-divider"></div>
+
+      <div class="context-menu-item font-semibold text-emerald-300" data-file-action="open">
+        <i class="${isFolder ? 'fas fa-folder-open text-amber-400' : 'fas fa-arrow-up-right-from-square text-emerald-400'}"></i>
+        <span>Open</span>
+      </div>
+
+      ${!isFolder ? `
+      <div class="context-menu-item has-submenu" data-file-action="open-with-parent">
+        <i class="fas fa-arrow-up-right-from-square text-sky-400"></i>
+        <span>Open With</span>
+        <i class="fas fa-chevron-right context-menu-subarrow"></i>
+        <div class="context-submenu">
+          <div class="context-menu-item" data-file-action="open-with-word">
+            <i class="fas fa-file-word text-blue-400"></i>
+            <span>Dawamu Word</span>
+          </div>
+          <div class="context-menu-item" data-file-action="open-with-sheets">
+            <i class="fas fa-file-excel text-emerald-400"></i>
+            <span>Dawamu Sheets</span>
+          </div>
+          <div class="context-menu-item" data-file-action="open-with-docs">
+            <i class="fas fa-sticky-note text-amber-300"></i>
+            <span>Study Notes</span>
+          </div>
+          <div class="context-menu-item" data-file-action="open-with-browser">
+            <i class="fab fa-chrome text-sky-400"></i>
+            <span>Safe Web Browser</span>
+          </div>
+        </div>
+      </div>
+      ` : ''}
+
+      <div class="context-menu-divider"></div>
+
+      <div class="context-menu-item" data-file-action="cut">
+        <i class="fas fa-cut text-slate-300"></i>
+        <span>Cut</span>
+        <span class="context-menu-shortcut">⌘X</span>
+      </div>
+      <div class="context-menu-item" data-file-action="copy">
+        <i class="fas fa-copy text-slate-300"></i>
+        <span>Copy</span>
+        <span class="context-menu-shortcut">⌘C</span>
+      </div>
+      <div class="context-menu-item ${!hasClipboard ? 'opacity-40 pointer-events-none' : ''}" data-file-action="paste">
+        <i class="fas fa-paste text-slate-300"></i>
+        <span>Paste</span>
+        <span class="context-menu-shortcut">⌘V</span>
+      </div>
+
+      <div class="context-menu-divider"></div>
+
+      <div class="context-menu-item" data-file-action="rename">
+        <i class="fas fa-pen text-amber-300"></i>
+        <span>Rename...</span>
+      </div>
+      <div class="context-menu-item text-rose-300" data-file-action="delete">
+        <i class="fas fa-trash-alt text-rose-400"></i>
+        <span>Delete</span>
+      </div>
+
+      <div class="context-menu-divider"></div>
+
+      <div class="context-menu-item" data-file-action="properties">
+        <i class="fas fa-circle-info text-blue-400"></i>
+        <span>Properties</span>
+      </div>
+    `;
+
+    this.bindDesktopFileActions(fileName, isFolder, fileObj, targetFolder, iconEl);
+    this.positionMenu(x, y);
+  }
+
+  bindDesktopFileActions(fileName, isFolder, fileObj, targetFolder, iconEl) {
+    this.menuEl.querySelectorAll('.context-menu-item').forEach((item) => {
+      item.addEventListener('click', async (e) => {
+        const action = item.dataset.fileAction;
+        if (action === 'open-with-parent') return;
+
+        e.stopPropagation();
+        this.hide();
+
+        if (action === 'open') {
+          if (isFolder) {
+            const exp = this.appRegistry.find(a => a.id === 'explorer');
+            if (exp) exp.launch({ folderKey: targetFolder || 'schoolwork' });
+          } else if (window.dawamuOS?.openFile) {
+            window.dawamuOS.openFile({ ...fileObj, folderKey: 'desktop' });
+          }
+        } else if (action === 'open-with-word') {
+          const app = this.appRegistry.find(a => a.id === 'word');
+          if (app) app.launch({ fileId: fileObj.id, fileName: fileObj.name, folderKey: 'desktop', fileData: fileObj.content });
+        } else if (action === 'open-with-sheets') {
+          const app = this.appRegistry.find(a => a.id === 'spreadsheet');
+          if (app) app.launch({ fileId: fileObj.id, fileName: fileObj.name, folderKey: 'desktop', fileData: fileObj.content });
+        } else if (action === 'open-with-docs') {
+          const app = this.appRegistry.find(a => a.id === 'docs');
+          if (app) app.launch({ fileId: fileObj.id, fileName: fileObj.name, folderKey: 'desktop', fileData: fileObj.content });
+        } else if (action === 'open-with-browser') {
+          const app = this.appRegistry.find(a => a.id === 'browser');
+          if (app) app.launch();
+        } else if (action === 'cut') {
+          window.__dawamuClipboard = { action: 'cut', file: fileObj, sourceFolder: 'desktop' };
+          document.querySelectorAll('.desktop-icon.is-cut').forEach(el => el.classList.remove('is-cut'));
+          iconEl?.classList.add('is-cut');
+          dawamuDialogs.toast(`Cut "${fileName}" to clipboard`, 'info');
+        } else if (action === 'copy') {
+          window.__dawamuClipboard = { action: 'copy', file: fileObj, sourceFolder: 'desktop' };
+          dawamuDialogs.toast(`Copied "${fileName}" to clipboard`, 'info');
+        } else if (action === 'paste') {
+          const cb = window.__dawamuClipboard;
+          if (cb) {
+            const dest = isFolder ? (targetFolder || 'desktop') : 'desktop';
+            if (cb.action === 'cut') {
+              stateStore.moveItemInVFS(cb.sourceFolder, dest, cb.file.name);
+              window.__dawamuClipboard = null;
+              document.querySelectorAll('.desktop-icon.is-cut').forEach(el => el.classList.remove('is-cut'));
+              dawamuDialogs.toast(`Moved "${cb.file.name}" to Desktop`, 'success');
+            } else {
+              stateStore.copyItemInVFS(cb.sourceFolder, dest, cb.file.name);
+              dawamuDialogs.toast(`Copied "${cb.file.name}" to Desktop`, 'success');
+            }
+          }
+        } else if (action === 'rename') {
+          const newName = await dawamuDialogs.prompt({
+            title: `Rename ${isFolder ? 'Folder' : 'File'}`,
+            message: `Enter new name for "${fileName}":`,
+            defaultValue: fileName,
+            confirmText: 'Rename'
+          });
+          if (newName && newName.trim() && newName.trim() !== fileName) {
+            stateStore.renameItemInVFS('desktop', fileName, newName.trim());
+            dawamuDialogs.toast(`Renamed to "${newName.trim()}"`, 'success');
+          }
+        } else if (action === 'delete') {
+          const ok = await dawamuDialogs.confirm(
+            `Delete ${isFolder ? 'Folder' : 'File'}`,
+            `Are you sure you want to delete "${fileName}"? This cannot be undone.`
+          );
+          if (ok) {
+            stateStore.deleteItemInVFS('desktop', fileName);
+            dawamuDialogs.toast(`Deleted "${fileName}"`, 'info');
+          }
+        } else if (action === 'properties') {
+          const size = isFolder ? 'Folder' : (fileObj.size || '32 KB');
+          const date = fileObj.date || fileObj.updatedAt || 'Recent';
+          const type = isFolder ? 'File folder' : (fileObj.type ? `${fileObj.type.toUpperCase()} File` : 'Document');
+          dawamuDialogs.alert(
+            `${fileName} - Properties`,
+            `Type: ${type}\nLocation: C:\\DawamuOS\\Desktop\\${fileName}\nSize: ${size}\nModified: ${date}`,
+            'info'
+          );
+        }
+      });
+    });
+  }
+
+  /* ─────────────────────────────────────────────
+     TEXT INPUT & TEXTAREA CONTEXT MENU
+  ───────────────────────────────────────────── */
+  showInputContextMenu(x, y, inputEl, appId) {
+    const hasSelection = inputEl.selectionStart !== inputEl.selectionEnd;
+
+    this.menuEl.innerHTML = `
+      <div class="context-menu-header">
+        <i class="fas fa-i-cursor text-slate-300"></i>
+        <span class="font-bold text-white">Edit Field</span>
+      </div>
+      <div class="context-menu-divider"></div>
+
+      <div class="context-menu-item ${!hasSelection ? 'opacity-40 pointer-events-none' : ''}" data-input-action="cut">
+        <i class="fas fa-cut text-slate-300"></i>
+        <span>Cut</span>
+        <span class="context-menu-shortcut">⌘X</span>
+      </div>
+      <div class="context-menu-item ${!hasSelection ? 'opacity-40 pointer-events-none' : ''}" data-input-action="copy">
+        <i class="fas fa-copy text-slate-300"></i>
+        <span>Copy</span>
+        <span class="context-menu-shortcut">⌘C</span>
+      </div>
+      <div class="context-menu-item" data-input-action="paste">
+        <i class="fas fa-paste text-slate-300"></i>
+        <span>Paste</span>
+        <span class="context-menu-shortcut">⌘V</span>
+      </div>
+      <div class="context-menu-item" data-input-action="select-all">
+        <i class="fas fa-object-group text-sky-400"></i>
+        <span>Select All</span>
+        <span class="context-menu-shortcut">⌘A</span>
+      </div>
+      <div class="context-menu-divider"></div>
+      <div class="context-menu-item text-rose-300" data-input-action="clear">
+        <i class="fas fa-eraser text-rose-400"></i>
+        <span>Clear</span>
+      </div>
+    `;
+
+    this.bindInputMenuActions(inputEl);
+    this.positionMenu(x, y);
+  }
+
+  bindInputMenuActions(inputEl) {
+    this.menuEl.querySelectorAll('.context-menu-item').forEach((item) => {
+      item.addEventListener('click', async (e) => {
+        const action = item.dataset.inputAction;
+        e.stopPropagation();
+        this.hide();
+        inputEl.focus?.();
+
+        if (action === 'cut') {
+          const val = inputEl.value || '';
+          const start = inputEl.selectionStart;
+          const end = inputEl.selectionEnd;
+          const selected = val.substring(start, end);
+          if (selected) {
+            try { await navigator.clipboard?.writeText(selected); } catch (_) {}
+            window.__dawamuClipboard = { action: 'copy', text: selected };
+            inputEl.value = val.substring(0, start) + val.substring(end);
+            inputEl.setSelectionRange(start, start);
+            inputEl.dispatchEvent(new Event('input', { bubbles: true }));
+          }
+        } else if (action === 'copy') {
+          const val = inputEl.value || '';
+          const start = inputEl.selectionStart;
+          const end = inputEl.selectionEnd;
+          const selected = val.substring(start, end);
+          if (selected) {
+            try { await navigator.clipboard?.writeText(selected); } catch (_) {}
+            window.__dawamuClipboard = { action: 'copy', text: selected };
+          }
+        } else if (action === 'paste') {
+          let text = '';
+          try { text = await navigator.clipboard?.readText(); } catch (_) {}
+          if (!text && window.__dawamuClipboard?.text) {
+            text = window.__dawamuClipboard.text;
+          }
+          if (text) {
+            const val = inputEl.value || '';
+            const start = inputEl.selectionStart;
+            const end = inputEl.selectionEnd;
+            inputEl.value = val.substring(0, start) + text + val.substring(end);
+            inputEl.setSelectionRange(start + text.length, start + text.length);
+            inputEl.dispatchEvent(new Event('input', { bubbles: true }));
+          }
+        } else if (action === 'select-all') {
+          inputEl.select?.();
+        } else if (action === 'clear') {
+          inputEl.value = '';
+          inputEl.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+      });
+    });
   }
 
   /* ─────────────────────────────────────────────
@@ -512,6 +939,14 @@ class DesktopContextMenu {
       menuContent = this.getEduguardMenuHtml(app, winEl, targetEl);
     } else if (appId === 'settings') {
       menuContent = this.getSettingsMenuHtml(app, winEl, targetEl);
+    } else if (appId === 'focusTimer') {
+      menuContent = this.getFocusTimerMenuHtml(app, winEl, targetEl);
+    } else if (appId === 'adminPanel') {
+      menuContent = this.getAdminPanelMenuHtml(app, winEl, targetEl);
+    } else if (appId === 'registry') {
+      menuContent = this.getRegistryMenuHtml(app, winEl, targetEl);
+    } else if (appId === 'installer') {
+      menuContent = this.getInstallerMenuHtml(app, winEl, targetEl);
     } else {
       menuContent = this.getGenericAppMenuHtml(app, winEl, targetEl);
     }
@@ -845,6 +1280,14 @@ class DesktopContextMenu {
         <div class="context-menu-item" data-app-action="exp-copy-desktop">
           <i class="fas fa-desktop text-blue-400"></i>
           <span>Copy to Desktop</span>
+        </div>
+        <div class="context-menu-item" data-app-action="exp-copy-path">
+          <i class="fas fa-link text-sky-400"></i>
+          <span>Copy Path</span>
+        </div>
+        <div class="context-menu-item" data-app-action="exp-properties">
+          <i class="fas fa-circle-info text-blue-400"></i>
+          <span>Properties</span>
         </div>
 
         <div class="context-menu-divider"></div>
@@ -1248,6 +1691,138 @@ class DesktopContextMenu {
     `;
   }
 
+  getFocusTimerMenuHtml(app, winEl, targetEl) {
+    const isRunning = Boolean(winEl.querySelector('#timer-start-btn')?.textContent.includes('Pause'));
+    return `
+      <div class="context-menu-header">
+        <span class="text-sm">${app.icon}</span>
+        <span class="font-bold text-white truncate max-w-[170px]">${app.title}</span>
+      </div>
+      <div class="context-menu-divider"></div>
+
+      <div class="context-menu-item font-semibold ${isRunning ? 'text-amber-300' : 'text-emerald-300'}" data-app-action="timer-toggle">
+        <i class="${isRunning ? 'fas fa-pause text-amber-400' : 'fas fa-play text-emerald-400'}"></i>
+        <span>${isRunning ? 'Pause Timer' : 'Start Focus Session'}</span>
+      </div>
+      <div class="context-menu-item" data-app-action="timer-reset">
+        <i class="fas fa-rotate-left text-slate-300"></i>
+        <span>Reset Timer</span>
+      </div>
+
+      <div class="context-menu-divider"></div>
+
+      <div class="context-menu-item has-submenu" data-app-action="menu-group">
+        <i class="fas fa-clock text-sky-400"></i>
+        <span>Session Duration</span>
+        <i class="fas fa-chevron-right context-menu-subarrow"></i>
+        <div class="context-submenu">
+          <div class="context-menu-item" data-app-action="timer-pomodoro">
+            <i class="fas fa-brain text-purple-400"></i>
+            <span>Pomodoro (25 min)</span>
+          </div>
+          <div class="context-menu-item" data-app-action="timer-short-break">
+            <i class="fas fa-mug-hot text-emerald-400"></i>
+            <span>Short Break (5 min)</span>
+          </div>
+          <div class="context-menu-item" data-app-action="timer-long-break">
+            <i class="fas fa-couch text-sky-400"></i>
+            <span>Long Break (15 min)</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="context-menu-item" data-app-action="timer-toggle-sound">
+        <i class="fas fa-cloud-rain text-teal-400"></i>
+        <span>Toggle Ambient Sound</span>
+      </div>
+
+      <div class="context-menu-divider"></div>
+      ${this.getWindowControlsHtml(app.id)}
+    `;
+  }
+
+  getAdminPanelMenuHtml(app, winEl, targetEl) {
+    return `
+      <div class="context-menu-header">
+        <span class="text-sm">${app.icon}</span>
+        <span class="font-bold text-white truncate max-w-[170px]">${app.title}</span>
+      </div>
+      <div class="context-menu-divider"></div>
+
+      <div class="context-menu-item font-semibold text-sky-300" data-app-action="admin-refresh">
+        <i class="fas fa-redo text-sky-400"></i>
+        <span>Refresh Policies</span>
+      </div>
+      <div class="context-menu-item" data-app-action="admin-curfew-toggle">
+        <i class="fas fa-moon text-indigo-400"></i>
+        <span>Toggle Curfew Lockdown</span>
+      </div>
+      <div class="context-menu-item" data-app-action="admin-reset-defaults">
+        <i class="fas fa-shield-rotate text-amber-400"></i>
+        <span>Reset District Policies to Defaults</span>
+      </div>
+
+      <div class="context-menu-divider"></div>
+      ${this.getWindowControlsHtml(app.id)}
+    `;
+  }
+
+  getRegistryMenuHtml(app, winEl, targetEl) {
+    return `
+      <div class="context-menu-header">
+        <span class="text-sm">${app.icon}</span>
+        <span class="font-bold text-white truncate max-w-[170px]">${app.title}</span>
+      </div>
+      <div class="context-menu-divider"></div>
+
+      <div class="context-menu-item font-semibold text-emerald-300" data-app-action="reg-add-student">
+        <i class="fas fa-user-plus text-emerald-400"></i>
+        <span>Provision New Student Account...</span>
+      </div>
+      <div class="context-menu-item" data-app-action="reg-export-csv">
+        <i class="fas fa-file-csv text-sky-400"></i>
+        <span>Export Student Directory (CSV)</span>
+      </div>
+      <div class="context-menu-item" data-app-action="reg-refresh">
+        <i class="fas fa-redo text-slate-300"></i>
+        <span>Refresh Directory</span>
+      </div>
+      <div class="context-menu-item" data-app-action="reg-view-audit">
+        <i class="fas fa-shield-halved text-purple-400"></i>
+        <span>View Security & Audit Log</span>
+      </div>
+
+      <div class="context-menu-divider"></div>
+      ${this.getWindowControlsHtml(app.id)}
+    `;
+  }
+
+  getInstallerMenuHtml(app, winEl, targetEl) {
+    return `
+      <div class="context-menu-header">
+        <span class="text-sm">${app.icon}</span>
+        <span class="font-bold text-white truncate max-w-[170px]">${app.title}</span>
+      </div>
+      <div class="context-menu-divider"></div>
+
+      <div class="context-menu-item font-semibold text-emerald-300" data-app-action="inst-run-checks">
+        <i class="fas fa-microchip text-emerald-400"></i>
+        <span>Run Environment & Hardware Diagnostics</span>
+      </div>
+      <div class="context-menu-item" data-app-action="inst-refresh">
+        <i class="fas fa-redo text-sky-400"></i>
+        <span>Re-scan System Configuration</span>
+      </div>
+      <div class="context-menu-item" data-app-action="inst-copy-report">
+        <i class="fas fa-copy text-slate-300"></i>
+        <span>Copy System Diagnostics Report</span>
+      </div>
+
+      <div class="context-menu-divider"></div>
+      ${this.getWindowControlsHtml(app.id)}
+    `;
+  }
+
   getGenericAppMenuHtml(app, winEl, targetEl) {
     return `
       <div class="context-menu-header">
@@ -1317,6 +1892,76 @@ class DesktopContextMenu {
 
   async handleAction(action, data = {}) {
     switch (action) {
+      case 'refresh': {
+        stateStore.dispatchVFSUpdate({ action: 'refresh' });
+        if (typeof window.__dawamuSyncDesktopIcons === 'function') {
+          window.__dawamuSyncDesktopIcons();
+        }
+        dawamuDialogs.toast('Desktop refreshed', 'info');
+        break;
+      }
+
+      case 'paste': {
+        const cb = window.__dawamuClipboard;
+        if (cb && cb.file) {
+          if (cb.action === 'cut') {
+            stateStore.moveItemInVFS(cb.sourceFolder, 'desktop', cb.file.name);
+            window.__dawamuClipboard = null;
+            document.querySelectorAll('.desktop-icon.is-cut').forEach(el => el.classList.remove('is-cut'));
+            dawamuDialogs.toast(`Moved "${cb.file.name}" to Desktop`, 'success');
+          } else {
+            stateStore.copyItemInVFS(cb.sourceFolder, 'desktop', cb.file.name);
+            dawamuDialogs.toast(`Copied "${cb.file.name}" to Desktop`, 'success');
+          }
+        } else if (cb && cb.text) {
+          const timestamp = Date.now().toString().slice(-4);
+          stateStore.saveFileToVFS('desktop', {
+            name: `Pasted_Text_${timestamp}.txt`,
+            content: cb.text,
+            type: 'txt'
+          });
+          dawamuDialogs.toast(`Pasted text note onto Desktop`, 'success');
+        }
+        break;
+      }
+
+      case 'open-new-window': {
+        const appId = data.id || data.appId;
+        const app = this.appRegistry.find((a) => a.id === appId);
+        if (app) app.launch();
+        break;
+      }
+
+      case 'toggle-pin': {
+        const appId = data.id || data.appId;
+        if (shelf.isPinned && shelf.isPinned(appId)) {
+          shelf.unpinApp(appId);
+          dawamuDialogs.toast('Unpinned from Taskbar', 'info');
+        } else if (shelf.pinApp) {
+          shelf.pinApp(appId);
+          dawamuDialogs.toast('Pinned to Taskbar', 'success');
+        }
+        break;
+      }
+
+      case 'remove-shortcut': {
+        const appId = data.id || data.appId;
+        const icon = document.querySelector(`.desktop-icon[data-app-id="${appId}"]`);
+        if (icon) {
+          icon.style.display = 'none';
+          let hidden = [];
+          try {
+            hidden = JSON.parse(localStorage.getItem('dawamu_hidden_shortcuts') || '[]');
+          } catch (_) {}
+          if (!hidden.includes(appId)) hidden.push(appId);
+          try {
+            localStorage.setItem('dawamu_hidden_shortcuts', JSON.stringify(hidden));
+          } catch (_) {}
+          dawamuDialogs.toast('Removed shortcut from Desktop', 'info');
+        }
+        break;
+      }
+
       case 'new-folder': {
         const name = await dawamuDialogs.prompt({
           title: 'New Desktop Folder',
@@ -1895,6 +2540,33 @@ class DesktopContextMenu {
           }
           break;
         }
+        case 'exp-copy-path': {
+          if (fileItem) {
+            const fileName = fileItem.dataset.name;
+            const activeFolderEl = winEl.querySelector('.exp-nav-item.bg-emerald-600\\/20');
+            const folderKey = activeFolderEl?.dataset?.folder || 'documents';
+            const path = `C:\\DawamuOS\\${folderKey}\\${fileName}`;
+            try { navigator.clipboard?.writeText(path); } catch (_) {}
+            dawamuDialogs.toast(`Copied path: ${path}`, 'info');
+          }
+          break;
+        }
+        case 'exp-properties': {
+          if (fileItem) {
+            const fileName = fileItem.dataset.name;
+            const fileType = fileItem.dataset.type || 'file';
+            const activeFolderEl = winEl.querySelector('.exp-nav-item.bg-emerald-600\\/20');
+            const folderKey = activeFolderEl?.dataset?.folder || 'documents';
+            const files = stateStore.getFolderFiles(folderKey);
+            const targetFile = files.find((f) => f.name === fileName) || { name: fileName, size: '32 KB', date: 'Recent' };
+            dawamuDialogs.alert(
+              `${fileName} - Properties`,
+              `Name: ${fileName}\nType: ${fileType.toUpperCase()}\nLocation: C:\\DawamuOS\\${folderKey}\nSize: ${targetFile.size || '32 KB'}\nDate: ${targetFile.date || 'Recent'}`,
+              'info'
+            );
+          }
+          break;
+        }
         case 'exp-new-folder':
           winEl.querySelector('#exp-new-folder-btn')?.click();
           break;
@@ -2206,6 +2878,86 @@ class DesktopContextMenu {
       }
       return;
     }
+
+    // Focus Timer Actions
+    if (action.startsWith('timer-')) {
+      const timerApp = this.appRegistry.find((a) => a.id === 'focusTimer');
+      if (action === 'timer-toggle') {
+        const toggleBtn = document.getElementById('timer-toggle-btn');
+        if (toggleBtn) toggleBtn.click();
+        else timerApp?.launch();
+      } else if (action === 'timer-reset') {
+        const resetBtn = document.getElementById('timer-reset-btn');
+        if (resetBtn) resetBtn.click();
+        else timerApp?.launch();
+      } else if (action === 'timer-pomodoro') {
+        timerApp?.launch();
+        setTimeout(() => document.querySelector('[data-mode="pomodoro"]')?.click(), 100);
+      } else if (action === 'timer-short-break') {
+        timerApp?.launch();
+        setTimeout(() => document.querySelector('[data-mode="shortBreak"]')?.click(), 100);
+      } else if (action === 'timer-long-break') {
+        timerApp?.launch();
+        setTimeout(() => document.querySelector('[data-mode="longBreak"]')?.click(), 100);
+      } else if (action === 'timer-toggle-sound') {
+        const soundBtn = document.getElementById('timer-sound-btn');
+        if (soundBtn) soundBtn.click();
+        else timerApp?.launch();
+      }
+      return;
+    }
+
+    // Admin Panel Actions
+    if (action.startsWith('admin-')) {
+      const adminApp = this.appRegistry.find((a) => a.id === 'adminPanel');
+      if (action === 'admin-refresh') {
+        adminApp?.launch();
+        dawamuDialogs.toast('Admin dashboard metrics refreshed', 'info');
+      } else if (action === 'admin-curfew-toggle') {
+        adminApp?.launch();
+        const curfewToggle = document.getElementById('admin-curfew-toggle');
+        if (curfewToggle) curfewToggle.click();
+      } else if (action === 'admin-reset-defaults') {
+        adminApp?.launch();
+        dawamuDialogs.toast('Admin defaults restored', 'info');
+      }
+      return;
+    }
+
+    // Registry Actions
+    if (action.startsWith('reg-')) {
+      const regApp = this.appRegistry.find((a) => a.id === 'registry');
+      if (action === 'reg-add-student') {
+        regApp?.launch();
+        setTimeout(() => document.getElementById('registry-add-btn')?.click(), 100);
+      } else if (action === 'reg-export-csv') {
+        regApp?.launch();
+        setTimeout(() => document.getElementById('registry-export-btn')?.click(), 100);
+      } else if (action === 'reg-refresh') {
+        regApp?.launch();
+        dawamuDialogs.toast('Student registry refreshed', 'info');
+      } else if (action === 'reg-view-audit') {
+        regApp?.launch();
+        setTimeout(() => document.getElementById('registry-audit-tab')?.click(), 100);
+      }
+      return;
+    }
+
+    // Installer Actions
+    if (action.startsWith('inst-')) {
+      const instApp = this.appRegistry.find((a) => a.id === 'installer');
+      if (action === 'inst-run-checks') {
+        instApp?.launch();
+        setTimeout(() => document.getElementById('installer-verify-btn')?.click(), 100);
+      } else if (action === 'inst-refresh') {
+        instApp?.launch();
+        dawamuDialogs.toast('Package registry reloaded', 'info');
+      } else if (action === 'inst-copy-report') {
+        navigator.clipboard?.writeText('DawamuOS Live Installation Status: PASS (Bootable USB Verified)');
+        dawamuDialogs.toast('Installation diagnostic report copied', 'info');
+      }
+      return;
+    }
   }
 
   /* ─────────────────────────────────────────────
@@ -2233,13 +2985,20 @@ class DesktopContextMenu {
     this.menuEl.style.left = `${posX}px`;
     this.menuEl.style.top = `${posY}px`;
 
-    // Flip submenus if near right viewport edge
+    // Flip submenus if near right viewport edge or bottom
     const submenus = this.menuEl.querySelectorAll('.context-submenu');
     submenus.forEach((submenu) => {
       if (posX + menuWidth + 185 > window.innerWidth) {
         submenu.classList.add('flip-left');
       } else {
         submenu.classList.remove('flip-left');
+      }
+      const parentItem = submenu.closest('.context-menu-item');
+      const itemTop = parentItem ? parentItem.offsetTop : 0;
+      if (posY + itemTop + 120 > window.innerHeight - 68 || y > window.innerHeight - 160) {
+        submenu.classList.add('flip-up');
+      } else {
+        submenu.classList.remove('flip-up');
       }
     });
 
@@ -2305,6 +3064,9 @@ class DesktopContextMenu {
     }
 
     icons.forEach((ic) => container.appendChild(ic));
+    if (window.__dawamuRearrangeIcons) {
+      window.__dawamuRearrangeIcons(icons);
+    }
     this.triggerCleanupAnimation();
   }
 

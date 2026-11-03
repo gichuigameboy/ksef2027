@@ -8,7 +8,8 @@ import { stateStore } from './state.js';
 import { launcher } from './launcher.js';
 import { quickSettings } from './quickSettings.js';
 
-const PINNED_APP_IDS = ['explorer', 'browser', 'offlineBrowser', 'eduguard', 'word', 'spreadsheet', 'classroom'];
+const DEFAULT_PINNED_APP_IDS = ['explorer', 'browser', 'eduguard', 'word', 'spreadsheet', 'classroom'];
+const PINNED_STORAGE_KEY = 'dawamu_pinned_apps';
 
 class Shelf {
   constructor() {
@@ -18,6 +19,56 @@ class Shelf {
     this._hideDockTimer = null;
     this._isHoveringShelf = false;
     this._autoHideBound = false;
+    this.pinnedAppIds = this.loadPinnedApps();
+  }
+
+  loadPinnedApps() {
+    try {
+      const saved = localStorage.getItem(PINNED_STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          return parsed;
+        }
+      }
+    } catch (_) {}
+    return [...DEFAULT_PINNED_APP_IDS];
+  }
+
+  savePinnedApps() {
+    try {
+      localStorage.setItem(PINNED_STORAGE_KEY, JSON.stringify(this.pinnedAppIds));
+    } catch (_) {}
+  }
+
+  getPinnedApps() {
+    return [...this.pinnedAppIds];
+  }
+
+  isPinned(appId) {
+    return this.pinnedAppIds.includes(appId);
+  }
+
+  pinApp(appId) {
+    if (!appId || this.isPinned(appId)) return;
+    this.pinnedAppIds.push(appId);
+    this.savePinnedApps();
+    this.updateTaskbarApps();
+  }
+
+  unpinApp(appId) {
+    if (!appId || !this.isPinned(appId)) return;
+    this.pinnedAppIds = this.pinnedAppIds.filter(id => id !== appId);
+    this.savePinnedApps();
+    this.updateTaskbarApps();
+  }
+
+  togglePinApp(appId) {
+    if (this.isPinned(appId)) {
+      this.unpinApp(appId);
+    } else {
+      this.pinApp(appId);
+    }
   }
 
   init(shelfElement, appRegistry) {
@@ -203,7 +254,8 @@ class Shelf {
     if (!container) return;
 
     // 1. Gather all pinned apps
-    const taskbarAppIds = new Set(PINNED_APP_IDS);
+    const currentPinned = this.getPinnedApps();
+    const taskbarAppIds = new Set(currentPinned);
 
     // 2. Add any running unpinned window ID
     windowManager.windows.forEach((_, id) => {
@@ -221,7 +273,7 @@ class Shelf {
           id: registered.id,
           title: registered.title,
           icon: registered.icon,
-          isPinned: PINNED_APP_IDS.includes(id),
+          isPinned: currentPinned.includes(id),
           isRunning: !!runningWin,
           isFocused: windowManager.activeWindowId === id && !runningWin?.minimized,
           isMinimized: runningWin?.minimized

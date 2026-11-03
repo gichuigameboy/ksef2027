@@ -238,6 +238,37 @@ export function createDocsApp(options = {}) {
   editorEl.addEventListener('input', triggerAutoSave);
   titleInput.addEventListener('input', triggerAutoSave);
 
+  // In-App Drag-and-Drop file & text support
+  editorEl.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+    editorEl.classList.add('ring-2', 'ring-blue-500');
+  });
+  editorEl.addEventListener('dragleave', () => {
+    editorEl.classList.remove('ring-2', 'ring-blue-500');
+  });
+  editorEl.addEventListener('drop', async (e) => {
+    e.preventDefault();
+    editorEl.classList.remove('ring-2', 'ring-blue-500');
+    const files = e.dataTransfer?.files;
+    if (files && files.length > 0) {
+      const file = files[0];
+      const text = await file.text();
+      editorEl.innerHTML = text;
+      titleInput.value = file.name.replace(/\.[^/.]+$/, '');
+      triggerAutoSave();
+      if (window.dawamuDialogs && window.dawamuDialogs.toast) {
+        window.dawamuDialogs.toast(`Loaded "${file.name}" into Study Notes`, 'success');
+      }
+    } else {
+      const text = e.dataTransfer?.getData('text/plain');
+      if (text) {
+        document.execCommand('insertText', false, text);
+        triggerAutoSave();
+      }
+    }
+  });
+
   // Keyboard shortcut Ctrl+S
   container.addEventListener('keydown', (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {

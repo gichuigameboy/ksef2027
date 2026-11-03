@@ -424,6 +424,40 @@ export function createWordApp(options = {}) {
     ? options.fileData
     : (typeof options.fileData?.content === 'string' ? options.fileData.content : null);
 
+  // In-App Drag-and-Drop file & text support
+  paper.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+    paper.classList.add('ring-2', 'ring-blue-500');
+  });
+  paper.addEventListener('dragleave', () => {
+    paper.classList.remove('ring-2', 'ring-blue-500');
+  });
+  paper.addEventListener('drop', async (e) => {
+    e.preventDefault();
+    paper.classList.remove('ring-2', 'ring-blue-500');
+    const files = e.dataTransfer?.files;
+    if (files && files.length > 0) {
+      const file = files[0];
+      const text = await file.text();
+      if (file.name.endsWith('.html') || file.type.includes('html')) {
+        document.execCommand('insertHTML', false, text);
+      } else {
+        document.execCommand('insertText', false, text);
+      }
+      markDirty();
+      updateCounts();
+      dawamuDialogs.toast(`Inserted "${file.name}" into Word document`, 'success');
+    } else {
+      const text = e.dataTransfer?.getData('text/plain');
+      if (text) {
+        document.execCommand('insertText', false, text);
+        markDirty();
+        updateCounts();
+      }
+    }
+  });
+
   if (rawFileData) {
     paper.innerHTML = rawFileData;
     currentDocTitle = options.fileName || 'Document.docx';

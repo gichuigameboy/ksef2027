@@ -48,7 +48,7 @@ export function createDocsApp(options = {}) {
     <div class="w-64 bg-[#040814] border-r border-white/10 p-3 flex flex-col gap-3 shrink-0">
       <div class="flex items-center justify-between">
         <h3 class="font-bold text-xs text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
-          <i class="fas fa-book-open text-blue-400"></i> Homework Notes
+          <i class="fas fa-sticky-note text-amber-400"></i> Study Notes
         </h3>
         <button id="doc-new-btn" class="bg-blue-600 hover:bg-blue-500 text-white text-xs px-2.5 py-1 rounded-lg font-semibold flex items-center gap-1 cursor-pointer transition-all active:scale-95">
           <i class="fas fa-plus text-[10px]"></i> New
@@ -58,7 +58,7 @@ export function createDocsApp(options = {}) {
       <!-- Search Notes Filter -->
       <div class="bg-slate-900 border border-white/10 rounded-xl px-2.5 py-1 flex items-center gap-2">
         <i class="fas fa-search text-slate-500 text-[10px]"></i>
-        <input id="notes-search-input" type="text" placeholder="Filter notes..." class="bg-transparent outline-none text-xs text-white placeholder-slate-500 w-full">
+        <input id="notes-search-input" type="text" placeholder="Search study notes..." class="bg-transparent outline-none text-xs text-white placeholder-slate-500 w-full">
       </div>
 
       <!-- Notes List -->
@@ -155,21 +155,39 @@ export function createDocsApp(options = {}) {
       .join('');
   };
 
-  const loadDoc = (docId) => {
+  const loadDoc = (docId, forceEmpty = false) => {
     const list = stateStore.getState().documents;
-    let doc = list.find((d) => d.id === docId);
-    if (!doc && list.length > 0) {
+    let doc = forceEmpty ? null : list.find((d) => d.id === docId);
+    if (!doc && list.length > 0 && !forceEmpty) {
       doc = list[0];
     }
 
     if (doc) {
       currentDocId = doc.id;
+      titleInput.disabled = false;
       titleInput.value = doc.title;
+      editorEl.setAttribute('contenteditable', 'true');
       editorEl.innerHTML = doc.content;
     } else {
       currentDocId = null;
+      titleInput.disabled = true;
       titleInput.value = '';
-      editorEl.innerHTML = '<p class="text-slate-500 italic">No notes created yet. Click "+ New" in the sidebar to begin.</p>';
+      editorEl.setAttribute('contenteditable', 'false');
+      editorEl.innerHTML = `
+        <div class="h-full flex flex-col items-center justify-center text-center p-8 select-none my-12">
+          <div class="w-16 h-16 rounded-2xl bg-amber-500/10 text-amber-400 border border-amber-500/20 flex items-center justify-center text-3xl mb-4 shadow-inner">
+            <i class="fas fa-sticky-note"></i>
+          </div>
+          <h4 class="font-bold text-slate-200 text-sm mb-1.5">No Study Note Selected</h4>
+          <p class="text-xs text-slate-400 max-w-sm mb-5 leading-relaxed">Choose an existing note from the sidebar or click below to start a new homework or lesson summary note.</p>
+          <button id="doc-empty-new-btn" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs px-4 py-2 rounded-xl flex items-center gap-2 cursor-pointer shadow-lg transition-transform active:scale-95">
+            <i class="fas fa-plus text-[11px]"></i> Create First Note
+          </button>
+        </div>
+      `;
+      editorEl.querySelector('#doc-empty-new-btn')?.addEventListener('click', () => {
+        container.querySelector('#doc-new-btn')?.click();
+      });
     }
     updateMetrics();
     renderDocsList();
@@ -177,6 +195,9 @@ export function createDocsApp(options = {}) {
 
   let saveDebounceTimer;
   const triggerAutoSave = () => {
+    if (!currentDocId && !titleInput.value.trim() && editorEl.getAttribute('contenteditable') === 'false') {
+      return;
+    }
     saveStatusEl.innerHTML = `<i class="fas fa-spinner fa-spin text-amber-400"></i> Saving...`;
     updateMetrics();
     clearTimeout(saveDebounceTimer);
@@ -186,6 +207,8 @@ export function createDocsApp(options = {}) {
       if (!currentDocId) {
         const saved = stateStore.saveDocument(null, title, content);
         currentDocId = saved.id;
+        titleInput.disabled = false;
+        editorEl.setAttribute('contenteditable', 'true');
       } else {
         stateStore.saveDocument(currentDocId, title, content);
       }
@@ -214,6 +237,37 @@ export function createDocsApp(options = {}) {
   // Editor Input Auto-Save
   editorEl.addEventListener('input', triggerAutoSave);
   titleInput.addEventListener('input', triggerAutoSave);
+
+  // In-App Drag-and-Drop file & text support
+  editorEl.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+    editorEl.classList.add('ring-2', 'ring-blue-500');
+  });
+  editorEl.addEventListener('dragleave', () => {
+    editorEl.classList.remove('ring-2', 'ring-blue-500');
+  });
+  editorEl.addEventListener('drop', async (e) => {
+    e.preventDefault();
+    editorEl.classList.remove('ring-2', 'ring-blue-500');
+    const files = e.dataTransfer?.files;
+    if (files && files.length > 0) {
+      const file = files[0];
+      const text = await file.text();
+      editorEl.innerHTML = text;
+      titleInput.value = file.name.replace(/\.[^/.]+$/, '');
+      triggerAutoSave();
+      if (window.dawamuDialogs && window.dawamuDialogs.toast) {
+        window.dawamuDialogs.toast(`Loaded "${file.name}" into Study Notes`, 'success');
+      }
+    } else {
+      const text = e.dataTransfer?.getData('text/plain');
+      if (text) {
+        document.execCommand('insertText', false, text);
+        triggerAutoSave();
+      }
+    }
+  });
 
   // Keyboard shortcut Ctrl+S
   container.addEventListener('keydown', (e) => {
@@ -281,6 +335,12 @@ export function createDocsApp(options = {}) {
       loadDoc(item.dataset.docId);
     }
   });
+
+  container.__dawamuAppController = {
+    loadDoc: (id, forceEmpty = false) => loadDoc(id, forceEmpty),
+    getTitle: () => titleInput.value || 'Study Notes',
+    isDirty: () => false
+  };
 
   // Initial load
   loadDoc(currentDocId);

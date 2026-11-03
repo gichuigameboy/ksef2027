@@ -765,19 +765,19 @@ body.window-dragging-active webview {
 
 #desktop-icons {
   position: absolute;
-  top: 18px !important;
-  left: 18px !important;
-  display: grid;
-  grid-auto-flow: column;
-  grid-template-rows: repeat(auto-fill, 92px);
-  max-height: calc(100vh - var(--shelf-h) - 24px);
-  align-content: start;
-  gap: 10px 14px;
-  padding: 6px;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
   z-index: 10;
 }
 
 .desktop-icon {
+  position: absolute;
+  pointer-events: auto;
+  user-select: none;
+  -webkit-user-drag: element !important;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -788,7 +788,42 @@ body.window-dragging-active webview {
   border-radius: 18px;
   border: 1px solid transparent;
   cursor: pointer;
-  transition: background 0.2s var(--ease), transform 0.22s var(--spring), border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
+  transition: background 0.2s var(--ease), transform 0.22s var(--spring), border-color 0.2s var(--ease), box-shadow 0.2s var(--ease), left 0.18s ease-out, top 0.18s ease-out;
+}
+
+.desktop-icon.dragging {
+  opacity: 0.45 !important;
+  transform: scale(0.94) !important;
+  pointer-events: none;
+}
+
+.desktop-icon.drop-target-active {
+  box-shadow: 0 0 0 2px #34d399, 0 8px 24px rgba(52, 211, 153, 0.45) !important;
+  background: rgba(16, 185, 129, 0.25) !important;
+  transform: scale(1.08) !important;
+}
+
+.desktop-icon.drop-target-invalid {
+  box-shadow: 0 0 0 2px #f43f5e, 0 8px 24px rgba(244, 63, 94, 0.45) !important;
+  background: rgba(244, 63, 94, 0.25) !important;
+}
+
+.desktop-icon.is-cut {
+  opacity: 0.5 !important;
+  filter: grayscale(0.4);
+}
+
+#desktop-grid-indicator {
+  position: absolute;
+  width: 86px;
+  height: 90px;
+  border-radius: 18px;
+  border: 2px dashed rgba(52, 211, 153, 0.7);
+  background: rgba(16, 185, 129, 0.18);
+  pointer-events: none;
+  transition: all 0.08s ease-out;
+  z-index: 9;
+  display: none;
 }
 
 .desktop-icon:hover {
@@ -7618,5 +7653,10 @@ input[type="text"], input[type="search"], textarea, select {
   left: auto;
   right: -12px;
   width: 14px;
+}
+
+.context-submenu.flip-up {
+  top: auto;
+  bottom: 0;
 }
 .max-w-[170px] { max-width: 170px; }

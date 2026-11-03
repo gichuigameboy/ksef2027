@@ -624,6 +624,30 @@ export function createSpreadsheetApp(options = {}) {
     dawamuDialogs.toast(`Saved "${csvName}" to This PC > Downloads`, 'success');
   });
 
+  // In-App Drag-and-Drop support for CSV and text data
+  const gridScroll = root.querySelector('#grid-scroll') || root;
+  gridScroll.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+    gridScroll.classList.add('ring-2', 'ring-emerald-500');
+  });
+  gridScroll.addEventListener('dragleave', () => {
+    gridScroll.classList.remove('ring-2', 'ring-emerald-500');
+  });
+  gridScroll.addEventListener('drop', async (e) => {
+    e.preventDefault();
+    gridScroll.classList.remove('ring-2', 'ring-emerald-500');
+    const files = e.dataTransfer?.files;
+    if (files && files.length > 0) {
+      const file = files[0];
+      const text = await file.text();
+      parseCSVIntoCells(text);
+      buildGrid();
+      markDirty();
+      dawamuDialogs.toast(`Imported "${file.name}" into Sheets`, 'success');
+    }
+  });
+
   // 5-Minute Automatic Save Interval while in Dawamu Sheets
   const autoSaveIntervalId = setInterval(() => {
     if (!document.body.contains(root)) {
