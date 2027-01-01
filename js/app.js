@@ -13,7 +13,6 @@ import { notificationCenter } from './os/notificationCenter.js';
 import { dawamuDialogs } from './os/dialogs.js';
 import { desktopContextMenu } from './os/contextMenu.js';
 
-import { createHomeDashboardApp, mountDesktopHomeCanvas } from './apps/homeDashboard.js';
 import { createLearningHubApp } from './apps/learningHub.js';
 import { createBrowserApp } from './apps/browser.js';
 import { createOfflineBrowserApp } from './apps/offlineBrowser.js';
@@ -92,11 +91,9 @@ function startDawamuOS() {
     stateStore.setActiveUser(null);
     currentStudent = null;
 
-    // Remove personalized welcome widget additions & clear desktop home canvas
+    // Remove personalized welcome widget additions
     const greetingEl = document.getElementById('desktop-user-greeting');
     if (greetingEl) greetingEl.remove();
-    const homeCanvas = document.getElementById('desktop-home-canvas');
-    if (homeCanvas) homeCanvas.innerHTML = '';
 
     if (loginAdm) loginAdm.value = '';
     if (loginPass) loginPass.value = '';
@@ -557,40 +554,23 @@ function startDawamuOS() {
       registryIconEl.style.display = isPrivileged ? '' : 'none';
     }
 
-  // App Registry Definition (4 Core Destinations + Essential OS Utilities)
+  // App Registry Definition
   const appRegistry = [
-    {
-      id: 'home',
-      title: 'Home Dashboard',
-      icon: '<i class="fas fa-compass" style="color: var(--dm-accent);"></i>',
-      bgColor: 'bg-[#2B2B2B]',
-      keywords: ['home', 'dashboard', 'overview', 'welcome', 'announcements', 'schedule', 'progress'],
-      launch: () => {
-        windowManager.createWindow({
-          id: 'home',
-          title: 'Home — DawamuOS',
-          icon: '<i class="fas fa-compass" style="color: var(--dm-accent);"></i>',
-          content: () => createHomeDashboardApp(),
-          width: 1060,
-          height: 680
-        });
-      }
-    },
     {
       id: 'eduguard',
       title: 'Dawamu AI',
       icon: '<i class="fas fa-wand-magic-sparkles" style="color: var(--dm-accent);"></i>',
       bgColor: 'bg-[#2B2B2B]',
-      keywords: ['dawamu ai', 'eduguard', 'ai', 'tutor', 'assistant', 'homework', 'explain', 'revision', 'diagnostic', 'exam', 'proctor', 'kcse'],
+      keywords: ['dawamu ai', 'eduguard', 'ai', 'chat', 'chatbot', 'tutor', 'assistant', 'homework', 'explain', 'revision'],
       launch: (opts = {}) => {
         windowManager.createWindow({
           id: 'eduguard',
-          title: 'Dawamu AI — Academic Assistant & EduGuard',
+          title: 'Dawamu AI',
           icon: '<i class="fas fa-wand-magic-sparkles" style="color: var(--dm-accent);"></i>',
           content: () => createEduGuardApp(currentStudent, opts),
           appOptions: opts && Object.keys(opts).length ? opts : undefined,
-          width: 1140,
-          height: 720
+          width: 820,
+          height: 620
         });
       }
     },
@@ -614,19 +594,19 @@ function startDawamuOS() {
     },
     {
       id: 'classroom',
-      title: 'Assignments & Schedule',
-      icon: '<i class="fas fa-calendar-check" style="color: var(--dm-accent);"></i>',
+      title: 'Assignments',
+      icon: '<i class="fas fa-list-check" style="color: var(--dm-accent);"></i>',
       bgColor: 'bg-[#2B2B2B]',
-      keywords: ['assignments', 'schedule', 'timetable', 'lessons', 'classroom', 'deadlines', 'homework', 'events'],
+      keywords: ['assignments', 'classroom', 'deadlines', 'homework', 'tasks', 'coursework'],
       launch: (opts = {}) => {
         windowManager.createWindow({
           id: 'classroom',
-          title: 'Assignments & Schedule — DawamuOS',
-          icon: '<i class="fas fa-calendar-check" style="color: var(--dm-accent);"></i>',
+          title: 'Assignments — DawamuOS',
+          icon: '<i class="fas fa-list-check" style="color: var(--dm-accent);"></i>',
           content: () => createClassroomApp(opts),
           appOptions: opts && Object.keys(opts).length ? opts : undefined,
-          width: 960,
-          height: 620
+          width: 900,
+          height: 600
         });
       }
     },
@@ -659,7 +639,7 @@ function startDawamuOS() {
           id: 'browser',
           title: 'School Web Browser (Safe Network)',
           icon: '<i class="fab fa-chrome text-blue-400"></i>',
-          content: () => createBrowserApp(),
+          content: (options = {}) => createBrowserApp(options),
           width: 1100,
           height: 680
         });
@@ -1466,12 +1446,6 @@ function startDawamuOS() {
 
   // Check initial curfew rules
   restrictionManager.evaluateSecurityRules();
-
-  // Mount clean non-blocking Desktop Home Dashboard
-  const homeCanvasEl = document.getElementById('desktop-home-canvas');
-  if (homeCanvasEl) {
-    mountDesktopHomeCanvas(homeCanvasEl);
-  }
 
 
 

@@ -165,15 +165,8 @@
 
   <!-- Main Desktop Viewport Canvas -->
   <main id="desktop" class="relative w-full h-full overflow-hidden">
-    <!-- Desktop Icons Grid (Core Destinations + System Utilities) -->
+    <!-- Desktop Icons Grid -->
     <div id="desktop-icons" class="absolute top-6 left-6 z-10 select-none">
-      <div class="desktop-icon" data-app-id="home">
-        <div class="desktop-icon-box">
-          <i class="fas fa-compass"></i>
-        </div>
-        <span class="desktop-icon-label">Home</span>
-      </div>
-
       <div class="desktop-icon" data-app-id="eduguard">
         <div class="desktop-icon-box">
           <i class="fas fa-wand-magic-sparkles"></i>
@@ -190,9 +183,9 @@
 
       <div class="desktop-icon" data-app-id="classroom">
         <div class="desktop-icon-box">
-          <i class="fas fa-calendar-check"></i>
+          <i class="fas fa-list-check"></i>
         </div>
-        <span class="desktop-icon-label">Schedule</span>
+        <span class="desktop-icon-label">Assignments</span>
       </div>
 
       <div class="desktop-icon" data-app-id="explorer">
@@ -252,10 +245,7 @@
       </div>
     </div>
 
-    <!-- Clean Non-Blocking Desktop Home Overview -->
-    <section id="desktop-home-canvas" aria-label="DawamuOS Home Dashboard"></section>
-
-    <!-- Legacy Welcome Widget Anchor (kept for compatibility, hidden by theme) -->
+    <!-- Legacy Welcome Widget Anchor (hidden by theme) -->
     <div id="desktop-welcome-widget" class="desktop-welcome-widget hidden" aria-hidden="true"></div>
   </main>
 

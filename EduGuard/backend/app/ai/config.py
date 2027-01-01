@@ -16,6 +16,7 @@ class AIConfig:
     # Fast model: hints, simple explanations, high volume generation, short insights
     # Reasoning model: deep mistake interpretation, multi-step tutoring, complex concepts
     MODEL_ROUTING: Dict[str, str] = {
+        "chat": GEMINI_FAST_MODEL,
         "hint": GEMINI_FAST_MODEL,
         "simple_explanation": GEMINI_FAST_MODEL,
         "example": GEMINI_FAST_MODEL,

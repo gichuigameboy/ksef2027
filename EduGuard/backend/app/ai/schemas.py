@@ -181,3 +181,30 @@ class AIUsageStats(BaseModel):
     requests_remaining: int
     session_requests: int
     max_requests_per_session: int
+
+
+# 9. Conversational Dawamu AI Chat Schemas
+class ChatMessage(BaseModel):
+    role: str = Field(..., pattern="^(user|assistant)$")
+    content: str = Field(..., min_length=1, max_length=8000)
+
+
+class ChatSource(BaseModel):
+    title: str
+    url: str
+    snippet: Optional[str] = None
+
+
+class ChatRequest(BaseModel):
+    message: str = Field(..., min_length=1, max_length=8000)
+    history: List[ChatMessage] = Field(default_factory=list, max_length=40)
+    session_id: Optional[str] = None
+    use_web: bool = True
+
+
+class ChatResponse(BaseModel):
+    reply: str
+    sources: List[ChatSource] = Field(default_factory=list)
+    used_live_web: bool = False
+    model_used: str = "gemini-2.5-flash"
+    is_fallback: bool = False

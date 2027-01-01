@@ -10,8 +10,8 @@ import { quickSettings } from './quickSettings.js';
 import { commandPalette } from './commandPalette.js';
 import { notificationCenter } from './notificationCenter.js';
 
-const DEFAULT_PINNED_APP_IDS = ['home', 'eduguard', 'learningHub', 'classroom', 'explorer', 'browser', 'settings'];
-const PINNED_STORAGE_KEY = 'dawamu_pinned_apps_v2';
+const DEFAULT_PINNED_APP_IDS = ['eduguard', 'learningHub', 'classroom', 'explorer', 'browser', 'settings'];
+const PINNED_STORAGE_KEY = 'dawamu_pinned_apps_v3';
 
 class Shelf {
   constructor() {
@@ -30,7 +30,7 @@ class Shelf {
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed) && parsed.length > 0) {
-          return parsed;
+          return parsed.filter(id => id !== 'home');
         }
       }
     } catch (_) {}

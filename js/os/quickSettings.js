@@ -58,9 +58,9 @@ class QuickSettings {
           <i class="fas fa-user-gear text-xs" style="color: var(--dm-accent);"></i>
           <span>Profile &amp; Settings</span>
         </button>
-        <button id="qs-home-btn" class="dm-btn-secondary py-2 px-3 text-[11px] justify-start">
-          <i class="fas fa-compass text-xs" style="color: var(--dm-accent);"></i>
-          <span>Open Home</span>
+        <button id="qs-theme-studio-btn" class="dm-btn-secondary py-2 px-3 text-[11px] justify-start">
+          <i class="fas fa-palette text-xs" style="color: var(--dm-accent);"></i>
+          <span>Theme Studio</span>
         </button>
       </div>
 
@@ -191,10 +191,10 @@ class QuickSettings {
         return;
       }
 
-      const homeBtn = e.target.closest('#qs-home-btn');
-      if (homeBtn) {
+      const themeBtn = e.target.closest('#qs-theme-studio-btn');
+      if (themeBtn) {
         this.close();
-        window.dawamuOS?.openApp('home');
+        window.dawamuOS?.openApp('settings', { category: 'personalization' });
         return;
       }
 

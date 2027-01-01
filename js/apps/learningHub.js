@@ -54,15 +54,6 @@ function normalizeSubject(raw = '') {
   return raw || 'General';
 }
 
-function mapSubjectToEduGuardId(subj) {
-  const s = String(subj || '').toLowerCase();
-  if (s.includes('bio')) return 'biology';
-  if (s.includes('chem')) return 'chemistry';
-  if (s.includes('phys')) return 'physics';
-  if (s.includes('comp')) return 'computer_science';
-  return 'mathematics';
-}
-
 // Structured KCSE Past Paper Practice Sets backed by real LOCAL_QUESTION_BANK items
 const PAST_PAPER_SETS = [
   {
@@ -272,9 +263,6 @@ export function createLearningHubApp(options = {}) {
                   <h2 class="text-base font-semibold text-white mt-0.5">${esc(readerView.title)}</h2>
                   <p class="text-xs mt-1" style="color: var(--dm-text-secondary);">Work through each question independently, then reveal the official marking scheme explanation.</p>
                 </div>
-                <button type="button" id="hub-launch-diag-btn" class="dm-btn-secondary shrink-0">
-                  <i class="fas fa-stethoscope" style="color: var(--dm-accent);"></i> Timed Diagnostic
-                </button>
               </div>
 
               ${readerView.questions.map((q, idx) => {
@@ -541,16 +529,10 @@ export function createLearningHubApp(options = {}) {
     });
 
     root.querySelector('#hub-ask-ai-btn')?.addEventListener('click', () => {
-      const subjId = mapSubjectToEduGuardId(readerView?.subject);
       if (window.dawamuOS?.openApp) {
-        window.dawamuOS.openApp('eduguard', { initialTab: 'tutor', subjectId: subjId });
-      }
-    });
-
-    root.querySelector('#hub-launch-diag-btn')?.addEventListener('click', () => {
-      const subjId = mapSubjectToEduGuardId(readerView?.subject);
-      if (window.dawamuOS?.openApp) {
-        window.dawamuOS.openApp('eduguard', { initialTab: 'diagnostic', subjectId: subjId });
+        window.dawamuOS.openApp('eduguard', {
+          prompt: readerView?.title ? `Help me understand ${readerView.title}` : ''
+        });
       }
     });
 

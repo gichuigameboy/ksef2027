@@ -440,6 +440,52 @@ export class EduGuardClient {
     }
   }
 
+  // 6a. Dawamu AI Conversational Chat — POST /api/v1/ai/chat
+  // Sends active conversation history and returns Markdown reply + verified live web sources.
+  // Honest integration: never fabricates responses when the backend is offline.
+  async chat(message, history = [], options = {}) {
+    const cleanHistory = (Array.isArray(history) ? history : [])
+      .filter((m) => m && (m.role === 'user' || m.role === 'assistant') && String(m.content || '').trim())
+      .slice(-20)
+      .map((m) => ({
+        role: m.role,
+        content: String(m.content).slice(0, 8000)
+      }));
+
+    try {
+      const res = await this._fetch('/ai/chat', {
+        method: 'POST',
+        body: JSON.stringify({
+          message: String(message || '').trim(),
+          history: cleanHistory,
+          session_id: options.sessionId || `chat_${this.student.admNo || 'guest'}`,
+          use_web: options.useWeb !== false
+        })
+      }, 20000);
+
+      return {
+        ok: true,
+        connected: true,
+        offline: false,
+        reply: res.reply || '',
+        sources: Array.isArray(res.sources) ? res.sources : [],
+        usedLiveWeb: Boolean(res.used_live_web),
+        modelUsed: res.model_used || 'gemini-2.5-flash',
+        isFallback: Boolean(res.is_fallback)
+      };
+    } catch (err) {
+      const isTimeout = err && err.name === 'AbortError';
+      return {
+        ok: false,
+        connected: false,
+        offline: true,
+        error: isTimeout
+          ? 'The Dawamu AI server at http://127.0.0.1:8000 timed out while generating a response.'
+          : 'The Dawamu AI server (http://127.0.0.1:8000) is currently unreachable.'
+      };
+    }
+  }
+
   // 6b. AI tutor — real backend route is POST /api/v1/ai/tutor (TutorRequest schema)
   // Honest integration: never fabricates fake AI answers when the backend is offline.
   async askTutor(message, options = {}) {

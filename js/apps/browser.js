@@ -558,7 +558,7 @@ function searchAllOfflineArticles(query) {
 /* ═══════════════════════════════════════════════════
    ENTRY POINT
 ═══════════════════════════════════════════════════ */
-export function createBrowserApp() {
+export function createBrowserApp(options = {}) {
   tabs = []; activeTabId = null; tabCounter = 0;
   isOnline = navigator.onLine;
 
@@ -567,7 +567,15 @@ export function createBrowserApp() {
   root.innerHTML = buildChrome();
 
   wireChrome(root);
-  openTab(root, null);
+  openTab(root, options.url || null);
+
+  root.__dawamuAppController = {
+    loadFromOptions(opts = {}) {
+      if (opts && opts.url) {
+        openTab(root, opts.url);
+      }
+    }
+  };
 
   const updateStatus = () => {
     isOnline = navigator.onLine;
@@ -630,9 +638,9 @@ function buildChrome() {
       </button>
 
       <div class="flex items-center gap-1 shrink-0">
-        <span class="safe-badge text-[9px] bg-emerald-950/90 text-emerald-300 border border-emerald-600/50 px-2 py-0.5 rounded-full font-bold uppercase tracking-wider flex items-center gap-1 shadow-sm">
+        <span class="safe-badge text-[9px] bg-emerald-950/90 text-emerald-300 border border-emerald-600/50 px-2 py-0.5 rounded-full font-bold uppercase tracking-wider flex items-center gap-1 shadow-sm" title="Live Web browsing is permanently active with SafeSearch protection">
           <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-          SAFE
+          LIVE SAFE
         </span>
       </div>
 
@@ -881,11 +889,32 @@ function buildTabDOM(root, tabId) {
     const fr = document.createElement('iframe');
     fr.id = `wv-${tabId}`;
     fr.className = 'hidden';
-    fr.style.cssText = 'flex: 1 1 0%; width: 100%; height: 100%; border: none;';
+    fr.style.cssText = 'flex: 1 1 0%; width: 100%; height: 100%; border: none; background: #ffffff;';
     fr.sandbox = 'allow-scripts allow-same-origin allow-forms allow-popups allow-modals';
     fr.allow = 'fullscreen';
-    fr.addEventListener('load', () => progress(root, tabId, false));
+    fr.addEventListener('load', () => {
+      progress(root, tabId, false);
+      root.querySelector(`#live-loading-${tabId}`)?.classList.add('hidden');
+    });
+    fr.addEventListener('error', () => {
+      progress(root, tabId, false);
+      root.querySelector(`#live-loading-${tabId}`)?.classList.add('hidden');
+      const curTab = tabs.find(t => t.id === tabId);
+      showLiveWebError(root, tabId, curTab?.url || '', 'Unable to load this page in the embedded view.');
+    });
     wrap.appendChild(fr);
+
+    const loadingOverlay = document.createElement('div');
+    loadingOverlay.id = `live-loading-${tabId}`;
+    loadingOverlay.className = 'hidden absolute inset-0 top-[38px] z-20 flex flex-col items-center justify-center gap-3 pointer-events-none';
+    loadingOverlay.style.cssText = 'background: rgba(26, 26, 26, 0.72); backdrop-filter: blur(4px);';
+    loadingOverlay.innerHTML = `
+      <div class="flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-xs font-medium shadow-lg" style="background: var(--dm-popover-bg); border: 1px solid var(--dm-border-strong); color: var(--dm-text);">
+        <i class="fas fa-circle-notch fa-spin" style="color: var(--dm-accent);"></i>
+        <span class="live-loading-text">Loading Live Web…</span>
+      </div>
+    `;
+    wrap.appendChild(loadingOverlay);
   }
 
   // Offline tool / article overlay (absolute overlay for dawamu:// and offline articles)
@@ -1040,44 +1069,105 @@ function renderTabStrip(root) {
   strip.querySelector('#btn-new-tab')?.addEventListener('click', () => openTab(root, null));
 }
 
+let _proxyHealthCache = { checkedAt: 0, online: null };
+
+async function isSafeProxyOnline() {
+  const now = Date.now();
+  if (_proxyHealthCache.online !== null && (now - _proxyHealthCache.checkedAt) < 10000) {
+    return _proxyHealthCache.online;
+  }
+  try {
+    const res = await fetch('http://127.0.0.1:8000/health', { signal: AbortSignal.timeout(1200) });
+    _proxyHealthCache = { checkedAt: now, online: res.ok };
+    return res.ok;
+  } catch (_) {
+    _proxyHealthCache = { checkedAt: now, online: false };
+    return false;
+  }
+}
+
+function showLiveWebError(root, tabId, url, message) {
+  progress(root, tabId, false);
+  root.querySelector(`#live-loading-${tabId}`)?.classList.add('hidden');
+  const view = root.querySelector(`#wv-${tabId}`);
+  if (view) view.classList.add('hidden');
+
+  const toolOverlay = root.querySelector(`#ot-${tabId}`);
+  if (!toolOverlay) return;
+  toolOverlay.innerHTML = `
+    <div class="p-8 max-w-lg mx-auto mt-10">
+      <div class="dm-card p-6 text-center space-y-4">
+        <div class="w-12 h-12 rounded-2xl mx-auto flex items-center justify-center" style="background: var(--dm-accent-muted); border: 1px solid var(--dm-accent-border); color: var(--dm-accent);">
+          <i class="fas fa-globe text-lg"></i>
+        </div>
+        <div class="space-y-1.5">
+          <h3 class="text-base font-semibold" style="color: var(--dm-text);">Live Web Page Unavailable</h3>
+          <p class="text-xs leading-relaxed" style="color: var(--dm-text-secondary);">${escapeHtml(message)}</p>
+          ${url ? `<div class="text-[11px] font-mono truncate px-3 py-1.5 rounded-lg" style="background: var(--dm-input-bg); color: var(--dm-text-muted);">${escapeHtml(url)}</div>` : ''}
+        </div>
+        <div class="flex items-center justify-center gap-2.5 pt-1">
+          <button type="button" class="live-err-retry dm-btn-primary">
+            <i class="fas fa-rotate-right text-[11px]"></i> Retry
+          </button>
+          ${url ? `<button type="button" class="live-err-external dm-btn-secondary"><i class="fas fa-arrow-up-right-from-square text-[11px]"></i> Open in New Tab</button>` : ''}
+        </div>
+      </div>
+    </div>
+  `;
+  toolOverlay.classList.remove('hidden');
+  toolOverlay.querySelector('.live-err-retry')?.addEventListener('click', () => {
+    _proxyHealthCache = { checkedAt: 0, online: null };
+    if (url) loadUrl(root, tabId, url, false);
+  });
+  toolOverlay.querySelector('.live-err-external')?.addEventListener('click', () => {
+    if (url) window.open(url, '_blank', 'noopener');
+  });
+}
+
 /* ═══════════════════════════════════════════════════
-   NAVIGATION ENGINE
+   NAVIGATION ENGINE (ALWAYS-ON LIVE WEB)
 ═══════════════════════════════════════════════════ */
 function loadUrl(root, tabId, url, pushHistory = true) {
-  // 1. Internal dawamu:// URLs (offline tools, bookmarks, history)
+  // 1. Internal dawamu:// utility pages (bookmarks, history, math, dictionary, etc.)
   if (isOfflineTool(url)) {
+    root.querySelector(`#live-loading-${tabId}`)?.classList.add('hidden');
     showOfflineTool(root, tabId, url, '', pushHistory);
     return;
   }
 
-  // 2. Search query route
+  // 2. Direct live search routing for any dawamu://search?q=... link
   if (url.startsWith('dawamu://search')) {
     const q = decodeURIComponent(url.split('?q=')[1] || '').trim();
-    showSearchResults(root, tabId, q, pushHistory);
+    if (!q) {
+      showStartPage(root, tabId);
+      return;
+    }
+    const safeCheck = restrictionManager.inspectSearchQuery(q);
+    if (!safeCheck.safe) {
+      showBlock(root, tabId, q, safeCheck.reason);
+      return;
+    }
+    const liveSearchUrl = (ENGINES[engine] || ENGINES.google).url + encodeURIComponent(q);
+    loadUrl(root, tabId, liveSearchUrl, pushHistory);
     return;
   }
 
-  // 3. Offline Encyclopedia / Educational Article match
-  const offlineMatch = findOfflineArticleOrPage(url);
-  if (offlineMatch) {
-    showOfflineArticle(root, tabId, url, offlineMatch, pushHistory);
-    return;
-  }
-
-  // 4. Policy Access Check (Restrictions, Blocklists, Curfew)
+  // 3. Policy Access Check (Restrictions, Blocklists, Curfew)
   const access = restrictionManager.checkUrlAccess(url);
   if (!access.allowed) {
+    root.querySelector(`#live-loading-${tabId}`)?.classList.add('hidden');
     showBlock(root, tabId, url, access.reason);
     return;
   }
 
-  // 5. Offline network check
+  // 4. Offline network check
   if (!navigator.onLine) {
+    root.querySelector(`#live-loading-${tabId}`)?.classList.add('hidden');
     showOfflineTool(root, tabId, 'dawamu://offline', url);
     return;
   }
 
-  // 6. Online Live Web Browsing
+  // 5. Always-On Live Web Browsing
   root.querySelector(`#sp-${tabId}`)?.classList.add('hidden');
   root.querySelector(`#ot-${tabId}`)?.classList.add('hidden');
 
@@ -1106,28 +1196,29 @@ function loadUrl(root, tabId, url, pushHistory = true) {
     banner?.classList.add('hidden');
   } else {
     const fr = root.querySelector(`#wv-${tabId}`);
-    if (fr) {
-      fr.classList.remove('hidden');
-      const proxyUrl = `http://127.0.0.1:8000/api/v1/proxy?url=${encodeURIComponent(url)}`;
-      fr.src = proxyUrl;
+    const loadingEl = root.querySelector(`#live-loading-${tabId}`);
+    if (loadingEl) {
+      const lbl = loadingEl.querySelector('.live-loading-text');
+      if (lbl) lbl.textContent = `Loading ${urlTitle(url)}…`;
+      loadingEl.classList.remove('hidden');
     }
 
     if (banner) {
       try {
         const parsed = new URL(url);
         banner.innerHTML = `
-          <div class="flex items-center justify-between text-xs py-1.5 px-3 bg-slate-900/95 border-b border-emerald-500/30 text-slate-300">
+          <div class="flex items-center justify-between text-xs py-1.5 px-3" style="background: var(--dm-bg-deep); border-bottom: 1px solid var(--dm-border); color: var(--dm-text-secondary);">
             <span class="flex items-center gap-2 truncate">
               <span class="w-4 h-4 flex items-center justify-center shrink-0">${renderTabFaviconHTML({ url }, 'text-xs')}</span>
-              <span class="text-white font-semibold">${parsed.hostname}</span>
-              <span class="text-[10px] bg-emerald-950 text-emerald-300 border border-emerald-700/40 px-2 py-0.5 rounded-full font-mono">Safe Web Active</span>
+              <span class="font-semibold" style="color: var(--dm-text);">${escapeHtml(parsed.hostname)}</span>
+              <span class="dm-pill dm-pill-success text-[10px]">Live Web</span>
             </span>
             <div class="flex items-center gap-2 shrink-0">
-              <button class="ext-wiki-btn px-2.5 py-1 rounded-lg bg-emerald-900/50 hover:bg-emerald-800 text-emerald-300 hover:text-white font-semibold text-[10px] flex items-center gap-1 cursor-pointer transition-all">
-                <i class="fas fa-book-open"></i> Offline Library
+              <button class="ext-reload-btn dm-btn-secondary py-1 px-2.5 text-[10px]">
+                <i class="fas fa-redo text-[9px]"></i> Reload
               </button>
-              <button class="ext-open-btn px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold text-[10px] flex items-center gap-1 cursor-pointer transition-all shadow-sm">
-                <i class="fas fa-external-link-alt"></i> Open in External Window
+              <button class="ext-open-btn dm-btn-primary py-1 px-2.5 text-[10px]">
+                <i class="fas fa-arrow-up-right-from-square text-[9px]"></i> Open External
               </button>
             </div>
           </div>
@@ -1135,15 +1226,33 @@ function loadUrl(root, tabId, url, pushHistory = true) {
         banner.classList.remove('hidden');
         banner.querySelector('.ext-open-btn')?.addEventListener('click', (e) => {
           e.stopPropagation();
-          window.open(url, '_blank');
+          window.open(url, '_blank', 'noopener');
         });
-        banner.querySelector('.ext-wiki-btn')?.addEventListener('click', (e) => {
+        banner.querySelector('.ext-reload-btn')?.addEventListener('click', (e) => {
           e.stopPropagation();
-          loadUrl(root, tabId, 'https://www.wikipedia.org');
+          loadUrl(root, tabId, url, false);
         });
       } catch (_) {
         banner.classList.add('hidden');
       }
+    }
+
+    if (fr) {
+      fr.classList.remove('hidden');
+      isSafeProxyOnline().then((proxyReady) => {
+        const active = tabs.find(t => t.id === tabId);
+        if (!active || active.url !== url) return;
+        if (proxyReady) {
+          fr.src = `http://127.0.0.1:8000/api/v1/proxy?url=${encodeURIComponent(url)}`;
+        } else {
+          showLiveWebError(
+            root,
+            tabId,
+            url,
+            'The local Safe Web Proxy (http://127.0.0.1:8000) is offline. Start the EduGuard backend or open this page in a new browser tab.'
+          );
+        }
+      });
     }
   }
 
@@ -1164,18 +1273,14 @@ function navigate(root, tabId, raw) {
     return;
   }
 
-  if (findOfflineArticleOrPage(url)) {
-    loadUrl(root, tabId, url);
-    return;
-  }
-
   if (!url.startsWith('http://') && !url.startsWith('https://')) {
     if (/\.\w{2,}/.test(url) && !url.includes(' ')) {
       url = 'https://' + url;
     } else {
       const q = restrictionManager.inspectSearchQuery(url);
       if (!q.safe) { showBlock(root, tabId, url, q.reason); return; }
-      loadUrl(root, tabId, `dawamu://search?q=${encodeURIComponent(url)}`);
+      const liveSearchUrl = (ENGINES[engine] || ENGINES.google).url + encodeURIComponent(url);
+      loadUrl(root, tabId, liveSearchUrl);
       return;
     }
   }
@@ -1684,6 +1789,7 @@ function showBlock(root, tabId, blockedUrl, reason) {
   if (!overlay) return;
   root.querySelector(`#ot-${tabId}`)?.classList.add('hidden');
   root.querySelector(`#ext-banner-${tabId}`)?.classList.add('hidden');
+  root.querySelector(`#live-loading-${tabId}`)?.classList.add('hidden');
   const view = root.querySelector(`#wv-${tabId}`);
   if (view) view.classList.add('hidden');
 
@@ -1720,6 +1826,7 @@ function showStartPage(root, tabId) {
   }
   root.querySelector(`#ot-${tabId}`)?.classList.add('hidden');
   root.querySelector(`#ext-banner-${tabId}`)?.classList.add('hidden');
+  root.querySelector(`#live-loading-${tabId}`)?.classList.add('hidden');
   const view = root.querySelector(`#wv-${tabId}`);
   if (view) view.classList.add('hidden');
   renderTabStrip(root);

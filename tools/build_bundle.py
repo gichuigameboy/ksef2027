@@ -24,7 +24,6 @@ MODULES_IN_ORDER = [
     "js/os/notificationCenter.js",
     "js/os/shelf.js",
     "js/os/contextMenu.js",
-    "js/apps/homeDashboard.js",
     "js/apps/learningHub.js",
     "js/apps/offlineBrowser.js",
     "js/apps/browser.js",

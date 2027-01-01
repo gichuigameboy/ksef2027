@@ -74,7 +74,7 @@ class NotificationCenter {
             : 'fa-bullhorn';
           const iconColor = n.type === 'urgent' ? 'color: var(--dm-danger);' : 'color: var(--dm-accent);';
           return `
-            <button type="button" class="dm-notif-item w-full text-left p-3 rounded-xl transition-colors cursor-pointer flex items-start gap-3" data-notif-id="${esc(n.id)}" data-target-app="${esc(n.targetApp || 'home')}" style="background: ${n.read ? 'var(--dm-surface-soft)' : 'var(--dm-accent-muted)'}; border: 1px solid ${n.read ? 'var(--dm-border)' : 'var(--dm-accent-border)'};">
+            <button type="button" class="dm-notif-item w-full text-left p-3 rounded-xl transition-colors cursor-pointer flex items-start gap-3" data-notif-id="${esc(n.id)}" data-target-app="${esc(n.targetApp || 'classroom')}" style="background: ${n.read ? 'var(--dm-surface-soft)' : 'var(--dm-accent-muted)'}; border: 1px solid ${n.read ? 'var(--dm-border)' : 'var(--dm-accent-border)'};">
               <div class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 mt-0.5" style="background: var(--dm-surface);">
                 <i class="fas ${icon} text-[11px]" style="${iconColor}"></i>
               </div>

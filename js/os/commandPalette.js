@@ -141,7 +141,7 @@ class CommandPalette {
         title: a.title,
         subtitle: 'Application',
         iconHtml: a.icon,
-        shortcut: a.id === 'home' ? 'Core' : (a.id === 'eduguard' ? 'AI' : ''),
+        shortcut: a.id === 'eduguard' ? 'AI' : '',
         run: () => a.launch()
       }));
     if (matchedApps.length) groups.push({ label: 'Destinations & Apps', items: matchedApps });
@@ -174,7 +174,7 @@ class CommandPalette {
         subtitle: `${asg.subject} · Due ${asg.dueDate || 'Unscheduled'}`,
         iconHtml: `<i class="fas ${asg.completed ? 'fa-circle-check text-emerald-400' : 'fa-calendar-check'}" style="${asg.completed ? '' : 'color: var(--dm-accent);'}"></i>`,
         shortcut: asg.completed ? 'Done' : 'Pending',
-        run: () => window.dawamuOS?.openApp('classroom', { initialTab: 'assignments' })
+        run: () => window.dawamuOS?.openApp('classroom')
       }));
     if (matchedAsg.length) groups.push({ label: 'Assignments', items: matchedAsg });
 
@@ -182,19 +182,11 @@ class CommandPalette {
     const commands = [
       {
         title: 'Ask Dawamu AI a Question',
-        subtitle: 'Open AI Study Assistant',
-        keywords: 'ai tutor explain homework study',
+        subtitle: 'Open Dawamu AI Chatbot',
+        keywords: 'ai chat chatbot tutor explain homework study',
         iconHtml: '<i class="fas fa-wand-magic-sparkles" style="color: var(--dm-accent);"></i>',
         shortcut: 'Dawamu AI',
-        run: () => window.dawamuOS?.openApp('eduguard', { initialTab: 'tutor' })
-      },
-      {
-        title: 'View Today’s Lesson Schedule',
-        subtitle: 'Open Assignments & Schedule timetable',
-        keywords: 'timetable lessons schedule calendar classes',
-        iconHtml: '<i class="fas fa-clock" style="color: var(--dm-accent);"></i>',
-        shortcut: 'Schedule',
-        run: () => window.dawamuOS?.openApp('classroom', { initialTab: 'schedule' })
+        run: () => window.dawamuOS?.openApp('eduguard')
       },
       {
         title: 'Toggle Night Shift',

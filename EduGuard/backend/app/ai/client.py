@@ -3,7 +3,7 @@ import json
 import re
 import time
 import logging
-from typing import Optional, Dict, Any, Type, TypeVar, Callable
+from typing import Optional, Dict, Any, Type, TypeVar, Callable, List
 from pydantic import BaseModel, ValidationError
 
 try:
@@ -178,5 +178,97 @@ class GeminiAIClient:
         except ValidationError as e:
             logger.warning(f"Schema validation failed for {schema_class.__name__}: {e}")
             return None
+
+    def generate_chat(
+        self,
+        system_instruction: str,
+        history: List[Dict[str, str]],
+        user_message: str,
+        task_type: str = "chat",
+        model_override: Optional[str] = None
+    ) -> Dict[str, Any]:
+        """
+        Multi-turn conversational generation with system instruction and active chat history.
+        Returns dict with text, model_used, latency_ms, success, error.
+        """
+        model_name = model_override or self.route_model(task_type)
+        start_time = time.time()
+
+        # Check if test mock handler is set
+        if self._mock_handler is not None:
+            try:
+                transcript_lines = [f"SYSTEM:\n{system_instruction}"]
+                for turn in history[-16:]:
+                    role_label = "USER" if turn.get("role") == "user" else "ASSISTANT"
+                    transcript_lines.append(f"{role_label}: {turn.get('content', '')}")
+                transcript_lines.append(f"USER: {user_message}")
+                mock_res = self._mock_handler("\n".join(transcript_lines), model_name)
+                latency = int((time.time() - start_time) * 1000)
+                return {
+                    "text": mock_res,
+                    "model_used": model_name,
+                    "latency_ms": max(5, latency),
+                    "success": True,
+                    "error": None
+                }
+            except Exception as e:
+                return {
+                    "text": "",
+                    "model_used": model_name,
+                    "latency_ms": int((time.time() - start_time) * 1000),
+                    "success": False,
+                    "error": str(e)
+                }
+
+        if not self._is_configured:
+            return {
+                "text": "",
+                "model_used": model_name,
+                "latency_ms": int((time.time() - start_time) * 1000),
+                "success": False,
+                "error": "Gemini API key is not configured or SDK unavailable."
+            }
+
+        try:
+            model = genai.GenerativeModel(
+                model_name=model_name,
+                system_instruction=system_instruction,
+            )
+            contents = []
+            for turn in history[-16:]:
+                content = (turn.get("content") or "").strip()
+                if not content:
+                    continue
+                sdk_role = "user" if turn.get("role") == "user" else "model"
+                contents.append({"role": sdk_role, "parts": [content]})
+            contents.append({"role": "user", "parts": [user_message]})
+
+            response = model.generate_content(contents)
+            latency = int((time.time() - start_time) * 1000)
+            reply_text = (getattr(response, "text", None) or "").strip()
+            if not reply_text:
+                return {
+                    "text": "",
+                    "model_used": model_name,
+                    "latency_ms": latency,
+                    "success": False,
+                    "error": "Model returned an empty response."
+                }
+            return {
+                "text": reply_text,
+                "model_used": model_name,
+                "latency_ms": latency,
+                "success": True,
+                "error": None
+            }
+        except Exception as e:
+            logger.error(f"Gemini chat request failed for model {model_name}: {e}")
+            return {
+                "text": "",
+                "model_used": model_name,
+                "latency_ms": int((time.time() - start_time) * 1000),
+                "success": False,
+                "error": str(e)
+            }
 
 gemini_client = GeminiAIClient()

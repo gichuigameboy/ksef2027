@@ -10,9 +10,11 @@ from app.ai.schemas import (
     MistakeAnalysisRequest, MistakeAnalysisResponse,
     InsightResponse, StudyPlanResponse,
     NotesAnalysisRequest, NotesAnalysisResponse,
-    AIUsageStats, AIUsageLog
+    AIUsageStats, AIUsageLog,
+    ChatRequest, ChatResponse
 )
 from app.ai.services.tutor_service import tutor_service
+from app.ai.services.chat_service import dawamu_chat_service
 from app.ai.services.question_generation_service import question_generation_service
 from app.ai.services.mistake_analysis_service import mistake_analysis_service
 from app.ai.services.insight_service import insight_service
@@ -22,6 +24,25 @@ from app.ai.services.usage_service import ai_usage_service
 from app.ai.client import gemini_client
 
 router = APIRouter(prefix="/ai", tags=["Gemini AI Intelligence"])
+
+# 0. Dawamu AI Conversational Chat Endpoint
+
+@router.post("/chat", response_model=ChatResponse)
+async def dawamu_ai_chat(
+    req: ChatRequest,
+    current_user: UserProfile = Depends(get_current_user)
+):
+    """
+    Dawamu AI conversational chatbot endpoint.
+    Maintains active conversation context, applies the Dawamu AI response
+    behaviour specification, optionally retrieves policy-filtered live web
+    sources, and never executes OS commands or modifies user files.
+    """
+    return await dawamu_chat_service.chat(
+        student_id=current_user.id,
+        req=req,
+        student_name=getattr(current_user, "name", None),
+    )
 
 # 1. AI Tutor Endpoints
 

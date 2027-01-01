@@ -124,7 +124,7 @@ class Launcher {
     }
 
     if (this.activeCategory === 'study') {
-      const studyIds = ['home', 'eduguard', 'learningHub', 'books844', 'docs', 'classroom', 'offlineBrowser', 'focusTimer'];
+      const studyIds = ['eduguard', 'learningHub', 'books844', 'docs', 'classroom', 'offlineBrowser', 'focusTimer'];
       list = list.filter((a) => studyIds.includes(a.id));
     } else if (this.activeCategory === 'office') {
       const officeIds = ['word', 'spreadsheet', 'database', 'calculator', 'explorer', 'browser', 'settings', 'adminPanel', 'registry'];

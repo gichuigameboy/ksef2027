@@ -166,7 +166,6 @@ input[type="text"], input[type="search"], input[type="password"], input[type="da
   border-color: var(--dm-accent-border) !important;
 }
 
-.desktop-icon[data-app-id="home"] .desktop-icon-box,
 .desktop-icon[data-app-id="eduguard"] .desktop-icon-box,
 .desktop-icon[data-app-id="learningHub"] .desktop-icon-box,
 .desktop-icon[data-app-id="classroom"] .desktop-icon-box {
@@ -665,41 +664,10 @@ input[type="text"], input[type="search"], input[type="password"], input[type="da
   color: var(--dm-text-muted);
 }
 
-/* ── Desktop Home Canvas ── */
+/* ── Legacy Desktop Welcome Widget Hidden ── */
 #desktop-welcome-widget,
 .desktop-welcome-widget {
   display: none !important;
-}
-
-#desktop-home-canvas {
-  position: absolute;
-  top: 22px;
-  right: 24px;
-  bottom: 84px;
-  width: min(860px, calc(100vw - 240px));
-  pointer-events: none;
-  z-index: 8;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-start;
-  overflow: hidden;
-}
-
-@media (max-width: 960px) {
-  #desktop-home-canvas {
-    width: calc(100vw - 128px);
-    right: 16px;
-  }
-}
-
-.dm-home-surface {
-  pointer-events: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  max-height: 100%;
-  overflow-y: auto;
-  padding-right: 4px;
 }
 
 /* ── Shared Modular DawamuOS UI Primitives ── */
@@ -1138,7 +1106,6 @@ input[type="text"], input[type="search"], input[type="password"], input[type="da
 }
 
 /* ── Light Mode Automatic Contrast Adaptation for All OS Windows, Popovers & Apps ── */
-[data-appearance="light"] #desktop-home-canvas .text-white,
 [data-appearance="light"] .cros-window .text-white,
 [data-appearance="light"] #shelf .text-white,
 [data-appearance="light"] #launcher-overlay .text-white,
@@ -1230,6 +1197,178 @@ input[type="text"], input[type="search"], input[type="password"], input[type="da
 [data-appearance="light"] #dawamu-modal-container .text-slate-300,
 [data-appearance="light"] #dawamu-modal-container .text-slate-400 {
   color: var(--dm-text-secondary) !important;
+}
+
+/* ── Dawamu AI Markdown Typography ── */
+.dawamu-md {
+  color: var(--dm-text);
+  font-size: 12.5px;
+  line-height: 1.62;
+  word-break: break-word;
+}
+
+.dawamu-md > *:first-child { margin-top: 0; }
+.dawamu-md > *:last-child { margin-bottom: 0; }
+
+.dawamu-md-p {
+  margin: 0 0 8px;
+}
+
+.dawamu-md-h1,
+.dawamu-md-h2,
+.dawamu-md-h3 {
+  font-weight: 600;
+  color: var(--dm-text);
+  margin: 12px 0 6px;
+  letter-spacing: -0.01em;
+}
+
+.dawamu-md-h1 { font-size: 14px; }
+.dawamu-md-h2 { font-size: 13px; }
+.dawamu-md-h3 { font-size: 12.5px; color: var(--dm-accent); }
+
+.dawamu-md-ul,
+.dawamu-md-ol {
+  margin: 6px 0 10px;
+  padding-left: 18px;
+}
+
+.dawamu-md-ul { list-style-type: disc; }
+.dawamu-md-ol { list-style-type: decimal; }
+
+.dawamu-md-ul li,
+.dawamu-md-ol li {
+  margin-bottom: 4px;
+}
+
+.dawamu-md-quote {
+  margin: 8px 0;
+  padding: 6px 12px;
+  border-left: 2.5px solid var(--dm-accent);
+  background: var(--dm-accent-muted);
+  border-radius: 0 8px 8px 0;
+  color: var(--dm-text-secondary);
+}
+
+.dawamu-inline-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11.5px;
+  padding: 1.5px 5px;
+  border-radius: 5px;
+  background: var(--dm-bg-deep);
+  border: 1px solid var(--dm-border);
+  color: var(--dm-accent);
+}
+
+.dawamu-code-block {
+  margin: 8px 0;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--dm-border-strong);
+  background: var(--dm-bg-deep);
+}
+
+.dawamu-code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 10px;
+  font-size: 10px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--dm-text-muted);
+  border-bottom: 1px solid var(--dm-border);
+}
+
+.dawamu-copy-code-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--dm-text-secondary);
+  font-family: inherit;
+  font-size: 10px;
+  text-transform: none;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.dawamu-copy-code-btn:hover {
+  background: var(--dm-accent-muted);
+  color: var(--dm-text);
+}
+
+.dawamu-code-block pre {
+  margin: 0;
+  padding: 10px 12px;
+  overflow-x: auto;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: var(--dm-text);
+}
+
+.dawamu-md-table-wrap {
+  margin: 8px 0;
+  overflow-x: auto;
+  border-radius: 9px;
+  border: 1px solid var(--dm-border);
+}
+
+.dawamu-md-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11.5px;
+}
+
+.dawamu-md-table th,
+.dawamu-md-table td {
+  padding: 6px 10px;
+  text-align: left;
+  border-bottom: 1px solid var(--dm-border);
+}
+
+.dawamu-md-table th {
+  background: var(--dm-bg-deep);
+  font-weight: 600;
+  color: var(--dm-text);
+}
+
+.dawamu-md-table tr:last-child td {
+  border-bottom: none;
+}
+
+.dawamu-md-link {
+  color: var(--dm-accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.dawamu-md-link:hover {
+  opacity: 0.85;
+}
+
+.dawamu-source-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  background: var(--dm-bg-deep);
+  border: 1px solid var(--dm-border-strong);
+  color: var(--dm-text-secondary);
+  text-decoration: none;
+  transition: border-color 0.14s ease, color 0.14s ease;
+}
+
+.dawamu-source-chip:hover {
+  border-color: var(--dm-accent-border);
+  color: var(--dm-accent);
 }
 
 /* ── Scrollbars ── */
