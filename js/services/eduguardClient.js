@@ -441,33 +441,66 @@ export class EduGuardClient {
   }
 
   // 6b. AI tutor — real backend route is POST /api/v1/ai/tutor (TutorRequest schema)
-  async askTutor(message) {
+  // Honest integration: never fabricates fake AI answers when the backend is offline.
+  async askTutor(message, options = {}) {
     const lower = String(message || '').toLowerCase();
-    const topicId =
+    const inferredTopic =
       /quadratic|roots|discriminant/.test(lower) ? 'quadratic_equations' :
       /factor/.test(lower) ? 'factorisation' :
       /expand|bracket|algebra/.test(lower) ? 'algebraic_manipulation' :
       /mitosis|meiosis|cell division/.test(lower) ? 'cell_division' :
-      /vector/.test(lower) ? 'vectors' : 'general';
+      /osmosis|diffusion|cell physiology/.test(lower) ? 'cell_physiology' :
+      /vector/.test(lower) ? 'vectors' :
+      /kinematic|velocity|acceleration/.test(lower) ? 'kinematics' :
+      /stoichiometr|mole/.test(lower) ? 'stoichiometry' :
+      /bond|covalent|ionic/.test(lower) ? 'chemical_bonding' :
+      /boolean|logic gate|de morgan/.test(lower) ? 'boolean_logic' : 'quadratic_equations';
+
+    const topicId = options.topicId || inferredTopic;
+    const validModes = ['explain', 'hint', 'step_by_step', 'simplify', 'example', 'check_understanding', 'mistake_help', 'challenge'];
+    const mode = validModes.includes(options.mode) ? options.mode : 'explain';
+
     try {
       const res = await this._fetch('/ai/tutor', {
         method: 'POST',
-        body: JSON.stringify({ topic_id: topicId, mode: 'explain', user_message: message })
-      }, 8000);
-      const parts = [res.explanation];
-      if (res.steps && res.steps.length) parts.push(res.steps.map((s, i) => `${i + 1}. ${s}`).join('\n'));
-      if (res.example) parts.push(`Example: ${res.example}`);
-      if (res.check_question) parts.push(`Check yourself: ${res.check_question}`);
-      if (res.is_fallback) parts.push('(EduGuard rule-based fallback answer — Gemini AI not configured)');
-      return parts.filter(Boolean).join('\n\n');
-    } catch (_) {
-      const matchedQ = LOCAL_QUESTION_BANK.find(q => q.topic_id === topicId) || LOCAL_QUESTION_BANK[5];
-      return [
-        `Let's break down ${topicId.replace(/_/g, ' ')} step-by-step using the KCSE curriculum approach:`,
-        `1. Identify the governing relationship and standard form.\n2. Check prerequisite operations (${(LOCAL_PREREQUISITES[topicId] || ['algebraic_manipulation']).join(', ').replace(/_/g, ' ')}).\n3. Apply the rule and verify by substitution.`,
-        `Worked Example: ${matchedQ.question_text}\nSolution: ${matchedQ.explanation}`,
-        `Check yourself: ${matchedQ.hint || 'Can you state why each step preserves equality?'}`
-      ].join('\n\n');
+        body: JSON.stringify({
+          topic_id: topicId,
+          mode,
+          user_message: message
+        })
+      }, 10000);
+
+      return {
+        ok: true,
+        connected: true,
+        offline: false,
+        topicId,
+        mode: res.mode || mode,
+        modelUsed: res.model_used || 'gemini-2.5-flash',
+        isFallback: Boolean(res.is_fallback),
+        keyConcept: res.key_concept || '',
+        explanation: res.explanation || '',
+        steps: Array.isArray(res.steps) ? res.steps : [],
+        example: res.example || null,
+        checkQuestion: res.check_question || null,
+        encouragement: res.encouragement || ''
+      };
+    } catch (err) {
+      const matchedTopic = LOCAL_TOPICS.find((t) => t.topic_id === topicId);
+      const relatedQuestions = LOCAL_QUESTION_BANK.filter((q) => q.topic_id === topicId).slice(0, 2);
+      const isTimeout = err && err.name === 'AbortError';
+      return {
+        ok: false,
+        connected: false,
+        offline: true,
+        topicId,
+        mode,
+        error: isTimeout
+          ? 'The Dawamu AI server at http://127.0.0.1:8000 timed out while generating a response.'
+          : 'The Dawamu AI server (http://127.0.0.1:8000) is currently unreachable.',
+        matchedTopic: matchedTopic || null,
+        relatedQuestions
+      };
     }
   }
 
@@ -905,64 +938,59 @@ export class EduGuardClient {
     }
   }
 
-  // 22. AI Study Notes Analyzer
+  // 22. AI Study Notes Analyzer — real backend integration (normalizes NotesAnalysisResponse schema)
   async analyzeNotes({ notesText, topicId = 'quadratic_equations', subjectId = 'mathematics' }) {
     try {
-      return await this._fetch('/ai/analyze-notes', {
+      const raw = await this._fetch('/ai/analyze-notes', {
         method: 'POST',
         body: JSON.stringify({
           notes_text: notesText,
           topic_id: topicId,
           subject_id: subjectId
         })
-      }, 9000);
-    } catch (_) {
-      const lines = notesText.split('\n').map(l => l.trim()).filter(Boolean);
-      const firstLine = lines[0] || 'Educational Topic';
+      }, 15000);
+
+      // Normalize backend NotesAnalysisResponse fields for clean UI rendering
+      const normalizedConcepts = (raw.key_concepts || []).map((c) => ({
+        concept: c.name || c.concept || 'Key Concept',
+        summary: c.definition || c.summary || '',
+        importance: c.importance || 'medium'
+      }));
+
+      const normalizedQuestions = (raw.practice_questions || []).map((pq) => {
+        const opts = Array.isArray(pq.options) ? pq.options : [];
+        const optTexts = opts.map((o) => (typeof o === 'string' ? o : (o.text || '')));
+        let correctIdx = typeof pq.correct_index === 'number' ? pq.correct_index : -1;
+        if (correctIdx < 0 && opts.length) {
+          correctIdx = opts.findIndex((o) => typeof o === 'object' && (o.is_correct || o.id === pq.correctAnswer));
+        }
+        return {
+          question: pq.questionText || pq.question || '',
+          options: optTexts,
+          correct_index: Math.max(0, correctIdx),
+          explanation: pq.explanation || ''
+        };
+      });
+
       return {
-        topic_name: firstLine.length < 50 ? firstLine : 'Core Subject Concept',
+        ok: true,
+        offline: false,
+        topic_name: raw.topic_name || (topicId ? topicId.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()) : 'Notes Summary'),
         subject_id: subjectId,
-        word_count: notesText.split(/\s+/).length,
-        summary: `Structured notes analysis for ${firstLine}. Extracted key definitions, logical principles, flashcards, and self-test questions.`,
-        key_concepts: [
-          {
-            concept: "Fundamental Definition",
-            importance: "high",
-            summary: lines.slice(0, 2).join(' ') || "Primary foundational theorem and core relations."
-          },
-          {
-            concept: "Operational Methodology",
-            importance: "medium",
-            summary: lines.slice(2, 4).join(' ') || "Step-by-step application procedures and boundary conditions."
-          }
-        ],
-        flashcards: [
-          {
-            front: `What is the core principle of ${firstLine.slice(0, 30)}?`,
-            back: lines[1] || "The fundamental law governing properties, reactions, or mathematical relations in this unit.",
-            tag: "Definition"
-          },
-          {
-            front: "How do you test or verify this concept experimentally/mathematically?",
-            back: "By substituting known values, balancing equations, or evaluating against standard boundary tests.",
-            tag: "Application"
-          }
-        ],
-        practice_questions: [
-          {
-            question: `In the context of ${firstLine.slice(0, 30)}, which of the following statements is scientifically/mathematically valid?`,
-            options: [
-              "The relationship holds universally under standard reference conditions.",
-              "The magnitude is strictly inversely proportional to mass.",
-              "Coefficients cancel without conserving overall charge.",
-              "Initial velocity has no bearing on final acceleration."
-            ],
-            correct_index: 0,
-            explanation: "Under canonical reference conditions, the governing physical or mathematical identity is preserved."
-          }
-        ],
-        prerequisites_detected: ["Basic Arithmetic", "Algebraic Expressions", "Dimensional Consistency"],
-        is_fallback: true
+        summary: raw.summary || '',
+        key_concepts: normalizedConcepts,
+        flashcards: raw.flashcards || [],
+        practice_questions: normalizedQuestions,
+        prerequisites_detected: raw.suggested_prerequisites || raw.prerequisites_detected || [],
+        model_used: raw.model_used || 'gemini-2.5-pro',
+        is_fallback: Boolean(raw.is_fallback),
+        disclaimer: raw.disclaimer || ''
+      };
+    } catch (err) {
+      return {
+        ok: false,
+        offline: true,
+        error: 'AI Notes Analysis requires the live Dawamu AI backend running at http://127.0.0.1:8000.'
       };
     }
   }

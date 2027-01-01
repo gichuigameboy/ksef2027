@@ -29,6 +29,7 @@ export function createSettingsApp(options = {}) {
   const WALLPAPERS = WALLPAPER_PRESETS;
 
   const ACCENTS = [
+    { name: 'Dawamu Gold', hex: '#C0A062' },
     { name: 'Emerald', hex: '#10b981' },
     { name: 'Sapphire', hex: '#3b82f6' },
     { name: 'Amethyst', hex: '#8b5cf6' },

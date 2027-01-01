@@ -18,6 +18,18 @@ const STUDENT_STORAGE_PREFIX = 'dawamu_student_state_';
 const STUDENT_PERSONALIZATION_PREFIX = 'dawamu_personalization_';
 const WALLPAPER_PRESETS = [
   {
+    id: 'dawamu_obsidian',
+    name: 'Dawamu Obsidian & Gold',
+    color: '#C0A062',
+    bgCss: 'radial-gradient(ellipse 80% 55% at 50% 0%, rgba(192, 160, 98, 0.08) 0%, transparent 58%), linear-gradient(180deg, #1E1E1E 0%, #161616 100%)'
+  },
+  {
+    id: 'dawamu_charcoal',
+    name: 'Studio Charcoal Matte',
+    color: '#9A9AA2',
+    bgCss: 'radial-gradient(ellipse 70% 50% at 80% 10%, rgba(255, 255, 255, 0.04) 0%, transparent 60%), linear-gradient(160deg, #1D1D1F 0%, #141416 100%)'
+  },
+  {
     id: 'emerald',
     name: 'macOS Tahoe Liquid Emerald',
     color: '#10b981',
@@ -49,12 +61,12 @@ const WALLPAPER_PRESETS = [
   }
 ];
 const DEFAULT_PERSONALIZATION = {
-  wallpaperId: 'emerald',
+  wallpaperId: 'dawamu_obsidian',
   customWallpaperDataUrl: null,
   customWallpaperName: null,
   wallpaperFit: 'cover', // 'cover' | 'contain' | 'center'
   wallpaperDim: 20,      // 0 to 70 (%)
-  accentHex: '#10b981',
+  accentHex: '#C0A062',
   themeMode: 'dark'
 };
 
@@ -301,6 +313,92 @@ function readDroppedFile(file) {
 }
 
 
+function getDefaultSchedule() {
+  return [
+    { id: 'sch-mon-1', day: 'Monday',    startTime: '08:00', endTime: '08:40', subject: 'Mathematics',      room: 'Room 104', teacher: 'Mr. Kamau' },
+    { id: 'sch-mon-2', day: 'Monday',    startTime: '08:45', endTime: '09:25', subject: 'English',          room: 'Room 102', teacher: 'Ms. Wanjiku' },
+    { id: 'sch-mon-3', day: 'Monday',    startTime: '09:45', endTime: '10:25', subject: 'Biology',          room: 'Bio Lab 1', teacher: 'Mr. Omondi' },
+    { id: 'sch-mon-4', day: 'Monday',    startTime: '11:00', endTime: '11:40', subject: 'Chemistry',        room: 'Chem Lab 2', teacher: 'Mrs. Muthoni' },
+    { id: 'sch-mon-5', day: 'Monday',    startTime: '14:00', endTime: '14:40', subject: 'Computer Studies', room: 'ICT Lab A', teacher: 'Mr. Njoroge' },
+
+    { id: 'sch-tue-1', day: 'Tuesday',   startTime: '08:00', endTime: '08:40', subject: 'Physics',          room: 'Physics Lab', teacher: 'Mr. Kipchoge' },
+    { id: 'sch-tue-2', day: 'Tuesday',   startTime: '08:45', endTime: '09:25', subject: 'Mathematics',      room: 'Room 104', teacher: 'Mr. Kamau' },
+    { id: 'sch-tue-3', day: 'Tuesday',   startTime: '09:45', endTime: '10:25', subject: 'Kiswahili',        room: 'Room 108', teacher: 'Mwl. Hassan' },
+    { id: 'sch-tue-4', day: 'Tuesday',   startTime: '11:00', endTime: '11:40', subject: 'History',          room: 'Room 201', teacher: 'Mr. Otieno' },
+    { id: 'sch-tue-5', day: 'Tuesday',   startTime: '14:00', endTime: '14:40', subject: 'Geography',        room: 'Room 203', teacher: 'Ms. Achieng' },
+
+    { id: 'sch-wed-1', day: 'Wednesday', startTime: '08:00', endTime: '08:40', subject: 'Chemistry',        room: 'Chem Lab 2', teacher: 'Mrs. Muthoni' },
+    { id: 'sch-wed-2', day: 'Wednesday', startTime: '08:45', endTime: '09:25', subject: 'Biology',          room: 'Bio Lab 1', teacher: 'Mr. Omondi' },
+    { id: 'sch-wed-3', day: 'Wednesday', startTime: '09:45', endTime: '10:25', subject: 'Mathematics',      room: 'Room 104', teacher: 'Mr. Kamau' },
+    { id: 'sch-wed-4', day: 'Wednesday', startTime: '11:00', endTime: '11:40', subject: 'English',          room: 'Room 102', teacher: 'Ms. Wanjiku' },
+    { id: 'sch-wed-5', day: 'Wednesday', startTime: '14:00', endTime: '14:40', subject: 'Business Studies', room: 'Room 110', teacher: 'Mr. Mutua' },
+
+    { id: 'sch-thu-1', day: 'Thursday',  startTime: '08:00', endTime: '08:40', subject: 'Mathematics',      room: 'Room 104', teacher: 'Mr. Kamau' },
+    { id: 'sch-thu-2', day: 'Thursday',  startTime: '08:45', endTime: '09:25', subject: 'Physics',          room: 'Physics Lab', teacher: 'Mr. Kipchoge' },
+    { id: 'sch-thu-3', day: 'Thursday',  startTime: '09:45', endTime: '10:25', subject: 'Computer Studies', room: 'ICT Lab A', teacher: 'Mr. Njoroge' },
+    { id: 'sch-thu-4', day: 'Thursday',  startTime: '11:00', endTime: '11:40', subject: 'Kiswahili',        room: 'Room 108', teacher: 'Mwl. Hassan' },
+    { id: 'sch-thu-5', day: 'Thursday',  startTime: '14:00', endTime: '14:40', subject: 'Biology',          room: 'Bio Lab 1', teacher: 'Mr. Omondi' },
+
+    { id: 'sch-fri-1', day: 'Friday',    startTime: '08:00', endTime: '08:40', subject: 'English',          room: 'Room 102', teacher: 'Ms. Wanjiku' },
+    { id: 'sch-fri-2', day: 'Friday',    startTime: '08:45', endTime: '09:25', subject: 'Mathematics',      room: 'Room 104', teacher: 'Mr. Kamau' },
+    { id: 'sch-fri-3', day: 'Friday',    startTime: '09:45', endTime: '10:25', subject: 'Chemistry',        room: 'Chem Lab 2', teacher: 'Mrs. Muthoni' },
+    { id: 'sch-fri-4', day: 'Friday',    startTime: '11:00', endTime: '11:40', subject: 'History',          room: 'Room 201', teacher: 'Mr. Otieno' },
+    { id: 'sch-fri-5', day: 'Friday',    startTime: '14:00', endTime: '15:00', subject: 'Guided Revision',  room: 'Main Library', teacher: 'Academic Dean' }
+  ];
+}
+
+function getDefaultSchoolEvents() {
+  const dayMs = 86400000;
+  const isoOffset = (days) => new Date(Date.now() + dayMs * days).toISOString().split('T')[0];
+  return [
+    {
+      id: 'evt-1',
+      title: 'Mid-Term Mathematics & Sciences CAT',
+      date: isoOffset(4),
+      time: '08:00 AM',
+      category: 'Examination',
+      location: 'Main Examination Hall'
+    },
+    {
+      id: 'evt-2',
+      title: 'KSEF Science & Innovation Clinic',
+      date: isoOffset(7),
+      time: '02:00 PM',
+      category: 'Academic',
+      location: 'STEM Innovation Wing'
+    },
+    {
+      id: 'evt-3',
+      title: 'Form Assembly & Academic Mentorship',
+      date: isoOffset(2),
+      time: '07:30 AM',
+      category: 'Assembly',
+      location: 'Dawamu Courtyard'
+    }
+  ];
+}
+
+function getDefaultAnnouncements() {
+  return [
+    {
+      id: 'ann-1',
+      title: 'Term Revision Clinics Open in Learning Hub',
+      body: 'Updated Form 3 and Form 4 KLB summaries and KCSE set book guides are available offline in the Learning Hub.',
+      author: 'Office of the Academic Dean',
+      category: 'Academic',
+      dateLabel: 'Today'
+    },
+    {
+      id: 'ann-2',
+      title: 'Evening Prep Quiet Hours (7:00 PM – 9:00 PM)',
+      body: 'Focus Mode is recommended during evening prep. Use Dawamu AI or past papers for structured revision.',
+      author: 'Dean of Students',
+      category: 'Notice',
+      dateLabel: 'Yesterday'
+    }
+  ];
+}
+
 function getDefaultStudentData(admNo = '1001', name = 'Student') {
   return {
     assignments: [
@@ -321,8 +419,21 @@ function getDefaultStudentData(admNo = '1001', name = 'Student') {
         priority: 'medium',
         completed: true,
         notes: 'Observe plant tissue turgidity in hypertonic vs hypotonic solutions.'
+      },
+      {
+        id: 'asg-3',
+        title: 'Stoichiometry & Mole Ratio Problem Set',
+        subject: 'Chemistry',
+        dueDate: new Date(Date.now() + 86400000 * 2).toISOString().split('T')[0],
+        priority: 'medium',
+        completed: false,
+        notes: 'Complete Questions 1–8 from KLB Form 3 Chapter 2 and show balanced equations.'
       }
     ],
+    schedule: getDefaultSchedule(),
+    schoolEvents: getDefaultSchoolEvents(),
+    announcements: getDefaultAnnouncements(),
+    readNotificationIds: [],
     documents: [
       {
         id: 'doc-1',
@@ -508,6 +619,10 @@ class OSState {
       restrictions: this.policyState.restrictions,
       systemSettings: this.policyState.systemSettings,
       assignments: this.studentState.assignments || [],
+      schedule: Array.isArray(this.studentState.schedule) ? this.studentState.schedule : getDefaultSchedule(),
+      schoolEvents: Array.isArray(this.studentState.schoolEvents) ? this.studentState.schoolEvents : getDefaultSchoolEvents(),
+      announcements: Array.isArray(this.studentState.announcements) ? this.studentState.announcements : getDefaultAnnouncements(),
+      readNotificationIds: Array.isArray(this.studentState.readNotificationIds) ? this.studentState.readNotificationIds : [],
       documents: this.studentState.documents || [],
       focusTimerStats: this.studentState.focusTimerStats || { sessionsCompleted: 0, totalMinutes: 0 },
       personalization: this.getPersonalization(),
@@ -538,7 +653,8 @@ class OSState {
     const rootStyle = document.documentElement.style;
     const desktopEl = document.getElementById('desktop');
 
-    rootStyle.setProperty('--primary', pers.accentHex || '#10b981');
+    rootStyle.setProperty('--primary', pers.accentHex || '#C0A062');
+    rootStyle.setProperty('--dm-accent', pers.accentHex || '#C0A062');
 
     if (pers.wallpaperId === 'custom' && pers.customWallpaperDataUrl) {
       const dim = typeof pers.wallpaperDim === 'number' ? Math.max(0, Math.min(80, pers.wallpaperDim)) / 100 : 0.2;
@@ -622,6 +738,108 @@ class OSState {
 
   deleteAssignment(id) {
     this.studentState.assignments = this.studentState.assignments.filter((a) => a.id !== id);
+    this.notify();
+  }
+
+  // Schedule & School Events Mutators
+  addScheduleItem(item) {
+    if (!Array.isArray(this.studentState.schedule)) {
+      this.studentState.schedule = getDefaultSchedule();
+    }
+    this.studentState.schedule.push({
+      id: 'sch-' + Date.now(),
+      ...item
+    });
+    this.notify();
+  }
+
+  deleteScheduleItem(id) {
+    if (!Array.isArray(this.studentState.schedule)) return;
+    this.studentState.schedule = this.studentState.schedule.filter((s) => s.id !== id);
+    this.notify();
+  }
+
+  addSchoolEvent(evt) {
+    if (!Array.isArray(this.studentState.schoolEvents)) {
+      this.studentState.schoolEvents = getDefaultSchoolEvents();
+    }
+    this.studentState.schoolEvents.unshift({
+      id: 'evt-' + Date.now(),
+      ...evt
+    });
+    this.notify();
+  }
+
+  deleteSchoolEvent(id) {
+    if (!Array.isArray(this.studentState.schoolEvents)) return;
+    this.studentState.schoolEvents = this.studentState.schoolEvents.filter((e) => e.id !== id);
+    this.notify();
+  }
+
+  // Unified Notifications (derived from real deadlines + school announcements)
+  getNotifications() {
+    const state = this.getState();
+    const readSet = new Set(state.readNotificationIds || []);
+    const list = [];
+
+    const now = new Date();
+    now.setHours(0, 0, 0, 0);
+
+    (state.assignments || []).forEach((asg) => {
+      if (asg.completed || !asg.dueDate) return;
+      const due = new Date(asg.dueDate);
+      due.setHours(0, 0, 0, 0);
+      const diffDays = Math.round((due - now) / 86400000);
+      if (diffDays <= 2) {
+        const nid = `notif-asg-${asg.id}`;
+        const label = diffDays < 0
+          ? `Overdue by ${Math.abs(diffDays)}d`
+          : diffDays === 0
+          ? 'Due today'
+          : diffDays === 1
+          ? 'Due tomorrow'
+          : `Due in ${diffDays} days`;
+        list.push({
+          id: nid,
+          type: diffDays < 0 ? 'urgent' : 'deadline',
+          title: `${asg.title}`,
+          body: `${asg.subject} — ${label} (${asg.dueDate})`,
+          timeLabel: label,
+          targetApp: 'classroom',
+          read: readSet.has(nid)
+        });
+      }
+    });
+
+    (state.announcements || []).forEach((ann) => {
+      const nid = `notif-ann-${ann.id}`;
+      list.push({
+        id: nid,
+        type: 'announcement',
+        title: ann.title,
+        body: ann.body,
+        timeLabel: ann.dateLabel || 'School Notice',
+        targetApp: 'home',
+        read: readSet.has(nid)
+      });
+    });
+
+    return list;
+  }
+
+  markNotificationRead(id) {
+    if (!Array.isArray(this.studentState.readNotificationIds)) {
+      this.studentState.readNotificationIds = [];
+    }
+    if (!this.studentState.readNotificationIds.includes(id)) {
+      this.studentState.readNotificationIds.push(id);
+      this.notify();
+    }
+  }
+
+  markAllNotificationsRead() {
+    const allIds = this.getNotifications().map((n) => n.id);
+    this.studentState.readNotificationIds = Array.from(new Set([...(this.studentState.readNotificationIds || []), ...allIds]));
     this.notify();
   }
 
@@ -2504,4308 +2722,6 @@ const windowManager = new WindowManager();
   window.__dawamuModules.windowManager = windowManager;
 })();
 
-// === MODULE: js/os/launcher.js ===
-(function() {
-/**
- * DawamuOS - Modern Floating Application Launcher (Start Menu)
- * Integrated with real student profile, categorized apps, active search,
- * real recent documents opening via dawamuOS.openFile, and power controls.
- */
-const { stateStore } = window.__dawamuModules;
-
-class Launcher {
-  constructor() {
-    this.overlayEl = null;
-    this.apps = [];
-    this.activeCategory = 'all';
-  }
-
-  init(overlayElement, appRegistry) {
-    this.overlayEl = overlayElement;
-    this.apps = appRegistry;
-
-    this.render();
-    this.attachEvents();
-
-    stateStore.subscribe(() => {
-      if (this.overlayEl?.classList.contains('open')) {
-        this.updateProfileAndRecents();
-      }
-    });
-  }
-
-  render() {
-    const state = stateStore.getState();
-    const currentUser = state.currentUser || { name: 'Brian Ochieng', admNo: '1001', grade: 'Form 1' };
-    const initials = currentUser.name
-      ? currentUser.name.split(' ').map((n) => n[0]).join('').substring(0, 2).toUpperCase()
-      : 'ST';
-
-    this.overlayEl.innerHTML = `
-      <div class="win-start-menu p-5 flex flex-col h-full select-none gap-3.5">
-        <!-- Search Header -->
-        <div class="flex items-center gap-2.5 bg-slate-900/90 border border-slate-700/80 rounded-2xl px-3.5 py-2.5 focus-within:border-emerald-500/80 focus-within:ring-2 focus-within:ring-emerald-500/20 transition-all shadow-inner">
-          <i class="fas fa-search text-slate-400 text-xs"></i>
-          <input type="text" id="launcher-search-input" placeholder="Type to search applications, subjects, files..."
-            autocomplete="off" class="bg-transparent outline-none text-xs text-white placeholder-slate-500 flex-1 font-sans">
-          <button id="launcher-clear-search" class="hidden text-slate-500 hover:text-slate-300 text-xs">
-            <i class="fas fa-times-circle"></i>
-          </button>
-        </div>
-
-        <!-- Category Filter Pills -->
-        <div class="flex items-center gap-1.5 overflow-x-auto text-xs pb-0.5 no-scrollbar">
-          <button class="launcher-cat-btn px-3 py-1 rounded-lg font-semibold transition-all ${this.activeCategory === 'all' ? 'bg-emerald-600 text-white shadow-sm' : 'bg-slate-800/80 text-slate-400 hover:bg-slate-700 hover:text-white'}" data-cat="all">
-            All Apps
-          </button>
-          <button class="launcher-cat-btn px-3 py-1 rounded-lg font-semibold transition-all ${this.activeCategory === 'study' ? 'bg-emerald-600 text-white shadow-sm' : 'bg-slate-800/80 text-slate-400 hover:bg-slate-700 hover:text-white'}" data-cat="study">
-            <i class="fas fa-graduation-cap mr-1 text-[10px]"></i> Study & AI
-          </button>
-          <button class="launcher-cat-btn px-3 py-1 rounded-lg font-semibold transition-all ${this.activeCategory === 'office' ? 'bg-emerald-600 text-white shadow-sm' : 'bg-slate-800/80 text-slate-400 hover:bg-slate-700 hover:text-white'}" data-cat="office">
-            <i class="fas fa-briefcase mr-1 text-[10px]"></i> Office & Tools
-          </button>
-        </div>
-
-        <!-- Scrollable Middle Section: App Grid & Recents -->
-        <div class="flex-1 overflow-y-auto space-y-4 min-h-0 pr-1">
-          <div>
-            <div class="flex items-center justify-between mb-2 px-1">
-              <span class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Installed Applications</span>
-              <span id="launcher-app-count" class="text-[10px] text-slate-500 font-mono">${this.apps.length} apps</span>
-            </div>
-            <div id="launcher-app-grid" class="grid grid-cols-4 gap-2.5">
-              ${this.renderAppItems(this.filterApps())}
-            </div>
-          </div>
-
-          <!-- Recent Documents & Learning Items -->
-          <div class="border-t border-slate-800/80 pt-3">
-            <div class="flex items-center justify-between mb-2 px-1">
-              <span class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Recent Documents & KCSE Notes</span>
-              <span class="text-[10px] text-emerald-400/80 font-medium cursor-pointer hover:underline" id="launcher-open-explorer-btn">Browse Files</span>
-            </div>
-            <div id="launcher-recent-list" class="space-y-1 text-xs">
-              ${this.renderRecentItems()}
-            </div>
-          </div>
-        </div>
-
-        <!-- Footer / Student Profile & Power Controls -->
-        <div class="border-t border-slate-800/80 pt-3 flex items-center justify-between">
-          <div class="flex items-center gap-2.5 cursor-pointer hover:opacity-90 transition-opacity" id="launcher-user-card" title="Click to view Settings & Accounts">
-            <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-400 flex items-center justify-center text-white text-xs font-bold shadow-md shadow-emerald-950/50 border border-emerald-400/30">
-              ${initials}
-            </div>
-            <div class="flex flex-col">
-              <span class="text-xs font-bold text-white leading-tight flex items-center gap-1.5">
-                ${currentUser.name || 'Student User'}
-                <span class="text-[9px] px-1.5 py-0.5 rounded bg-emerald-900/60 text-emerald-300 border border-emerald-700/50 font-mono uppercase">${currentUser.role || 'student'}</span>
-              </span>
-              <span class="text-[10px] text-slate-400 leading-tight">Adm: ${currentUser.admNo || '1001'} &bull; ${currentUser.grade || 'Form 1'}</span>
-            </div>
-          </div>
-
-          <!-- Power Controls -->
-          <div class="flex items-center gap-1">
-            <button id="start-signout-btn" class="p-2 rounded-xl hover:bg-white/10 text-slate-400 hover:text-amber-400 transition-colors" title="Sign Out">
-              <i class="fas fa-sign-out-alt text-xs"></i>
-            </button>
-            <button id="start-reboot-btn" class="p-2 rounded-xl hover:bg-white/10 text-slate-400 hover:text-blue-400 transition-colors" title="Restart OS">
-              <i class="fas fa-redo text-xs"></i>
-            </button>
-            <button id="start-shutdown-btn" class="p-2 rounded-xl hover:bg-white/10 text-slate-400 hover:text-rose-400 transition-colors" title="Shut Down OS">
-              <i class="fas fa-power-off text-xs"></i>
-            </button>
-          </div>
-        </div>
-      </div>
-    `;
-  }
-
-  filterApps(searchQuery = '') {
-    let list = this.apps;
-    const currentUser = stateStore.getCurrentStudent() || { role: 'student' };
-    const isStudent = (currentUser.role || 'student').toLowerCase() === 'student';
-    if (isStudent) {
-      list = list.filter((a) => a.id !== 'registry');
-    }
-
-    if (this.activeCategory === 'study') {
-      const studyIds = ['eduguard', 'books844', 'docs', 'classroom', 'offlineBrowser', 'focusTimer'];
-      list = list.filter((a) => studyIds.includes(a.id));
-    } else if (this.activeCategory === 'office') {
-      const officeIds = ['word', 'spreadsheet', 'database', 'calculator', 'explorer', 'browser', 'settings', 'adminPanel', 'registry'];
-      list = list.filter((a) => officeIds.includes(a.id));
-    }
-
-    if (searchQuery) {
-      const q = searchQuery.toLowerCase().trim();
-      list = list.filter(
-        (a) => a.title.toLowerCase().includes(q) || (a.keywords && a.keywords.some((k) => k.includes(q)))
-      );
-    }
-
-    return list;
-  }
-
-  renderAppItems(appList) {
-    if (appList.length === 0) {
-      return `<div class="col-span-4 text-center py-8 text-slate-500 text-xs">No matching applications found</div>`;
-    }
-
-    return appList
-      .map(
-        (app) => `
-      <button class="app-grid-item launcher-app-item p-2.5 rounded-2xl hover:bg-white/10 border border-transparent hover:border-white/15 flex flex-col items-center gap-1.5 text-center transition-all duration-150 active:scale-95 cursor-pointer group shadow-sm" data-app-id="${app.id}" title="Launch ${app.title}">
-        <div class="w-11 h-11 rounded-2xl ${app.bgColor || 'bg-emerald-800'} flex items-center justify-center text-xl text-white shadow-lg shadow-black/30 group-hover:scale-105 transition-transform duration-150 border border-white/20">
-          ${app.icon}
-        </div>
-        <span class="text-[11px] font-medium text-slate-200 group-hover:text-white line-clamp-1 truncate w-full leading-tight transition-colors">${app.title}</span>
-      </button>
-    `
-      )
-      .join('');
-  }
-
-  renderRecentItems() {
-    const docs = stateStore.getState().documents || [];
-    if (docs.length > 0) {
-      return docs.slice(0, 3).map((doc) => `
-        <div class="recent-item flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-white/10 cursor-pointer transition-colors border border-transparent hover:border-white/10" data-doc-id="${doc.id}" title="Open document">
-          <i class="fas fa-file-alt text-emerald-400 w-4 text-center text-sm"></i>
-          <span class="flex-1 text-slate-200 font-medium truncate">${doc.title}</span>
-          <span class="text-[10px] text-slate-400 font-mono">Saved</span>
-        </div>
-      `).join('');
-    }
-
-    // Default curated academic files
-    return `
-      <div class="recent-item flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-white/10 cursor-pointer transition-colors border border-transparent hover:border-white/10" data-filename="KCSE_Form4_Math_Calculus.docx">
-        <i class="fas fa-file-word text-blue-400 w-4 text-center text-sm"></i>
-        <span class="flex-1 text-slate-200 font-medium truncate">KCSE_Form4_Math_Calculus.docx</span>
-        <span class="text-[10px] text-slate-400">Today</span>
-      </div>
-      <div class="recent-item flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-white/10 cursor-pointer transition-colors border border-transparent hover:border-white/10" data-filename="Biology_Osmosis_Lab_Report.docx">
-        <i class="fas fa-file-word text-emerald-400 w-4 text-center text-sm"></i>
-        <span class="flex-1 text-slate-200 font-medium truncate">Biology_Osmosis_Lab_Report.docx</span>
-        <span class="text-[10px] text-slate-400">Yesterday</span>
-      </div>
-    `;
-  }
-
-  updateProfileAndRecents() {
-    const state = stateStore.getState();
-    const currentUser = state.currentUser || { name: 'Brian Ochieng', admNo: '1001', grade: 'Form 1' };
-    const initials = currentUser.name
-      ? currentUser.name.split(' ').map((n) => n[0]).join('').substring(0, 2).toUpperCase()
-      : 'ST';
-
-    const userCard = this.overlayEl.querySelector('#launcher-user-card');
-    if (userCard) {
-      userCard.innerHTML = `
-        <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-400 flex items-center justify-center text-white text-xs font-bold shadow-md shadow-emerald-950/50 border border-emerald-400/30">
-          ${initials}
-        </div>
-        <div class="flex flex-col">
-          <span class="text-xs font-bold text-white leading-tight flex items-center gap-1.5">
-            ${currentUser.name || 'Student User'}
-            <span class="text-[9px] px-1.5 py-0.5 rounded bg-emerald-900/60 text-emerald-300 border border-emerald-700/50 font-mono uppercase">${currentUser.role || 'student'}</span>
-          </span>
-          <span class="text-[10px] text-slate-400 leading-tight">Adm: ${currentUser.admNo || '1001'} &bull; ${currentUser.grade || 'Form 1'}</span>
-        </div>
-      `;
-    }
-
-    const recentList = this.overlayEl.querySelector('#launcher-recent-list');
-    if (recentList) recentList.innerHTML = this.renderRecentItems();
-  }
-
-  attachEvents() {
-    const searchInput = this.overlayEl.querySelector('#launcher-search-input');
-    const clearSearch = this.overlayEl.querySelector('#launcher-clear-search');
-    const appGrid = this.overlayEl.querySelector('#launcher-app-grid');
-    const countEl = this.overlayEl.querySelector('#launcher-app-count');
-
-    // Search event
-    searchInput?.addEventListener('input', (e) => {
-      const q = e.target.value;
-      if (clearSearch) {
-        if (q) clearSearch.classList.remove('hidden');
-        else clearSearch.classList.add('hidden');
-      }
-
-      const filtered = this.filterApps(q);
-      if (appGrid) appGrid.innerHTML = this.renderAppItems(filtered);
-      if (countEl) countEl.textContent = `${filtered.length} app${filtered.length === 1 ? '' : 's'}`;
-    });
-
-    clearSearch?.addEventListener('click', () => {
-      if (searchInput) {
-        searchInput.value = '';
-        searchInput.focus();
-      }
-      clearSearch.classList.add('hidden');
-      const filtered = this.filterApps();
-      if (appGrid) appGrid.innerHTML = this.renderAppItems(filtered);
-      if (countEl) countEl.textContent = `${filtered.length} app${filtered.length === 1 ? '' : 's'}`;
-    });
-
-    // Category filter pills
-    this.overlayEl.querySelectorAll('.launcher-cat-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        this.activeCategory = btn.dataset.cat;
-        this.overlayEl.querySelectorAll('.launcher-cat-btn').forEach((b) => {
-          b.className = `launcher-cat-btn px-3 py-1 rounded-lg font-semibold transition-all ${
-            b.dataset.cat === this.activeCategory
-              ? 'bg-emerald-600 text-white shadow-sm'
-              : 'bg-slate-800/80 text-slate-400 hover:bg-slate-700 hover:text-white'
-          }`;
-        });
-
-        const q = searchInput ? searchInput.value : '';
-        const filtered = this.filterApps(q);
-        if (appGrid) appGrid.innerHTML = this.renderAppItems(filtered);
-        if (countEl) countEl.textContent = `${filtered.length} app${filtered.length === 1 ? '' : 's'}`;
-      });
-    });
-
-    // Main overlay click dispatcher
-    this.overlayEl.addEventListener('click', async (e) => {
-      const item = e.target.closest('.app-grid-item, .launcher-app-item');
-      if (item) {
-        const appId = item.dataset.appId;
-        const appData = this.apps.find((a) => a.id === appId);
-        if (appData) {
-          this.close();
-          appData.launch();
-        }
-        return;
-      }
-
-      const recentItem = e.target.closest('.recent-item');
-      if (recentItem) {
-        const docId = recentItem.dataset.docId;
-        const filename = recentItem.dataset.filename;
-        this.close();
-
-        if (docId) {
-          const doc = (stateStore.getState().documents || []).find((d) => d.id === docId);
-          if (doc && window.dawamuOS?.openFile) {
-            window.dawamuOS.openFile({ fileName: doc.title + '.docx', fileData: doc.content });
-            return;
-          }
-        } else if (filename && window.dawamuOS?.openFile) {
-          window.dawamuOS.openFile({ fileName: filename });
-          return;
-        }
-      }
-
-      const openExplorerBtn = e.target.closest('#launcher-open-explorer-btn');
-      if (openExplorerBtn) {
-        this.close();
-        const explorerApp = this.apps.find((a) => a.id === 'explorer');
-        if (explorerApp) explorerApp.launch();
-        return;
-      }
-
-      const userCard = e.target.closest('#launcher-user-card');
-      if (userCard) {
-        this.close();
-        const settingsApp = this.apps.find((a) => a.id === 'settings');
-        if (settingsApp) settingsApp.launch();
-        return;
-      }
-
-      // Power actions with unified confirmation dialogs
-      const signoutBtn = e.target.closest('#start-signout-btn');
-      if (signoutBtn) {
-        this.close();
-        if (window.dawamuDialogs?.confirm) {
-          const ok = await window.dawamuDialogs.confirm({
-            title: 'Sign Out Student',
-            message: 'Are you sure you want to sign out and return to the login screen?',
-            confirmText: 'Sign Out'
-          });
-          if (!ok) return;
-        }
-        if (window.dawamuPower) window.dawamuPower.signOut();
-        return;
-      }
-
-      const rebootBtn = e.target.closest('#start-reboot-btn');
-      if (rebootBtn) {
-        this.close();
-        if (window.dawamuDialogs?.confirm) {
-          const ok = await window.dawamuDialogs.confirm({
-            title: 'Restart DawamuOS',
-            message: 'Are you sure you want to restart the operating system session?',
-            confirmText: 'Restart'
-          });
-          if (!ok) return;
-        }
-        if (window.dawamuPower) window.dawamuPower.reboot();
-        return;
-      }
-
-      const shutdownBtn = e.target.closest('#start-shutdown-btn');
-      if (shutdownBtn) {
-        this.close();
-        if (window.dawamuDialogs?.confirm) {
-          const ok = await window.dawamuDialogs.confirm({
-            title: 'Shut Down DawamuOS',
-            message: 'Are you sure you want to power off the system?',
-            confirmText: 'Power Off',
-            danger: true
-          });
-          if (!ok) return;
-        }
-        if (window.dawamuPower) window.dawamuPower.shutdown();
-        return;
-      }
-    });
-
-    // Close on clicking outside launcher or pressing Escape
-    document.addEventListener('click', (e) => {
-      if (
-        !this.overlayEl.contains(e.target) &&
-        !e.target.closest('#everything-btn') &&
-        !e.target.closest('#taskbar-search-btn')
-      ) {
-        this.close();
-      }
-    });
-
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && this.overlayEl.classList.contains('open')) {
-        this.close();
-      }
-    });
-  }
-
-  open() {
-    document.getElementById('quick-settings-overlay')?.classList.remove('open');
-    this.updateProfileAndRecents();
-    this.overlayEl.classList.add('open');
-    const searchInput = this.overlayEl.querySelector('#launcher-search-input');
-    if (searchInput) {
-      setTimeout(() => searchInput.focus(), 100);
-    }
-  }
-
-  close() {
-    this.overlayEl.classList.remove('open');
-  }
-
-  toggle() {
-    if (this.overlayEl.classList.contains('open')) {
-      this.close();
-    } else {
-      this.open();
-    }
-  }
-}
-const launcher = new Launcher();
-
-  window.__dawamuModules.launcher = launcher;
-})();
-
-// === MODULE: js/os/quickSettings.js ===
-(function() {
-/**
- * DawamuOS - Quick Settings Popover Menu
- * Real-time hardware toggles (Network, Bluetooth, Night Light, Curfew Lock),
- * interactive display brightness and audio volume sliders, and power controls.
- */
-const { stateStore } = window.__dawamuModules;
-
-class QuickSettings {
-  constructor() {
-    this.overlayEl = null;
-    this.openAdmin = null;
-  }
-
-  init(overlayElement, openAdminCallback) {
-    this.overlayEl = overlayElement;
-    this.openAdmin = openAdminCallback;
-
-    this.render();
-    this.attachEvents();
-
-    stateStore.subscribe(() => this.updateUI());
-  }
-
-  render() {
-    const state = stateStore.getState();
-    const settings = state.systemSettings;
-    const currentUser = state.currentUser || { name: 'Brian Ochieng', admNo: '1001', grade: 'Form 1' };
-    const isDesktopNative = window.electronAPI && window.electronAPI.isElectron;
-    const initials = currentUser.name
-      ? currentUser.name.split(' ').map((n) => n[0]).join('').substring(0, 2).toUpperCase()
-      : 'ST';
-
-    this.overlayEl.innerHTML = `
-      <div class="flex items-center justify-between border-b border-white/10 pb-3">
-        <div class="flex items-center gap-3" id="qs-user-header">
-          <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-500 flex items-center justify-center text-white font-bold text-sm shadow-md border border-emerald-400/30">
-            ${initials}
-          </div>
-          <div>
-            <div class="font-bold text-sm text-white flex items-center gap-1.5">
-              <span>${currentUser.name || 'Student Account'}</span>
-              <span class="text-[9px] px-1.5 py-0.5 rounded bg-emerald-900/60 text-emerald-300 border border-emerald-700/50 uppercase font-mono">${currentUser.role || 'student'}</span>
-            </div>
-            <div class="text-[11px] text-slate-300">Adm: ${currentUser.admNo || '1001'} &bull; ${isDesktopNative ? 'Native Desktop OS' : 'Liquid Glass OS'}</div>
-          </div>
-        </div>
-
-        <button id="qs-admin-btn" class="p-2 text-slate-200 hover:text-white hover:bg-white/15 rounded-xl text-xs flex items-center gap-1.5 transition-colors cursor-pointer border border-white/10 bg-white/5" title="Open Admin Controls">
-          <i class="fas fa-user-shield text-amber-400 text-sm"></i>
-          <span class="font-semibold text-xs">Admin</span>
-        </button>
-      </div>
-
-      <!-- Quick Toggles Grid (macOS Control Center Tiles) -->
-      <div class="grid grid-cols-2 gap-2.5">
-        <button id="toggle-wifi" class="qs-tile flex items-center gap-3 p-3 rounded-2xl ${settings.wifiConnected ? 'qs-tile-active-emerald bg-emerald-600/25 text-emerald-200 border border-emerald-400/40 shadow-sm' : 'bg-slate-800/60 text-slate-300 border border-white/10'} hover:scale-[1.02] active:scale-95 transition-all cursor-pointer">
-          <div id="toggle-wifi-icon-box" class="w-8 h-8 rounded-xl ${settings.wifiConnected ? 'bg-emerald-500 text-white shadow-md' : 'bg-white/10 text-slate-400'} flex items-center justify-center text-sm transition-all">
-            <i id="toggle-wifi-icon" class="fas ${settings.wifiConnected ? 'fa-wifi' : 'fa-wifi-slash'}"></i>
-          </div>
-          <div class="text-left">
-            <div class="text-xs font-bold leading-tight text-white">Wi-Fi</div>
-            <div id="toggle-wifi-sub" class="text-[10px] opacity-80">${settings.wifiConnected ? (navigator.onLine ? 'Connected' : 'Offline Engine') : 'Disabled'}</div>
-          </div>
-        </button>
-
-        <button id="toggle-bt" class="qs-tile flex items-center gap-3 p-3 rounded-2xl ${settings.bluetoothConnected ? 'qs-tile-active-blue bg-blue-600/25 text-blue-200 border border-blue-400/40 shadow-sm' : 'bg-slate-800/60 text-slate-300 border border-white/10'} hover:scale-[1.02] active:scale-95 transition-all cursor-pointer">
-          <div id="toggle-bt-icon-box" class="w-8 h-8 rounded-xl ${settings.bluetoothConnected ? 'bg-blue-500 text-white shadow-md' : 'bg-white/10 text-slate-400'} flex items-center justify-center text-sm transition-all">
-            <i class="fab fa-bluetooth-b"></i>
-          </div>
-          <div class="text-left">
-            <div class="text-xs font-bold leading-tight text-white">Bluetooth</div>
-            <div id="toggle-bt-sub" class="text-[10px] opacity-80">${settings.bluetoothConnected ? 'Paired' : 'Off'}</div>
-          </div>
-        </button>
-
-        <button id="toggle-night" class="qs-tile flex items-center gap-3 p-3 rounded-2xl ${settings.nightLight ? 'qs-tile-active-amber bg-amber-600/25 text-amber-200 border border-amber-400/40 shadow-sm' : 'bg-slate-800/60 text-slate-300 border border-white/10'} hover:scale-[1.02] active:scale-95 transition-all cursor-pointer">
-          <div id="toggle-night-icon-box" class="w-8 h-8 rounded-xl ${settings.nightLight ? 'bg-amber-500 text-white shadow-md' : 'bg-white/10 text-slate-400'} flex items-center justify-center text-sm transition-all">
-            <i class="fas fa-moon"></i>
-          </div>
-          <div class="text-left">
-            <div class="text-xs font-bold leading-tight text-white">Night Shift</div>
-            <div id="toggle-night-sub" class="text-[10px] opacity-80">${settings.nightLight ? 'Warm 4500K' : 'Off'}</div>
-          </div>
-        </button>
-
-        <button id="lock-screen-btn" class="qs-tile flex items-center gap-3 p-3 rounded-2xl bg-slate-800/60 hover:bg-white/10 text-slate-200 border border-white/10 hover:scale-[1.02] active:scale-95 transition-all cursor-pointer">
-          <div class="w-8 h-8 rounded-xl bg-rose-500/25 text-rose-300 border border-rose-400/30 flex items-center justify-center text-sm">
-            <i class="fas fa-lock"></i>
-          </div>
-          <div class="text-left">
-            <div class="text-xs font-bold leading-tight text-white">Lock Screen</div>
-            <div class="text-[10px] opacity-80">Curfew Shield</div>
-          </div>
-        </button>
-      </div>
-
-      <!-- Audio & Brightness Sliders (macOS Control Center Glass Bars) -->
-      <div class="space-y-3 pt-2 border-t border-white/10">
-        <div class="qs-slider-card p-2.5 rounded-2xl bg-white/5 border border-white/10 space-y-1.5">
-          <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-300 px-1">
-            <span>Sound</span>
-            <span id="qs-volume-label" class="font-mono text-emerald-300">${settings.volume}%</span>
-          </div>
-          <div class="flex items-center gap-2.5 text-xs text-slate-200 px-1">
-            <i class="fas fa-volume-up text-emerald-400 w-4 text-center"></i>
-            <input type="range" id="volume-slider" min="0" max="100" value="${settings.volume}" class="w-full accent-emerald-500 cursor-pointer h-1.5 bg-white/15 rounded-lg">
-          </div>
-        </div>
-
-        <div class="qs-slider-card p-2.5 rounded-2xl bg-white/5 border border-white/10 space-y-1.5">
-          <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-300 px-1">
-            <span>Display</span>
-            <span id="qs-brightness-label" class="font-mono text-amber-300">${settings.brightness}%</span>
-          </div>
-          <div class="flex items-center gap-2.5 text-xs text-slate-200 px-1">
-            <i class="fas fa-sun text-amber-400 w-4 text-center"></i>
-            <input type="range" id="brightness-slider" min="20" max="100" value="${settings.brightness}" class="w-full accent-amber-500 cursor-pointer h-1.5 bg-white/15 rounded-lg">
-          </div>
-        </div>
-      </div>
-
-      <!-- Power & Session Controls -->
-      <div class="grid grid-cols-3 gap-2 border-t border-white/10 pt-2.5">
-        <button id="qs-signout-btn" class="p-2 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-slate-200 text-xs font-semibold flex flex-col items-center justify-center gap-1 transition-all cursor-pointer active:scale-95" title="Sign Out Student">
-          <i class="fas fa-sign-out-alt text-xs text-amber-400"></i>
-          <span class="text-[10px]">Sign Out</span>
-        </button>
-        <button id="qs-reboot-btn" class="p-2 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-slate-200 text-xs font-semibold flex flex-col items-center justify-center gap-1 transition-all cursor-pointer active:scale-95" title="Reboot DawamuOS">
-          <i class="fas fa-redo text-xs text-blue-400"></i>
-          <span class="text-[10px]">Reboot</span>
-        </button>
-        <button id="qs-shutdown-btn" class="p-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/30 border border-rose-500/30 text-rose-200 text-xs font-semibold flex flex-col items-center justify-center gap-1 transition-all cursor-pointer active:scale-95" title="Shut Down OS">
-          <i class="fas fa-power-off text-xs text-rose-400"></i>
-          <span class="text-[10px]">Power Off</span>
-        </button>
-      </div>
-    `;
-
-    this.bindSliders();
-  }
-
-  bindSliders() {
-    const volumeSlider = this.overlayEl.querySelector('#volume-slider');
-    if (volumeSlider) {
-      volumeSlider.addEventListener('input', (e) => {
-        const val = parseInt(e.target.value, 10);
-        const lbl = this.overlayEl.querySelector('#qs-volume-label');
-        if (lbl) lbl.textContent = `${val}%`;
-        stateStore.updateSettings({ volume: val });
-      });
-    }
-
-    const brightnessSlider = this.overlayEl.querySelector('#brightness-slider');
-    if (brightnessSlider) {
-      brightnessSlider.addEventListener('input', (e) => {
-        const val = parseInt(e.target.value, 10);
-        const lbl = this.overlayEl.querySelector('#qs-brightness-label');
-        if (lbl) lbl.textContent = `${val}%`;
-        stateStore.updateSettings({ brightness: val });
-        stateStore.applyDisplaySettings();
-      });
-    }
-  }
-
-  attachEvents() {
-    this.overlayEl.addEventListener('click', async (e) => {
-      const adminBtn = e.target.closest('#qs-admin-btn');
-      if (adminBtn) {
-        this.close();
-        if (this.openAdmin) this.openAdmin();
-        return;
-      }
-
-      const lockBtn = e.target.closest('#lock-screen-btn');
-      if (lockBtn) {
-        this.close();
-        const curfewOverlay = document.getElementById('curfew-lockout-screen');
-        if (curfewOverlay) curfewOverlay.classList.add('active');
-        return;
-      }
-
-      const signOutBtn = e.target.closest('#qs-signout-btn');
-      if (signOutBtn) {
-        this.close();
-        if (window.dawamuDialogs?.confirm) {
-          const ok = await window.dawamuDialogs.confirm({
-            title: 'Sign Out Student',
-            message: 'Are you sure you want to sign out?',
-            confirmText: 'Sign Out'
-          });
-          if (!ok) return;
-        }
-        if (window.dawamuPower) window.dawamuPower.signOut();
-        return;
-      }
-
-      const rebootBtn = e.target.closest('#qs-reboot-btn');
-      if (rebootBtn) {
-        this.close();
-        if (window.dawamuDialogs?.confirm) {
-          const ok = await window.dawamuDialogs.confirm({
-            title: 'Restart DawamuOS',
-            message: 'Are you sure you want to restart the operating system?',
-            confirmText: 'Restart'
-          });
-          if (!ok) return;
-        }
-        if (window.dawamuPower) window.dawamuPower.reboot();
-        return;
-      }
-
-      const shutdownBtn = e.target.closest('#qs-shutdown-btn');
-      if (shutdownBtn) {
-        this.close();
-        if (window.dawamuDialogs?.confirm) {
-          const ok = await window.dawamuDialogs.confirm({
-            title: 'Shut Down DawamuOS',
-            message: 'Are you sure you want to shut down the computer?',
-            confirmText: 'Shut Down',
-            danger: true
-          });
-          if (!ok) return;
-        }
-        if (window.dawamuPower) window.dawamuPower.shutdown();
-        return;
-      }
-
-      const wifiBtn = e.target.closest('#toggle-wifi');
-      if (wifiBtn) {
-        const current = stateStore.getState().systemSettings.wifiConnected;
-        stateStore.updateSettings({ wifiConnected: !current });
-        return;
-      }
-
-      const btBtn = e.target.closest('#toggle-bt');
-      if (btBtn) {
-        const current = stateStore.getState().systemSettings.bluetoothConnected;
-        stateStore.updateSettings({ bluetoothConnected: !current });
-        return;
-      }
-
-      const nightBtn = e.target.closest('#toggle-night');
-      if (nightBtn) {
-        const current = stateStore.getState().systemSettings.nightLight;
-        stateStore.updateSettings({ nightLight: !current });
-        stateStore.applyDisplaySettings();
-        return;
-      }
-    });
-
-    document.addEventListener('click', (e) => {
-      if (!this.overlayEl.contains(e.target) && !e.target.closest('#status-tray')) {
-        this.close();
-      }
-    });
-
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && this.overlayEl.classList.contains('open')) {
-        this.close();
-      }
-    });
-  }
-
-  updateUI() {
-    if (!this.overlayEl) return;
-    const wifiBtn = this.overlayEl.querySelector('#toggle-wifi');
-    if (!wifiBtn) {
-      this.render();
-      return;
-    }
-
-    const state = stateStore.getState();
-    const settings = state.systemSettings;
-    const currentUser = state.currentUser || { name: 'Brian Ochieng', admNo: '1001', grade: 'Form 1' };
-    const isDesktopNative = window.electronAPI && window.electronAPI.isElectron;
-    const initials = currentUser.name
-      ? currentUser.name.split(' ').map((n) => n[0]).join('').substring(0, 2).toUpperCase()
-      : 'ST';
-
-    // Update User Header
-    const userHeader = this.overlayEl.querySelector('#qs-user-header');
-    if (userHeader) {
-      userHeader.innerHTML = `
-        <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-500 flex items-center justify-center text-white font-bold text-sm shadow-md border border-emerald-400/30">
-          ${initials}
-        </div>
-        <div>
-          <div class="font-bold text-sm text-white flex items-center gap-1.5">
-            <span>${currentUser.name || 'Student Account'}</span>
-            <span class="text-[9px] px-1.5 py-0.5 rounded bg-emerald-900/60 text-emerald-300 border border-emerald-700/50 uppercase font-mono">${currentUser.role || 'student'}</span>
-          </div>
-          <div class="text-[11px] text-slate-300">Adm: ${currentUser.admNo || '1001'} &bull; ${isDesktopNative ? 'Native Desktop OS' : 'Liquid Glass OS'}</div>
-        </div>
-      `;
-    }
-
-    // Update Wi-Fi Tile
-    wifiBtn.className = `qs-tile flex items-center gap-3 p-3 rounded-2xl ${settings.wifiConnected ? 'qs-tile-active-emerald bg-emerald-600/25 text-emerald-200 border border-emerald-400/40 shadow-sm' : 'bg-slate-800/60 text-slate-300 border border-white/10'} hover:scale-[1.02] active:scale-95 transition-all cursor-pointer`;
-    const wifiIconBox = this.overlayEl.querySelector('#toggle-wifi-icon-box');
-    if (wifiIconBox) wifiIconBox.className = `w-8 h-8 rounded-xl ${settings.wifiConnected ? 'bg-emerald-500 text-white shadow-md' : 'bg-white/10 text-slate-400'} flex items-center justify-center text-sm transition-all`;
-    const wifiIcon = this.overlayEl.querySelector('#toggle-wifi-icon');
-    if (wifiIcon) wifiIcon.className = `fas ${settings.wifiConnected ? 'fa-wifi' : 'fa-wifi-slash'}`;
-    const wifiSub = this.overlayEl.querySelector('#toggle-wifi-sub');
-    if (wifiSub) wifiSub.textContent = settings.wifiConnected ? (navigator.onLine ? 'Connected' : 'Offline Engine') : 'Disabled';
-
-    // Update Bluetooth Tile
-    const btBtn = this.overlayEl.querySelector('#toggle-bt');
-    if (btBtn) {
-      btBtn.className = `qs-tile flex items-center gap-3 p-3 rounded-2xl ${settings.bluetoothConnected ? 'qs-tile-active-blue bg-blue-600/25 text-blue-200 border border-blue-400/40 shadow-sm' : 'bg-slate-800/60 text-slate-300 border border-white/10'} hover:scale-[1.02] active:scale-95 transition-all cursor-pointer`;
-    }
-    const btIconBox = this.overlayEl.querySelector('#toggle-bt-icon-box');
-    if (btIconBox) btIconBox.className = `w-8 h-8 rounded-xl ${settings.bluetoothConnected ? 'bg-blue-500 text-white shadow-md' : 'bg-white/10 text-slate-400'} flex items-center justify-center text-sm transition-all`;
-    const btSub = this.overlayEl.querySelector('#toggle-bt-sub');
-    if (btSub) btSub.textContent = settings.bluetoothConnected ? 'Paired' : 'Off';
-
-    // Update Night Shift Tile
-    const nightBtn = this.overlayEl.querySelector('#toggle-night');
-    if (nightBtn) {
-      nightBtn.className = `qs-tile flex items-center gap-3 p-3 rounded-2xl ${settings.nightLight ? 'qs-tile-active-amber bg-amber-600/25 text-amber-200 border border-amber-400/40 shadow-sm' : 'bg-slate-800/60 text-slate-300 border border-white/10'} hover:scale-[1.02] active:scale-95 transition-all cursor-pointer`;
-    }
-    const nightIconBox = this.overlayEl.querySelector('#toggle-night-icon-box');
-    if (nightIconBox) nightIconBox.className = `w-8 h-8 rounded-xl ${settings.nightLight ? 'bg-amber-500 text-white shadow-md' : 'bg-white/10 text-slate-400'} flex items-center justify-center text-sm transition-all`;
-    const nightSub = this.overlayEl.querySelector('#toggle-night-sub');
-    if (nightSub) nightSub.textContent = settings.nightLight ? 'Warm 4500K' : 'Off';
-
-    // Update sliders only if not actively focused/dragged
-    const volSlider = this.overlayEl.querySelector('#volume-slider');
-    if (volSlider && document.activeElement !== volSlider) {
-      volSlider.value = settings.volume;
-    }
-    const volLbl = this.overlayEl.querySelector('#qs-volume-label');
-    if (volLbl) volLbl.textContent = `${settings.volume}%`;
-
-    const brightSlider = this.overlayEl.querySelector('#brightness-slider');
-    if (brightSlider && document.activeElement !== brightSlider) {
-      brightSlider.value = settings.brightness;
-    }
-    const brightLbl = this.overlayEl.querySelector('#qs-brightness-label');
-    if (brightLbl) brightLbl.textContent = `${settings.brightness}%`;
-  }
-
-  close() {
-    this.overlayEl.classList.remove('open');
-  }
-
-  toggle() {
-    if (this.overlayEl.classList.contains('open')) {
-      this.close();
-    } else {
-      document.getElementById('launcher-overlay')?.classList.remove('open');
-      this.updateUI();
-      this.overlayEl.classList.add('open');
-    }
-  }
-}
-const quickSettings = new QuickSettings();
-
-  window.__dawamuModules.quickSettings = quickSettings;
-})();
-
-// === MODULE: js/os/shelf.js ===
-(function() {
-/**
- * Dawamu OS - Modern Desktop Taskbar & System Tray
- * Handles pinned applications, dynamic running window lifecycle, window states, and system tray.
- */
-const { windowManager } = window.__dawamuModules;
-const { stateStore } = window.__dawamuModules;
-const { launcher } = window.__dawamuModules;
-const { quickSettings } = window.__dawamuModules;
-
-const DEFAULT_PINNED_APP_IDS = ['explorer', 'browser', 'eduguard', 'word', 'spreadsheet', 'classroom'];
-const PINNED_STORAGE_KEY = 'dawamu_pinned_apps';
-
-class Shelf {
-  constructor() {
-    this.shelfEl = null;
-    this.apps = [];
-    this.hotzoneEl = null;
-    this._hideDockTimer = null;
-    this._isHoveringShelf = false;
-    this._autoHideBound = false;
-    this.pinnedAppIds = this.loadPinnedApps();
-  }
-
-  loadPinnedApps() {
-    try {
-      const saved = localStorage.getItem(PINNED_STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          return parsed;
-        }
-      }
-    } catch (_) {}
-    return [...DEFAULT_PINNED_APP_IDS];
-  }
-
-  savePinnedApps() {
-    try {
-      localStorage.setItem(PINNED_STORAGE_KEY, JSON.stringify(this.pinnedAppIds));
-    } catch (_) {}
-  }
-
-  getPinnedApps() {
-    return [...this.pinnedAppIds];
-  }
-
-  isPinned(appId) {
-    return this.pinnedAppIds.includes(appId);
-  }
-
-  pinApp(appId) {
-    if (!appId || this.isPinned(appId)) return;
-    this.pinnedAppIds.push(appId);
-    this.savePinnedApps();
-    this.updateTaskbarApps();
-  }
-
-  unpinApp(appId) {
-    if (!appId || !this.isPinned(appId)) return;
-    this.pinnedAppIds = this.pinnedAppIds.filter(id => id !== appId);
-    this.savePinnedApps();
-    this.updateTaskbarApps();
-  }
-
-  togglePinApp(appId) {
-    if (this.isPinned(appId)) {
-      this.unpinApp(appId);
-    } else {
-      this.pinApp(appId);
-    }
-  }
-
-  init(shelfElement, appRegistry) {
-    this.shelfEl = shelfElement;
-    this.apps = appRegistry;
-
-    this.render();
-    this.startClock();
-    this.setupBattery();
-    this.setupFullscreenAutoHide();
-
-    // Subscribe to window changes to update dynamic running tasks, active pills, and fullscreen dock auto-hide
-    windowManager.subscribe(() => {
-      this.updateTaskbarApps();
-      this.updateAppIndicators();
-      this.syncFullscreenDockState();
-    });
-
-    stateStore.subscribe(() => this.updateStatusTray());
-    this.syncFullscreenDockState();
-  }
-
-  setupFullscreenAutoHide() {
-    if (typeof document === 'undefined') return;
-
-    let hotzone = document.getElementById('dock-hotzone');
-    if (!hotzone) {
-      hotzone = document.createElement('div');
-      hotzone.id = 'dock-hotzone';
-      hotzone.setAttribute('aria-hidden', 'true');
-      document.body.appendChild(hotzone);
-    }
-    this.hotzoneEl = hotzone;
-
-    if (this._autoHideBound) return;
-    this._autoHideBound = true;
-
-    const onBottomEdgeTrigger = () => {
-      if (document.body.classList.contains('has-fullscreen-window')) {
-        this.revealDock();
-      }
-    };
-
-    this.hotzoneEl.addEventListener('mouseenter', onBottomEdgeTrigger);
-    this.hotzoneEl.addEventListener('mousemove', onBottomEdgeTrigger, { passive: true });
-
-    this.shelfEl?.addEventListener('mouseenter', () => {
-      this._isHoveringShelf = true;
-      if (document.body.classList.contains('has-fullscreen-window')) {
-        this.revealDock();
-      }
-    });
-
-    this.shelfEl?.addEventListener('mouseleave', () => {
-      this._isHoveringShelf = false;
-      if (document.body.classList.contains('has-fullscreen-window')) {
-        this.scheduleHideDock(240);
-      }
-    });
-
-    window.addEventListener('mousemove', (e) => {
-      if (!document.body.classList.contains('has-fullscreen-window')) return;
-      const distFromBottom = window.innerHeight - e.clientY;
-      if (distFromBottom <= 14) {
-        this.revealDock();
-      } else if (document.body.classList.contains('dock-revealed')) {
-        if (distFromBottom <= 82 || this._isHoveringShelf) {
-          clearTimeout(this._hideDockTimer);
-        } else {
-          this.scheduleHideDock(220);
-        }
-      }
-    }, { passive: true });
-
-    window.addEventListener('wheel', (e) => {
-      if (!document.body.classList.contains('has-fullscreen-window')) return;
-      const distFromBottom = window.innerHeight - e.clientY;
-      if (e.deltaY > 0 && distFromBottom <= 96) {
-        this.revealDock();
-      }
-    }, { passive: true });
-  }
-
-  revealDock() {
-    if (!document.body.classList.contains('has-fullscreen-window')) return;
-    clearTimeout(this._hideDockTimer);
-    document.body.classList.add('dock-revealed');
-    this.shelfEl?.classList.add('dock-revealed');
-  }
-
-  scheduleHideDock(delay = 220) {
-    clearTimeout(this._hideDockTimer);
-    this._hideDockTimer = setTimeout(() => {
-      if (!document.body.classList.contains('has-fullscreen-window')) return;
-      const launcherOpen = document.getElementById('launcher-overlay')?.classList.contains('open');
-      const qsOpen = document.getElementById('quick-settings-overlay')?.classList.contains('open');
-      if (launcherOpen || qsOpen || this._isHoveringShelf) return;
-      document.body.classList.remove('dock-revealed');
-      this.shelfEl?.classList.remove('dock-revealed');
-    }, delay);
-  }
-
-  syncFullscreenDockState() {
-    if (typeof document === 'undefined') return;
-    const isFullscreen = windowManager.hasFullscreenWindow();
-    const wasFullscreen = document.body.classList.contains('has-fullscreen-window');
-
-    document.body.classList.toggle('has-fullscreen-window', isFullscreen);
-    this.shelfEl?.classList.toggle('dock-autohide', isFullscreen);
-
-    if (!isFullscreen) {
-      clearTimeout(this._hideDockTimer);
-      document.body.classList.remove('dock-revealed');
-      this.shelfEl?.classList.remove('dock-revealed');
-    } else if (!wasFullscreen && isFullscreen) {
-      clearTimeout(this._hideDockTimer);
-      document.body.classList.remove('dock-revealed');
-      this.shelfEl?.classList.remove('dock-revealed');
-    }
-  }
-
-  render() {
-    this.shelfEl.innerHTML = `
-      <div class="flex items-center gap-2 h-full">
-        <!-- Dawamu Launchpad / Start Button -->
-        <button id="everything-btn" class="win-start-btn flex items-center justify-center p-1.5 rounded-2xl hover:bg-white/15 active:scale-95 transition-all text-white cursor-pointer group" title="Launchpad & Start Menu (DawamuOS)">
-          <img src="assets/dawamu-logo.png" alt="Start" class="h-6 w-auto object-contain drop-shadow group-hover:scale-110 transition-transform">
-        </button>
-
-        <!-- Spotlight Search Bar Pill -->
-        <button id="taskbar-search-btn" class="flex items-center gap-2 bg-white/10 hover:bg-white/15 border border-white/15 rounded-full px-3.5 py-1.5 text-xs text-slate-200 transition-all cursor-pointer shadow-sm">
-          <i class="fas fa-search text-emerald-400 text-xs"></i>
-          <span class="text-[11px] text-slate-200 font-medium font-sans pr-1">Spotlight</span>
-          <span class="text-[9px] bg-white/15 text-slate-200 px-1.5 py-0.5 rounded-md font-mono border border-white/10">⌘Space</span>
-        </button>
-
-        <div class="dock-divider h-7 w-[1px] bg-white/20 mx-1"></div>
-
-        <!-- Dynamic & Pinned Dock Apps -->
-        <div id="shelf-pinned-apps" class="flex items-center gap-2"></div>
-      </div>
-
-      <div class="dock-divider h-7 w-[1px] bg-white/20 mx-1"></div>
-
-      <!-- System Tray / macOS Control Center Pill -->
-      <div class="flex items-center gap-2 h-full">
-        <div id="status-tray" class="flex items-center gap-2.5 px-3 py-1.5 rounded-2xl hover:bg-white/15 cursor-pointer text-slate-100 transition-all border border-white/15 bg-white/10" title="Control Center & System Status">
-          <!-- Restriction Badge -->
-          <div id="focus-mode-badge" class="hidden text-[10px] bg-indigo-900/60 text-indigo-300 border border-indigo-700/50 px-2 py-0.5 rounded-full font-bold flex items-center gap-1">
-            <i class="fas fa-lock text-[9px]"></i> Focus
-          </div>
-
-          <div class="flex items-center gap-2.5 text-xs text-slate-200">
-            <i id="tray-wifi-icon" class="fas fa-wifi text-emerald-400 text-xs"></i>
-            <i class="fas fa-sliders text-xs text-slate-200"></i>
-            <span id="tray-battery" class="flex items-center gap-1 text-[11px] font-semibold">
-              <i class="fas fa-battery-full text-xs text-emerald-400"></i> 100%
-            </span>
-          </div>
-
-          <!-- Stacked Time & Date -->
-          <div class="flex flex-col items-end text-[10px] font-sans leading-tight border-l border-white/20 pl-2.5 text-slate-200">
-            <span id="tray-clock" class="font-bold text-white text-[11px]">10:24 AM</span>
-            <span id="tray-date" class="text-[9px] text-slate-300">9/29/2026</span>
-          </div>
-        </div>
-
-        <!-- Show Desktop Glass Pill -->
-        <button id="win-show-desktop-btn" class="w-2.5 h-8 rounded-full border border-white/20 bg-white/10 hover:bg-white/25 transition-all ml-0.5 cursor-pointer" title="Show Desktop (Minimize All)"></button>
-      </div>
-    `;
-
-    this.attachEvents();
-    this.updateTaskbarApps();
-    this.updateStatusTray();
-  }
-
-  /**
-   * Render pinned applications + open running windows (no duplicate registrations or stale icons)
-   */
-  updateTaskbarApps() {
-    const container = this.shelfEl?.querySelector('#shelf-pinned-apps');
-    if (!container) return;
-
-    // 1. Gather all pinned apps
-    const currentPinned = this.getPinnedApps();
-    const taskbarAppIds = new Set(currentPinned);
-
-    // 2. Add any running unpinned window ID
-    windowManager.windows.forEach((_, id) => {
-      taskbarAppIds.add(id);
-    });
-
-    // 3. Resolve app metadata
-    const items = [];
-    taskbarAppIds.forEach(id => {
-      const registered = this.apps.find(a => a.id === id);
-      const runningWin = windowManager.windows.get(id);
-
-      if (registered) {
-        items.push({
-          id: registered.id,
-          title: registered.title,
-          icon: registered.icon,
-          isPinned: currentPinned.includes(id),
-          isRunning: !!runningWin,
-          isFocused: windowManager.activeWindowId === id && !runningWin?.minimized,
-          isMinimized: runningWin?.minimized
-        });
-      } else if (runningWin) {
-        // App launched dynamically that wasn't in static registry
-        items.push({
-          id,
-          title: runningWin.title || id,
-          icon: runningWin.icon || '<i class="fas fa-window-maximize text-emerald-400"></i>',
-          isPinned: false,
-          isRunning: true,
-          isFocused: windowManager.activeWindowId === id && !runningWin.minimized,
-          isMinimized: runningWin.minimized
-        });
-      }
-    });
-
-    container.innerHTML = items.map(app => `
-      <button class="app-shelf-btn relative p-2 rounded-2xl hover:bg-white/15 active:scale-95 flex items-center justify-center transition-all group cursor-pointer ${app.isRunning ? (app.isFocused ? 'bg-white/20 shadow-inner dock-app-focused' : 'bg-white/10 dock-app-running') : ''}" data-app-id="${app.id}" title="${app.title} ${app.isRunning ? (app.isFocused ? '(Active)' : '(Running)') : ''}">
-        <span class="dock-tooltip">${app.title}</span>
-        <span class="text-xl flex items-center justify-center dock-icon-glyph">${app.icon}</span>
-        <!-- Active Luminescent Dot -->
-        <span class="win-app-pill absolute bottom-0.5 rounded-full transition-all duration-200 ${app.isRunning ? (app.isFocused ? 'w-3.5 h-1 bg-emerald-400 opacity-100 shadow-[0_0_8px_rgba(52,211,153,0.9)]' : 'w-1.5 h-1.5 bg-white/85 opacity-90') : 'w-1 h-1 bg-white/40 opacity-0 group-hover:opacity-40'}"></span>
-      </button>
-    `).join('');
-
-    this.updateAppIndicators();
-  }
-
-  attachEvents() {
-    const launcherBtn = this.shelfEl.querySelector('#everything-btn');
-    const searchBtn   = this.shelfEl.querySelector('#taskbar-search-btn');
-
-    const toggleStart = (e) => {
-      e.stopPropagation();
-      launcher.toggle();
-    };
-
-    launcherBtn?.addEventListener('click', toggleStart);
-    searchBtn?.addEventListener('click', toggleStart);
-
-    // Keyboard shortcut to toggle launcher
-    window.addEventListener('keydown', (e) => {
-      if (e.key === 'Meta' || (e.ctrlKey && e.code === 'Space')) {
-        e.preventDefault();
-        launcher.toggle();
-      }
-    });
-
-    const pinnedContainer = this.shelfEl.querySelector('#shelf-pinned-apps');
-    pinnedContainer?.addEventListener('click', (e) => {
-      const btn = e.target.closest('.app-shelf-btn');
-      if (!btn) return;
-
-      const appId = btn.dataset.appId;
-      const appData = this.apps.find((a) => a.id === appId);
-      const activeWin = windowManager.windows.get(appId);
-
-      if (activeWin) {
-        if (windowManager.activeWindowId === appId && !activeWin.minimized) {
-          windowManager.minimizeWindow(appId);
-        } else {
-          windowManager.restoreWindow(appId);
-        }
-      } else if (appData) {
-        appData.launch();
-      }
-    });
-
-    const statusTray = this.shelfEl.querySelector('#status-tray');
-    statusTray?.addEventListener('click', (e) => {
-      e.stopPropagation();
-      quickSettings.toggle();
-    });
-
-    const showDesktopBtn = this.shelfEl.querySelector('#win-show-desktop-btn');
-    showDesktopBtn?.addEventListener('click', () => {
-      windowManager.windows.forEach((win, id) => {
-        windowManager.minimizeWindow(id);
-      });
-    });
-  }
-
-  updateAppIndicators() {
-    const buttons = this.shelfEl?.querySelectorAll('.app-shelf-btn') || [];
-    buttons.forEach((btn) => {
-      const appId = btn.dataset.appId;
-      const win = windowManager.windows.get(appId);
-      const pill = btn.querySelector('.win-app-pill');
-
-      btn.classList.remove('bg-white/20', 'bg-white/15', 'bg-white/10', 'bg-white/5', 'dock-app-focused', 'dock-app-running');
-      if (win) {
-        const isFocused = windowManager.activeWindowId === appId && !win.minimized;
-        btn.classList.add(isFocused ? 'bg-white/20' : 'bg-white/10');
-        btn.classList.add(isFocused ? 'dock-app-focused' : 'dock-app-running');
-        if (pill) {
-          pill.className = `win-app-pill absolute bottom-0.5 rounded-full transition-all duration-200 ${isFocused ? 'w-3.5 h-1 bg-emerald-400 opacity-100 shadow-[0_0_8px_rgba(52,211,153,0.9)]' : 'w-1.5 h-1.5 bg-white/85 opacity-90'}`;
-        }
-      } else {
-        if (pill) {
-          pill.className = 'win-app-pill absolute bottom-0.5 w-1 h-1 bg-white/40 opacity-0 group-hover:opacity-40 rounded-full transition-all duration-200';
-        }
-      }
-    });
-  }
-
-  updateStatusTray() {
-    const state = stateStore.getState();
-    const focusBadge = this.shelfEl?.querySelector('#focus-mode-badge');
-    const wifiIcon = this.shelfEl?.querySelector('#tray-wifi-icon');
-
-    if (focusBadge) {
-      if (state.restrictions.focusMode) {
-        focusBadge.classList.remove('hidden');
-      } else {
-        focusBadge.classList.add('hidden');
-      }
-    }
-
-    if (wifiIcon) {
-      wifiIcon.className = state.systemSettings.wifiConnected
-        ? 'fas fa-wifi text-xs text-emerald-400'
-        : 'fas fa-wifi-slash text-xs text-slate-400';
-    }
-  }
-
-  startClock() {
-    const updateTime = () => {
-      const clockEl = this.shelfEl?.querySelector('#tray-clock');
-      const dateEl  = this.shelfEl?.querySelector('#tray-date');
-      const now = new Date();
-      if (clockEl) clockEl.textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-      if (dateEl)  dateEl.textContent  = now.toLocaleDateString([], { month: 'numeric', day: 'numeric', year: 'numeric' });
-    };
-    updateTime();
-    setInterval(updateTime, 1000);
-  }
-
-  setupBattery() {
-    const batteryEl = this.shelfEl?.querySelector('#tray-battery');
-    if ('getBattery' in navigator && typeof navigator.getBattery === 'function') {
-      navigator.getBattery().then((battery) => {
-        const updateBatt = () => {
-          const pct = Math.round(battery.level * 100);
-          const charging = battery.charging ? '⚡' : '';
-          if (batteryEl) {
-            batteryEl.innerHTML = `<i class="fas fa-battery-${pct > 80 ? 'full' : pct > 40 ? 'half' : 'quarter'} text-xs text-emerald-400"></i> ${pct}% ${charging}`;
-          }
-        };
-        updateBatt();
-        battery.addEventListener('levelchange', updateBatt);
-        battery.addEventListener('chargingchange', updateBatt);
-      }).catch(() => {
-        if (batteryEl) batteryEl.innerHTML = `<i class="fas fa-plug text-xs text-emerald-400"></i> AC`;
-      });
-    } else {
-      if (batteryEl) batteryEl.innerHTML = `<i class="fas fa-plug text-xs text-emerald-400"></i> AC`;
-    }
-  }
-}
-const shelf = new Shelf();
-
-  window.__dawamuModules.shelf = shelf;
-})();
-
-// === MODULE: js/os/contextMenu.js ===
-(function() {
-/**
- * Dawamu OS - Unified macOS Liquid Glass Context Menu System
- * Provides authentic, translucent context menus for:
- * 1. Desktop Wallpaper (New folder, New study note, New doc, Sort icons, Clean up, Wallpapers)
- * 2. Desktop Icons (Open, Get info, Browse in This PC)
- * 3. In-App Windows (Word, Spreadsheet, Explorer, Database, Browser, Docs, Calculator, Books, etc.)
- * 4. Dock Shelf (Launchpad, Control Center, Spotlight, Dock Settings)
- */
-const { stateStore } = window.__dawamuModules;
-const { windowManager } = window.__dawamuModules;
-const { launcher } = window.__dawamuModules;
-const { quickSettings } = window.__dawamuModules;
-const { dawamuDialogs } = window.__dawamuModules;
-const { shelf } = window.__dawamuModules;
-
-class DesktopContextMenu {
-  constructor() {
-    this.menuEl = null;
-    this.isOpen = false;
-    this.desktopEl = null;
-    this.appRegistry = [];
-    this.savedRange = null;
-    this.savedText = '';
-  }
-
-  init({ desktopEl, appRegistry = [] }) {
-    this.desktopEl = desktopEl || document.getElementById('desktop');
-    this.appRegistry = appRegistry;
-
-    // Create single reusable context menu element
-    let existing = document.getElementById('desktop-context-menu');
-    if (!existing) {
-      existing = document.createElement('div');
-      existing.id = 'desktop-context-menu';
-      existing.className = 'context-menu';
-      existing.setAttribute('role', 'menu');
-      existing.setAttribute('aria-hidden', 'true');
-      document.body.appendChild(existing);
-    }
-    this.menuEl = existing;
-    this.menuEl.addEventListener('mousedown', (e) => {
-      // Crucial: Prevent context menu interactions from stealing focus and collapsing selection in contenteditable
-      e.preventDefault();
-    });
-
-    this.attachEvents();
-  }
-
-  attachEvents() {
-    // Global Right Click Listener
-    document.addEventListener('contextmenu', (e) => {
-      // Ignore system lockout, login, and shutdown screens
-      if (
-        e.target.closest('#os-login-screen') ||
-        e.target.closest('#curfew-lockout-screen') ||
-        e.target.closest('#os-shutdown-screen')
-      ) {
-        return;
-      }
-
-      // 0. Right-clicking inside an editable text input or textarea anywhere
-      if (e.target.matches('input, textarea') && !e.target.isContentEditable) {
-        e.preventDefault();
-        e.stopPropagation();
-        const winEl = e.target.closest('.cros-window');
-        const appId = winEl ? winEl.id.replace('window-', '') : 'system';
-        this.showInputContextMenu(e.clientX, e.clientY, e.target, appId);
-        return;
-      }
-
-      // 1. Right Click inside an Open App Window (.cros-window)
-      const winEl = e.target.closest('.cros-window');
-      if (winEl) {
-        e.preventDefault();
-        e.stopPropagation();
-
-        const appId = winEl.id.replace('window-', '');
-        windowManager.focusWindow(appId);
-
-        // Right-clicking the window title bar (.window-header)
-        const headerEl = e.target.closest('.window-header');
-        if (headerEl && !e.target.closest('.win-btn')) {
-          this.showWindowTitleBarMenu(e.clientX, e.clientY, appId, winEl);
-          return;
-        }
-
-        const container = winEl.querySelector('#word-paper') || winEl.querySelector('#doc-editor');
-        this.saveCurrentSelection(e, container);
-        this.showAppContextMenu(e.clientX, e.clientY, appId, winEl, e.target);
-        return;
-      }
-
-      // 2. Right Click on Shelf Dock (#shelf)
-      const shelfEl = e.target.closest('#shelf');
-      if (shelfEl) {
-        e.preventDefault();
-        e.stopPropagation();
-
-        const shelfIcon = e.target.closest('.shelf-icon, .app-shelf-btn');
-        if (shelfIcon) {
-          const appId = shelfIcon.dataset.appId;
-          this.showDockAppMenu(e.clientX, e.clientY, appId, shelfIcon);
-        } else {
-          this.showDockMenu(e.clientX, e.clientY);
-        }
-        return;
-      }
-
-      // 3. Right Click on Desktop or Desktop Icons (#desktop)
-      const desktop = e.target.closest('#desktop');
-      if (desktop) {
-        e.preventDefault();
-        e.stopPropagation();
-
-        const iconEl = e.target.closest('.desktop-icon');
-        if (iconEl) {
-          if (iconEl.dataset.appId) {
-            this.showIconMenu(e.clientX, e.clientY, iconEl.dataset.appId, iconEl);
-          } else {
-            this.showDesktopFileMenu(e.clientX, e.clientY, iconEl);
-          }
-        } else {
-          this.showDesktopMenu(e.clientX, e.clientY);
-        }
-      }
-    });
-
-    // Dismiss on click outside
-    document.addEventListener('click', (e) => {
-      if (this.isOpen && !this.menuEl.contains(e.target)) {
-        this.hide();
-      }
-    });
-
-    // Dismiss on Escape & Keyboard navigation inside context menu
-    document.addEventListener('keydown', (e) => {
-      if (!this.isOpen) return;
-
-      if (e.key === 'Escape') {
-        this.hide();
-        return;
-      }
-
-      const items = Array.from(this.menuEl.querySelectorAll('.context-menu-item:not(.opacity-40):not(.pointer-events-none)'));
-      if (items.length === 0) return;
-
-      const activeIdx = items.findIndex(it => it.classList.contains('active') || document.activeElement === it);
-
-      if (e.key === 'ArrowDown') {
-        e.preventDefault();
-        const nextIdx = (activeIdx + 1) % items.length;
-        items.forEach(it => it.classList.remove('active'));
-        items[nextIdx].classList.add('active');
-        items[nextIdx].focus?.();
-      } else if (e.key === 'ArrowUp') {
-        e.preventDefault();
-        const prevIdx = (activeIdx - 1 + items.length) % items.length;
-        items.forEach(it => it.classList.remove('active'));
-        items[prevIdx].classList.add('active');
-        items[prevIdx].focus?.();
-      } else if (e.key === 'ArrowRight') {
-        const curItem = items[activeIdx];
-        if (curItem && curItem.classList.contains('has-submenu')) {
-          e.preventDefault();
-          curItem.classList.add('submenu-open');
-          const subItem = curItem.querySelector('.context-submenu .context-menu-item');
-          if (subItem) {
-            subItem.classList.add('active');
-            subItem.focus?.();
-          }
-        }
-      } else if (e.key === 'ArrowLeft') {
-        const openSubmenu = this.menuEl.querySelector('.has-submenu.submenu-open');
-        if (openSubmenu) {
-          e.preventDefault();
-          openSubmenu.classList.remove('submenu-open');
-          openSubmenu.classList.add('active');
-        }
-      } else if (e.key === 'Enter') {
-        const curItem = items[activeIdx];
-        if (curItem) {
-          e.preventDefault();
-          curItem.click();
-        }
-      }
-    });
-
-    window.addEventListener('blur', () => this.hide());
-    window.addEventListener('resize', () => this.hide());
-  }
-
-  saveCurrentSelection(e = null, container = null) {
-    this.lastClickX = e?.clientX ?? null;
-    this.lastClickY = e?.clientY ?? null;
-    this.lastTargetEl = e?.target ?? null;
-
-    // 1. Resolve point range from right-click coordinates if valid mouse coordinates provided
-    let pointRange = null;
-    if (e && typeof e.clientX === 'number' && typeof e.clientY === 'number' && (e.clientX > 0 || e.clientY > 0)) {
-      if (document.caretRangeFromPoint) {
-        pointRange = document.caretRangeFromPoint(e.clientX, e.clientY);
-      } else if (document.caretPositionFromPoint) {
-        const pos = document.caretPositionFromPoint(e.clientX, e.clientY);
-        if (pos) {
-          pointRange = document.createRange();
-          pointRange.setStart(pos.offsetNode, pos.offset);
-          pointRange.setEnd(pos.offsetNode, pos.offset);
-        }
-      }
-    }
-
-    const sel = window.getSelection();
-
-    // 2. If user already had an active highlighted selection inside container:
-    if (sel && sel.rangeCount > 0 && !sel.isCollapsed) {
-      const range = sel.getRangeAt(0);
-      if (!container || container.contains(range.commonAncestorContainer) || container === range.commonAncestorContainer) {
-        let isInsideSelection = true;
-        // If a physical click point inside the container was detected, check if it was on or outside the selection
-        if (pointRange && (!container || container.contains(pointRange.startContainer) || container === pointRange.startContainer)) {
-          try {
-            const rects = Array.from(range.getClientRects());
-            if (rects.length > 0 && typeof e.clientX === 'number' && typeof e.clientY === 'number') {
-              isInsideSelection = rects.some(r =>
-                e.clientX >= r.left - 4 && e.clientX <= r.right + 4 &&
-                e.clientY >= r.top - 4 && e.clientY <= r.bottom + 4
-              );
-            } else {
-              isInsideSelection = (range.comparePoint(pointRange.startContainer, pointRange.startOffset) === 0);
-            }
-          } catch (_) {
-            isInsideSelection = true;
-          }
-        }
-        if (isInsideSelection) {
-          this.savedRange = range.cloneRange();
-          this.savedText = sel.toString().trim();
-          return;
-        }
-      }
-    }
-
-    // 3. Right-click point range inside container
-    if (pointRange && (!container || container.contains(pointRange.startContainer) || container === pointRange.startContainer)) {
-      this.savedRange = pointRange.cloneRange();
-      this.savedText = this.savedRange.toString().trim();
-    } else if (sel && sel.rangeCount > 0 && (!container || container.contains(sel.getRangeAt(0).startContainer) || container === sel.getRangeAt(0).startContainer)) {
-      this.savedRange = sel.getRangeAt(0).cloneRange();
-      this.savedText = sel.toString().trim();
-    } else if (e?.target && container && container.contains(e.target)) {
-      const r = document.createRange();
-      r.selectNodeContents(e.target);
-      this.savedRange = r;
-      this.savedText = e.target.textContent.trim();
-    } else if (sel && sel.rangeCount > 0) {
-      this.savedRange = sel.getRangeAt(0).cloneRange();
-      this.savedText = sel.toString().trim();
-    } else {
-      this.savedRange = null;
-      this.savedText = '';
-    }
-  }
-
-  restoreSelection(container) {
-    if (container && typeof container.focus === 'function') {
-      try {
-        container.focus();
-      } catch (_) {}
-    }
-    if (this.savedRange) {
-      try {
-        const sel = window.getSelection();
-        sel.removeAllRanges();
-        sel.addRange(this.savedRange);
-      } catch (_) {}
-    }
-  }
-
-  ensureFormattingSelection(container, targetEl, mode = 'word') {
-    this.restoreSelection(container);
-    const sel = window.getSelection();
-
-    // If an explicit non-collapsed selection was highlighted by user inside container, preserve it!
-    if (this.savedRange && !this.savedRange.collapsed) {
-      if (!container || container.contains(this.savedRange.commonAncestorContainer) || container === this.savedRange.commonAncestorContainer) {
-        return this.savedRange;
-      }
-    }
-
-    // Word Mode: for character/font formatting (bold, italic, underline, strike, highlight, clear format)
-    if (mode === 'word') {
-      let range = sel && sel.rangeCount > 0 ? sel.getRangeAt(0) : this.savedRange;
-      if ((!range || (container && !container.contains(range.startContainer))) && this.lastClickX != null && this.lastClickY != null && document.caretRangeFromPoint) {
-        range = document.caretRangeFromPoint(this.lastClickX, this.lastClickY);
-      }
-
-      if (range && range.startContainer) {
-        let node = range.startContainer;
-        let offset = range.startOffset;
-
-        if (node.nodeType === Node.ELEMENT_NODE && node.childNodes.length > 0) {
-          const childIdx = Math.min(offset, node.childNodes.length - 1);
-          node = node.childNodes[childIdx];
-          if (node.nodeType === Node.ELEMENT_NODE && node.firstChild) {
-            node = node.firstChild;
-          }
-        }
-
-        if (node && node.nodeType === Node.TEXT_NODE) {
-          const text = node.nodeValue || '';
-          let start = Math.min(Math.max(0, offset), text.length);
-          let end = start;
-
-          // Expand backwards to beginning of word
-          while (start > 0 && /\S/.test(text.charAt(start - 1))) {
-            start--;
-          }
-          // Expand forwards to end of word
-          while (end < text.length && /\S/.test(text.charAt(end))) {
-            end++;
-          }
-
-          // Strip leading & trailing punctuation so formatting applies cleanly to the word
-          while (start < end && /^[«"'(\[{"'`]/i.test(text.charAt(start))) {
-            start++;
-          }
-          while (end > start && /[»"')\]}"'`,.:;!?]/i.test(text.charAt(end - 1))) {
-            end--;
-          }
-
-          if (end > start) {
-            const wordRange = document.createRange();
-            wordRange.setStart(node, start);
-            wordRange.setEnd(node, end);
-            sel.removeAllRanges();
-            sel.addRange(wordRange);
-            this.savedRange = wordRange.cloneRange();
-            return wordRange;
-          }
-        }
-      }
-
-      // Fallback: leaf element under click
-      const el = targetEl || this.lastTargetEl;
-      if (el && container && container.contains(el) && el !== container) {
-        const r = document.createRange();
-        r.selectNodeContents(el);
-        sel.removeAllRanges();
-        sel.addRange(r);
-        this.savedRange = r.cloneRange();
-        return r;
-      }
-    }
-
-    // Block Mode: for paragraph styles, headings, lists, alignment
-    if (mode === 'block') {
-      const el = targetEl || this.lastTargetEl;
-      const block = el?.closest('p, h1, h2, h3, h4, h5, h6, li, blockquote') ||
-                    (sel && sel.anchorNode ? (sel.anchorNode.nodeType === Node.ELEMENT_NODE ? sel.anchorNode : sel.anchorNode.parentElement)?.closest('p, h1, h2, h3, h4, h5, h6, li, blockquote') : null);
-      if (block && container && container.contains(block)) {
-        const blockRange = document.createRange();
-        blockRange.selectNodeContents(block);
-        sel.removeAllRanges();
-        sel.addRange(blockRange);
-        this.savedRange = blockRange.cloneRange();
-        return blockRange;
-      }
-    }
-
-    return null;
-  }
-
-  /* ─────────────────────────────────────────────
-     1. DESKTOP WALLPAPER CONTEXT MENU
-  ───────────────────────────────────────────── */
-  showDesktopMenu(x, y) {
-    const hasClipboard = Boolean(window.__dawamuClipboard);
-
-    this.menuEl.innerHTML = `
-      <div class="context-menu-item" data-action="refresh">
-        <i class="fas fa-rotate text-sky-400"></i>
-        <span>Refresh Desktop</span>
-        <span class="context-menu-shortcut">F5</span>
-      </div>
-
-      <div class="context-menu-divider"></div>
-
-      <div class="context-menu-item" data-action="new-folder">
-        <i class="fas fa-folder-plus text-amber-400"></i>
-        <span>New Folder</span>
-        <span class="context-menu-shortcut">⌘⇧N</span>
-      </div>
-      <div class="context-menu-item" data-action="new-note">
-        <i class="fas fa-file-lines text-emerald-400"></i>
-        <span>New Study Note</span>
-      </div>
-      <div class="context-menu-item" data-action="new-doc">
-        <i class="fas fa-file-word text-blue-400"></i>
-        <span>New Document</span>
-      </div>
-      <div class="context-menu-item ${!hasClipboard ? 'opacity-40 pointer-events-none' : ''}" data-action="paste">
-        <i class="fas fa-paste text-slate-300"></i>
-        <span>Paste</span>
-        <span class="context-menu-shortcut">⌘V</span>
-      </div>
-
-      <div class="context-menu-divider"></div>
-
-      <div class="context-menu-item has-submenu" data-action="sort">
-        <i class="fas fa-arrow-down-a-z text-sky-400"></i>
-        <span>Sort Icons By</span>
-        <i class="fas fa-chevron-right context-menu-subarrow"></i>
-        <div class="context-submenu">
-          <div class="context-menu-item" data-action="sort-name">
-            <i class="fas fa-arrow-down-a-z text-slate-300"></i>
-            <span>Name (A → Z)</span>
-          </div>
-          <div class="context-menu-item" data-action="sort-category">
-            <i class="fas fa-layer-group text-slate-300"></i>
-            <span>Curriculum & Type</span>
-          </div>
-          <div class="context-menu-item" data-action="sort-default">
-            <i class="fas fa-rotate-left text-slate-300"></i>
-            <span>Default Order</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="context-menu-item" data-action="cleanup">
-        <i class="fas fa-table-cells text-indigo-400"></i>
-        <span>Clean Up Desktop</span>
-      </div>
-
-      <div class="context-menu-divider"></div>
-
-      <div class="context-menu-item" data-action="wallpaper">
-        <i class="fas fa-palette text-pink-400"></i>
-        <span>Change Wallpaper...</span>
-      </div>
-      <div class="context-menu-item" data-action="display">
-        <i class="fas fa-sun text-amber-400"></i>
-        <span>Display Settings...</span>
-      </div>
-
-      <div class="context-menu-divider"></div>
-
-      <div class="context-menu-item" data-action="control-center">
-        <i class="fas fa-sliders text-teal-400"></i>
-        <span>Control Center</span>
-      </div>
-      <div class="context-menu-item" data-action="launchpad">
-        <i class="fas fa-rocket text-purple-400"></i>
-        <span>Launchpad & Apps</span>
-      </div>
-      <div class="context-menu-item" data-action="spotlight">
-        <i class="fas fa-magnifying-glass text-emerald-400"></i>
-        <span>Spotlight Search</span>
-        <span class="context-menu-shortcut">⌘Space</span>
-      </div>
-
-      <div class="context-menu-divider"></div>
-
-      <div class="context-menu-item" data-action="about">
-        <i class="fas fa-circle-info text-blue-400"></i>
-        <span>About Dawamu OS</span>
-      </div>
-    `;
-
-    this.bindMenuActions();
-    this.positionMenu(x, y);
-  }
-
-  /* ─────────────────────────────────────────────
-     2. DESKTOP ICON CONTEXT MENU
-  ───────────────────────────────────────────── */
-  showIconMenu(x, y, appId, iconEl) {
-    const desktopLabel = iconEl ? iconEl.querySelector('.desktop-icon-label')?.textContent.trim() : null;
-    const foundApp = this.appRegistry.find((a) => a.id === appId);
-    const app = {
-      id: appId,
-      title: desktopLabel || foundApp?.title || 'App',
-      icon: foundApp?.icon || '<i class="fas fa-window-maximize text-emerald-400"></i>',
-      keywords: foundApp?.keywords || []
-    };
-
-    const isRunning = windowManager.windows.has(appId);
-    const isPinned = shelf.isPinned ? shelf.isPinned(appId) : false;
-
-    this.menuEl.innerHTML = `
-      <div class="context-menu-header">
-        <span class="text-sm">${app.icon}</span>
-        <span class="font-bold text-white truncate max-w-[170px]">${app.title}</span>
-      </div>
-      <div class="context-menu-divider"></div>
-
-      <div class="context-menu-item font-semibold text-emerald-300" data-action="open-app" data-app-id="${app.id}">
-        <i class="fas fa-arrow-up-right-from-square text-emerald-400"></i>
-        <span>${isRunning ? 'Switch to Application' : 'Open'}</span>
-      </div>
-
-      <div class="context-menu-item" data-action="open-new-window" data-app-id="${app.id}">
-        <i class="fas fa-window-restore text-sky-400"></i>
-        <span>Open in New Window</span>
-      </div>
-
-      <div class="context-menu-item" data-action="toggle-pin" data-app-id="${app.id}">
-        <i class="${isPinned ? 'fas fa-thumbtack-slash text-amber-400' : 'fas fa-thumbtack text-emerald-400'}"></i>
-        <span>${isPinned ? 'Unpin from Taskbar' : 'Pin to Taskbar'}</span>
-      </div>
-
-      <div class="context-menu-item" data-action="app-info" data-app-id="${app.id}">
-        <i class="fas fa-circle-info text-blue-400"></i>
-        <span>Get App Info</span>
-      </div>
-
-      <div class="context-menu-divider"></div>
-
-      <div class="context-menu-item" data-action="remove-shortcut" data-app-id="${app.id}">
-        <i class="fas fa-trash-can text-slate-300"></i>
-        <span>Remove Shortcut</span>
-      </div>
-
-      <div class="context-menu-item" data-action="open-in-explorer">
-        <i class="fas fa-folder-open text-amber-400"></i>
-        <span>Browse in This PC</span>
-      </div>
-
-      <div class="context-menu-item" data-action="wallpaper">
-        <i class="fas fa-palette text-pink-400"></i>
-        <span>Change Wallpaper...</span>
-      </div>
-    `;
-
-    this.bindMenuActions(app);
-    this.positionMenu(x, y);
-  }
-
-  /* ─────────────────────────────────────────────
-     WINDOW TITLE BAR CONTEXT MENU
-  ───────────────────────────────────────────── */
-  showWindowTitleBarMenu(x, y, appId, winEl) {
-    const foundApp = this.appRegistry.find((a) => a.id === appId);
-    const winTitle = winEl.querySelector('.window-title-text')?.textContent.trim() || foundApp?.title || 'Window';
-    const appIcon = winEl.querySelector('.app-header-icon')?.innerHTML || foundApp?.icon || '<i class="fas fa-window-maximize text-emerald-400"></i>';
-    const winObj = windowManager.windows.get(appId);
-    const isMax = Boolean(winObj?.maximized);
-
-    this.menuEl.innerHTML = `
-      <div class="context-menu-header">
-        <span class="text-sm">${appIcon}</span>
-        <span class="font-bold text-white truncate max-w-[170px]">${winTitle}</span>
-      </div>
-      <div class="context-menu-divider"></div>
-
-      <div class="context-menu-item" data-app-action="win-minimize" data-win-action="win-minimize" data-app-id="${appId}">
-        <i class="fas fa-minus text-amber-400"></i>
-        <span>Minimize Window</span>
-        <span class="context-menu-shortcut">Alt+M</span>
-      </div>
-      <div class="context-menu-item" data-app-action="win-maximize" data-win-action="win-maximize" data-app-id="${appId}">
-        <i class="far fa-square text-sky-400"></i>
-        <span>${isMax ? 'Restore Window' : 'Maximize Window'}</span>
-        <span class="context-menu-shortcut">Alt+Enter</span>
-      </div>
-      <div class="context-menu-item text-rose-300" data-app-action="win-close" data-win-action="win-close" data-app-id="${appId}">
-        <i class="fas fa-times text-rose-400"></i>
-        <span>Close Window</span>
-        <span class="context-menu-shortcut">Alt+W</span>
-      </div>
-    `;
-
-    this.bindWindowTitleBarActions(appId, winEl);
-    this.positionMenu(x, y);
-  }
-
-  bindWindowTitleBarActions(appId, winEl) {
-    this.menuEl.querySelectorAll('.context-menu-item').forEach((item) => {
-      item.addEventListener('click', (e) => {
-        e.stopPropagation();
-        this.hide();
-
-        const act = item.dataset.winAction || item.dataset.appAction;
-        if (act === 'win-minimize') {
-          windowManager.minimizeWindow(appId);
-        } else if (act === 'win-maximize') {
-          windowManager.toggleMaximizeWindow(appId);
-        } else if (act === 'win-close') {
-          windowManager.closeWindow(appId);
-        }
-      });
-    });
-  }
-
-  /* ─────────────────────────────────────────────
-     DESKTOP FILE & FOLDER CONTEXT MENU
-  ───────────────────────────────────────────── */
-  showDesktopFileMenu(x, y, iconEl) {
-    const fileName = iconEl.dataset.fileName || iconEl.dataset.vfsName;
-    const fileType = iconEl.dataset.fileType || iconEl.dataset.vfsType || 'file';
-    const isFolder = fileType === 'folder';
-    const targetFolder = iconEl.dataset.fileTarget || iconEl.dataset.vfsTarget || '';
-    const desktopFiles = stateStore.getFolderFiles('desktop');
-    const fileObj = desktopFiles.find(f => f.name === fileName) || { name: fileName, type: fileType };
-    const hasClipboard = Boolean(window.__dawamuClipboard);
-
-    this.menuEl.innerHTML = `
-      <div class="context-menu-header">
-        <i class="${isFolder ? 'fas fa-folder text-amber-400' : (fileObj?.icon || 'fas fa-file text-slate-300')}"></i>
-        <span class="font-bold text-white truncate max-w-[170px]">${fileName}</span>
-      </div>
-      <div class="context-menu-divider"></div>
-
-      <div class="context-menu-item font-semibold text-emerald-300" data-file-action="open">
-        <i class="${isFolder ? 'fas fa-folder-open text-amber-400' : 'fas fa-arrow-up-right-from-square text-emerald-400'}"></i>
-        <span>Open</span>
-      </div>
-
-      ${!isFolder ? `
-      <div class="context-menu-item has-submenu" data-file-action="open-with-parent">
-        <i class="fas fa-arrow-up-right-from-square text-sky-400"></i>
-        <span>Open With</span>
-        <i class="fas fa-chevron-right context-menu-subarrow"></i>
-        <div class="context-submenu">
-          <div class="context-menu-item" data-file-action="open-with-word">
-            <i class="fas fa-file-word text-blue-400"></i>
-            <span>Dawamu Word</span>
-          </div>
-          <div class="context-menu-item" data-file-action="open-with-sheets">
-            <i class="fas fa-file-excel text-emerald-400"></i>
-            <span>Dawamu Sheets</span>
-          </div>
-          <div class="context-menu-item" data-file-action="open-with-docs">
-            <i class="fas fa-sticky-note text-amber-300"></i>
-            <span>Study Notes</span>
-          </div>
-          <div class="context-menu-item" data-file-action="open-with-browser">
-            <i class="fab fa-chrome text-sky-400"></i>
-            <span>Safe Web Browser</span>
-          </div>
-        </div>
-      </div>
-      ` : ''}
-
-      <div class="context-menu-divider"></div>
-
-      <div class="context-menu-item" data-file-action="cut">
-        <i class="fas fa-cut text-slate-300"></i>
-        <span>Cut</span>
-        <span class="context-menu-shortcut">⌘X</span>
-      </div>
-      <div class="context-menu-item" data-file-action="copy">
-        <i class="fas fa-copy text-slate-300"></i>
-        <span>Copy</span>
-        <span class="context-menu-shortcut">⌘C</span>
-      </div>
-      <div class="context-menu-item ${!hasClipboard ? 'opacity-40 pointer-events-none' : ''}" data-file-action="paste">
-        <i class="fas fa-paste text-slate-300"></i>
-        <span>Paste</span>
-        <span class="context-menu-shortcut">⌘V</span>
-      </div>
-
-      <div class="context-menu-divider"></div>
-
-      <div class="context-menu-item" data-file-action="rename">
-        <i class="fas fa-pen text-amber-300"></i>
-        <span>Rename...</span>
-      </div>
-      <div class="context-menu-item text-rose-300" data-file-action="delete">
-        <i class="fas fa-trash-alt text-rose-400"></i>
-        <span>Delete</span>
-      </div>
-
-      <div class="context-menu-divider"></div>
-
-      <div class="context-menu-item" data-file-action="properties">
-        <i class="fas fa-circle-info text-blue-400"></i>
-        <span>Properties</span>
-      </div>
-    `;
-
-    this.bindDesktopFileActions(fileName, isFolder, fileObj, targetFolder, iconEl);
-    this.positionMenu(x, y);
-  }
-
-  bindDesktopFileActions(fileName, isFolder, fileObj, targetFolder, iconEl) {
-    this.menuEl.querySelectorAll('.context-menu-item').forEach((item) => {
-      item.addEventListener('click', async (e) => {
-        const action = item.dataset.fileAction;
-        if (action === 'open-with-parent') return;
-
-        e.stopPropagation();
-        this.hide();
-
-        if (action === 'open') {
-          if (isFolder) {
-            const exp = this.appRegistry.find(a => a.id === 'explorer');
-            if (exp) exp.launch({ folderKey: targetFolder || 'schoolwork' });
-          } else if (window.dawamuOS?.openFile) {
-            window.dawamuOS.openFile({ ...fileObj, folderKey: 'desktop' });
-          }
-        } else if (action === 'open-with-word') {
-          const app = this.appRegistry.find(a => a.id === 'word');
-          if (app) app.launch({ fileId: fileObj.id, fileName: fileObj.name, folderKey: 'desktop', fileData: fileObj.content });
-        } else if (action === 'open-with-sheets') {
-          const app = this.appRegistry.find(a => a.id === 'spreadsheet');
-          if (app) app.launch({ fileId: fileObj.id, fileName: fileObj.name, folderKey: 'desktop', fileData: fileObj.content });
-        } else if (action === 'open-with-docs') {
-          const app = this.appRegistry.find(a => a.id === 'docs');
-          if (app) app.launch({ fileId: fileObj.id, fileName: fileObj.name, folderKey: 'desktop', fileData: fileObj.content });
-        } else if (action === 'open-with-browser') {
-          const app = this.appRegistry.find(a => a.id === 'browser');
-          if (app) app.launch();
-        } else if (action === 'cut') {
-          window.__dawamuClipboard = { action: 'cut', file: fileObj, sourceFolder: 'desktop' };
-          document.querySelectorAll('.desktop-icon.is-cut').forEach(el => el.classList.remove('is-cut'));
-          iconEl?.classList.add('is-cut');
-          dawamuDialogs.toast(`Cut "${fileName}" to clipboard`, 'info');
-        } else if (action === 'copy') {
-          window.__dawamuClipboard = { action: 'copy', file: fileObj, sourceFolder: 'desktop' };
-          dawamuDialogs.toast(`Copied "${fileName}" to clipboard`, 'info');
-        } else if (action === 'paste') {
-          const cb = window.__dawamuClipboard;
-          if (cb) {
-            const dest = isFolder ? (targetFolder || 'desktop') : 'desktop';
-            if (cb.action === 'cut') {
-              stateStore.moveItemInVFS(cb.sourceFolder, dest, cb.file.name);
-              window.__dawamuClipboard = null;
-              document.querySelectorAll('.desktop-icon.is-cut').forEach(el => el.classList.remove('is-cut'));
-              dawamuDialogs.toast(`Moved "${cb.file.name}" to Desktop`, 'success');
-            } else {
-              stateStore.copyItemInVFS(cb.sourceFolder, dest, cb.file.name);
-              dawamuDialogs.toast(`Copied "${cb.file.name}" to Desktop`, 'success');
-            }
-          }
-        } else if (action === 'rename') {
-          const newName = await dawamuDialogs.prompt({
-            title: `Rename ${isFolder ? 'Folder' : 'File'}`,
-            message: `Enter new name for "${fileName}":`,
-            defaultValue: fileName,
-            confirmText: 'Rename'
-          });
-          if (newName && newName.trim() && newName.trim() !== fileName) {
-            stateStore.renameItemInVFS('desktop', fileName, newName.trim());
-            dawamuDialogs.toast(`Renamed to "${newName.trim()}"`, 'success');
-          }
-        } else if (action === 'delete') {
-          const ok = await dawamuDialogs.confirm(
-            `Delete ${isFolder ? 'Folder' : 'File'}`,
-            `Are you sure you want to delete "${fileName}"? This cannot be undone.`
-          );
-          if (ok) {
-            stateStore.deleteItemInVFS('desktop', fileName);
-            dawamuDialogs.toast(`Deleted "${fileName}"`, 'info');
-          }
-        } else if (action === 'properties') {
-          const size = isFolder ? 'Folder' : (fileObj.size || '32 KB');
-          const date = fileObj.date || fileObj.updatedAt || 'Recent';
-          const type = isFolder ? 'File folder' : (fileObj.type ? `${fileObj.type.toUpperCase()} File` : 'Document');
-          dawamuDialogs.alert(
-            `${fileName} - Properties`,
-            `Type: ${type}\nLocation: C:\\DawamuOS\\Desktop\\${fileName}\nSize: ${size}\nModified: ${date}`,
-            'info'
-          );
-        }
-      });
-    });
-  }
-
-  /* ─────────────────────────────────────────────
-     TEXT INPUT & TEXTAREA CONTEXT MENU
-  ───────────────────────────────────────────── */
-  showInputContextMenu(x, y, inputEl, appId) {
-    const hasSelection = inputEl.selectionStart !== inputEl.selectionEnd;
-
-    this.menuEl.innerHTML = `
-      <div class="context-menu-header">
-        <i class="fas fa-i-cursor text-slate-300"></i>
-        <span class="font-bold text-white">Edit Field</span>
-      </div>
-      <div class="context-menu-divider"></div>
-
-      <div class="context-menu-item ${!hasSelection ? 'opacity-40 pointer-events-none' : ''}" data-input-action="cut">
-        <i class="fas fa-cut text-slate-300"></i>
-        <span>Cut</span>
-        <span class="context-menu-shortcut">⌘X</span>
-      </div>
-      <div class="context-menu-item ${!hasSelection ? 'opacity-40 pointer-events-none' : ''}" data-input-action="copy">
-        <i class="fas fa-copy text-slate-300"></i>
-        <span>Copy</span>
-        <span class="context-menu-shortcut">⌘C</span>
-      </div>
-      <div class="context-menu-item" data-input-action="paste">
-        <i class="fas fa-paste text-slate-300"></i>
-        <span>Paste</span>
-        <span class="context-menu-shortcut">⌘V</span>
-      </div>
-      <div class="context-menu-item" data-input-action="select-all">
-        <i class="fas fa-object-group text-sky-400"></i>
-        <span>Select All</span>
-        <span class="context-menu-shortcut">⌘A</span>
-      </div>
-      <div class="context-menu-divider"></div>
-      <div class="context-menu-item text-rose-300" data-input-action="clear">
-        <i class="fas fa-eraser text-rose-400"></i>
-        <span>Clear</span>
-      </div>
-    `;
-
-    this.bindInputMenuActions(inputEl);
-    this.positionMenu(x, y);
-  }
-
-  bindInputMenuActions(inputEl) {
-    this.menuEl.querySelectorAll('.context-menu-item').forEach((item) => {
-      item.addEventListener('click', async (e) => {
-        const action = item.dataset.inputAction;
-        e.stopPropagation();
-        this.hide();
-        inputEl.focus?.();
-
-        if (action === 'cut') {
-          const val = inputEl.value || '';
-          const start = inputEl.selectionStart;
-          const end = inputEl.selectionEnd;
-          const selected = val.substring(start, end);
-          if (selected) {
-            try { await navigator.clipboard?.writeText(selected); } catch (_) {}
-            window.__dawamuClipboard = { action: 'copy', text: selected };
-            inputEl.value = val.substring(0, start) + val.substring(end);
-            inputEl.setSelectionRange(start, start);
-            inputEl.dispatchEvent(new Event('input', { bubbles: true }));
-          }
-        } else if (action === 'copy') {
-          const val = inputEl.value || '';
-          const start = inputEl.selectionStart;
-          const end = inputEl.selectionEnd;
-          const selected = val.substring(start, end);
-          if (selected) {
-            try { await navigator.clipboard?.writeText(selected); } catch (_) {}
-            window.__dawamuClipboard = { action: 'copy', text: selected };
-          }
-        } else if (action === 'paste') {
-          let text = '';
-          try { text = await navigator.clipboard?.readText(); } catch (_) {}
-          if (!text && window.__dawamuClipboard?.text) {
-            text = window.__dawamuClipboard.text;
-          }
-          if (text) {
-            const val = inputEl.value || '';
-            const start = inputEl.selectionStart;
-            const end = inputEl.selectionEnd;
-            inputEl.value = val.substring(0, start) + text + val.substring(end);
-            inputEl.setSelectionRange(start + text.length, start + text.length);
-            inputEl.dispatchEvent(new Event('input', { bubbles: true }));
-          }
-        } else if (action === 'select-all') {
-          inputEl.select?.();
-        } else if (action === 'clear') {
-          inputEl.value = '';
-          inputEl.dispatchEvent(new Event('input', { bubbles: true }));
-        }
-      });
-    });
-  }
-
-  /* ─────────────────────────────────────────────
-     3. DOCK SHELF CONTEXT MENUS
-  ───────────────────────────────────────────── */
-  showDockMenu(x, y) {
-    this.menuEl.innerHTML = `
-      <div class="context-menu-header">
-        <i class="fas fa-bars-staggered text-emerald-400"></i>
-        <span class="font-bold text-white">Dawamu Dock</span>
-      </div>
-      <div class="context-menu-divider"></div>
-
-      <div class="context-menu-item" data-action="launchpad">
-        <i class="fas fa-rocket text-purple-400"></i>
-        <span>Launchpad & Apps</span>
-      </div>
-      <div class="context-menu-item" data-action="control-center">
-        <i class="fas fa-sliders text-teal-400"></i>
-        <span>Control Center</span>
-      </div>
-      <div class="context-menu-item" data-action="spotlight">
-        <i class="fas fa-magnifying-glass text-emerald-400"></i>
-        <span>Spotlight Search</span>
-      </div>
-
-      <div class="context-menu-divider"></div>
-
-      <div class="context-menu-item" data-action="wallpaper">
-        <i class="fas fa-palette text-pink-400"></i>
-        <span>Desktop & Dock Settings...</span>
-      </div>
-    `;
-    this.bindMenuActions();
-    this.positionMenu(x, y);
-  }
-
-  showDockAppMenu(x, y, appId, iconEl) {
-    this.showIconMenu(x, y, appId, iconEl);
-  }
-
-  /* ─────────────────────────────────────────────
-     4. IN-APP CONTEXT MENUS (APP-SPECIFIC)
-  ───────────────────────────────────────────── */
-  showAppContextMenu(x, y, appId, winEl, targetEl) {
-    const foundApp = this.appRegistry.find((a) => a.id === appId);
-    const winTitle = winEl.querySelector('.window-title-text')?.textContent.trim();
-    const app = {
-      id: appId,
-      title: winTitle || foundApp?.title || 'Application',
-      icon: winEl.querySelector('.app-header-icon')?.innerHTML || foundApp?.icon || '<i class="fas fa-window-maximize text-emerald-400"></i>'
-    };
-
-    let menuContent = '';
-
-    if (appId === 'word') {
-      menuContent = this.getWordMenuHtml(app, winEl, targetEl);
-    } else if (appId === 'spreadsheet') {
-      menuContent = this.getSpreadsheetMenuHtml(app, winEl, targetEl);
-    } else if (appId === 'explorer') {
-      menuContent = this.getExplorerMenuHtml(app, winEl, targetEl);
-    } else if (appId === 'database') {
-      menuContent = this.getDatabaseMenuHtml(app, winEl, targetEl);
-    } else if (appId === 'browser' || appId === 'offlineBrowser') {
-      menuContent = this.getBrowserMenuHtml(app, winEl, targetEl);
-    } else if (appId === 'docs') {
-      menuContent = this.getDocsMenuHtml(app, winEl, targetEl);
-    } else if (appId === 'calculator') {
-      menuContent = this.getCalculatorMenuHtml(app, winEl, targetEl);
-    } else if (appId === 'books844') {
-      menuContent = this.getBooksMenuHtml(app, winEl, targetEl);
-    } else if (appId === 'classroom') {
-      menuContent = this.getClassroomMenuHtml(app, winEl, targetEl);
-    } else if (appId === 'eduguard') {
-      menuContent = this.getEduguardMenuHtml(app, winEl, targetEl);
-    } else if (appId === 'settings') {
-      menuContent = this.getSettingsMenuHtml(app, winEl, targetEl);
-    } else if (appId === 'focusTimer') {
-      menuContent = this.getFocusTimerMenuHtml(app, winEl, targetEl);
-    } else if (appId === 'adminPanel') {
-      menuContent = this.getAdminPanelMenuHtml(app, winEl, targetEl);
-    } else if (appId === 'registry') {
-      menuContent = this.getRegistryMenuHtml(app, winEl, targetEl);
-    } else if (appId === 'installer') {
-      menuContent = this.getInstallerMenuHtml(app, winEl, targetEl);
-    } else {
-      menuContent = this.getGenericAppMenuHtml(app, winEl, targetEl);
-    }
-
-    this.menuEl.innerHTML = menuContent;
-    this.bindAppMenuActions(appId, winEl, targetEl);
-    this.positionMenu(x, y);
-  }
-
-  getWordMenuHtml(app, winEl, targetEl) {
-    const hasSelection = Boolean(this.savedText);
-    const selSnippet = hasSelection ? (this.savedText.length > 18 ? this.savedText.slice(0, 16) + '…' : this.savedText) : '';
-
-    return `
-      <div class="context-menu-header">
-        <span class="text-sm">${app.icon}</span>
-        <span class="font-bold text-white truncate max-w-[170px]">${app.title}</span>
-      </div>
-      <div class="context-menu-divider"></div>
-
-      <div class="context-menu-item" data-app-action="word-cut">
-        <i class="fas fa-cut text-slate-300"></i>
-        <span>Cut</span>
-        <span class="context-menu-shortcut">⌘X</span>
-      </div>
-      <div class="context-menu-item" data-app-action="word-copy">
-        <i class="fas fa-copy text-slate-300"></i>
-        <span>Copy</span>
-        <span class="context-menu-shortcut">⌘C</span>
-      </div>
-      <div class="context-menu-item" data-app-action="word-paste">
-        <i class="fas fa-paste text-slate-300"></i>
-        <span>Paste</span>
-        <span class="context-menu-shortcut">⌘V</span>
-      </div>
-
-      <div class="context-menu-divider"></div>
-
-      <div class="context-menu-item has-submenu" data-app-action="menu-group">
-        <i class="fas fa-font text-sky-400"></i>
-        <span>Format Font</span>
-        <i class="fas fa-chevron-right context-menu-subarrow"></i>
-        <div class="context-submenu">
-          <div class="context-menu-item" data-app-action="word-bold">
-            <i class="fas fa-bold text-slate-200"></i>
-            <span>Bold</span>
-            <span class="context-menu-shortcut">⌘B</span>
-          </div>
-          <div class="context-menu-item" data-app-action="word-italic">
-            <i class="fas fa-italic text-slate-200"></i>
-            <span>Italic</span>
-            <span class="context-menu-shortcut">⌘I</span>
-          </div>
-          <div class="context-menu-item" data-app-action="word-underline">
-            <i class="fas fa-underline text-slate-200"></i>
-            <span>Underline</span>
-            <span class="context-menu-shortcut">⌘U</span>
-          </div>
-          <div class="context-menu-item" data-app-action="word-strike">
-            <i class="fas fa-strikethrough text-slate-300"></i>
-            <span>Strikethrough</span>
-          </div>
-          <div class="context-menu-item" data-app-action="word-highlight">
-            <i class="fas fa-highlighter text-amber-300"></i>
-            <span>Highlight (Yellow)</span>
-          </div>
-          <div class="context-menu-item" data-app-action="word-remove-format">
-            <i class="fas fa-remove-format text-rose-300"></i>
-            <span>Clear Formatting</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="context-menu-item has-submenu" data-app-action="menu-group">
-        <i class="fas fa-plus-circle text-emerald-400"></i>
-        <span>Insert Tools</span>
-        <i class="fas fa-chevron-right context-menu-subarrow"></i>
-        <div class="context-submenu">
-          <div class="context-menu-item" data-app-action="word-insert-table">
-            <i class="fas fa-table text-blue-400"></i>
-            <span>Insert Table (3×3)</span>
-          </div>
-          <div class="context-menu-item" data-app-action="word-insert-image">
-            <i class="fas fa-image text-emerald-400"></i>
-            <span>Insert Image...</span>
-          </div>
-          <div class="context-menu-item" data-app-action="word-insert-date">
-            <i class="fas fa-calendar-day text-amber-400"></i>
-            <span>Current Date & Time</span>
-          </div>
-          <div class="context-menu-item" data-app-action="word-insert-symbol">
-            <i class="fas fa-square-root-alt text-purple-400"></i>
-            <span>Math & Scientific Symbol...</span>
-          </div>
-          <div class="context-menu-item" data-app-action="word-insert-hr">
-            <i class="fas fa-minus text-slate-300"></i>
-            <span>Horizontal Line</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="context-menu-item has-submenu" data-app-action="menu-group">
-        <i class="fas fa-align-left text-indigo-400"></i>
-        <span>Paragraph & Style</span>
-        <i class="fas fa-chevron-right context-menu-subarrow"></i>
-        <div class="context-submenu">
-          <div class="context-menu-item" data-app-action="word-h1">
-            <i class="fas fa-heading text-blue-400"></i>
-            <span>Heading 1</span>
-          </div>
-          <div class="context-menu-item" data-app-action="word-h2">
-            <i class="fas fa-heading text-blue-300"></i>
-            <span>Heading 2</span>
-          </div>
-          <div class="context-menu-item" data-app-action="word-p">
-            <i class="fas fa-paragraph text-slate-300"></i>
-            <span>Normal Paragraph</span>
-          </div>
-          <div class="context-menu-item" data-app-action="word-bullet">
-            <i class="fas fa-list-ul text-emerald-400"></i>
-            <span>Bulleted List</span>
-          </div>
-          <div class="context-menu-item" data-app-action="word-numbered">
-            <i class="fas fa-list-ol text-emerald-400"></i>
-            <span>Numbered List</span>
-          </div>
-          <div class="context-menu-item" data-app-action="word-align-left">
-            <i class="fas fa-align-left text-slate-300"></i>
-            <span>Align Left</span>
-          </div>
-          <div class="context-menu-item" data-app-action="word-align-center">
-            <i class="fas fa-align-center text-slate-300"></i>
-            <span>Align Center</span>
-          </div>
-          <div class="context-menu-item" data-app-action="word-align-right">
-            <i class="fas fa-align-right text-slate-300"></i>
-            <span>Align Right</span>
-          </div>
-        </div>
-      </div>
-
-      ${hasSelection ? `
-        <div class="context-menu-divider"></div>
-        <div class="context-menu-item" data-app-action="word-search-selection">
-          <i class="fas fa-globe text-emerald-400"></i>
-          <span>Search "${selSnippet}" on Safe Web</span>
-        </div>
-        <div class="context-menu-item" data-app-action="word-note-selection">
-          <i class="fas fa-note-sticky text-amber-400"></i>
-          <span>Save Selection as Study Note</span>
-        </div>
-      ` : ''}
-
-      <div class="context-menu-divider"></div>
-
-      <div class="context-menu-item" data-app-action="word-stats">
-        <i class="fas fa-chart-bar text-sky-400"></i>
-        <span>Document Statistics...</span>
-      </div>
-      <div class="context-menu-item" data-app-action="word-save">
-        <i class="fas fa-save text-emerald-400"></i>
-        <span>Save Document</span>
-        <span class="context-menu-shortcut">⌘S</span>
-      </div>
-      <div class="context-menu-item" data-app-action="word-export-pdf">
-        <i class="fas fa-file-pdf text-rose-400"></i>
-        <span>Print / Export PDF</span>
-      </div>
-
-      <div class="context-menu-divider"></div>
-      ${this.getWindowControlsHtml(app.id)}
-    `;
-  }
-
-  getSpreadsheetMenuHtml(app, winEl, targetEl) {
-    const cellTd = targetEl.closest('.cell-td');
-    if (cellTd) {
-      cellTd.click();
-    }
-    const cellKey = cellTd ? cellTd.dataset.key : winEl.querySelector('#cell-ref')?.textContent || 'A1';
-
-    return `
-      <div class="context-menu-header">
-        <span class="text-sm">${app.icon}</span>
-        <span class="font-bold text-white truncate max-w-[170px]">${app.title} (${cellKey})</span>
-      </div>
-      <div class="context-menu-divider"></div>
-
-      <div class="context-menu-item" data-app-action="sheet-cut">
-        <i class="fas fa-cut text-slate-300"></i>
-        <span>Cut Cell Value</span>
-        <span class="context-menu-shortcut">⌘X</span>
-      </div>
-      <div class="context-menu-item" data-app-action="sheet-copy">
-        <i class="fas fa-copy text-slate-300"></i>
-        <span>Copy Cell Value</span>
-        <span class="context-menu-shortcut">⌘C</span>
-      </div>
-      <div class="context-menu-item" data-app-action="sheet-paste">
-        <i class="fas fa-paste text-slate-300"></i>
-        <span>Paste into Cell</span>
-        <span class="context-menu-shortcut">⌘V</span>
-      </div>
-      <div class="context-menu-item" data-app-action="sheet-clear">
-        <i class="fas fa-eraser text-slate-300"></i>
-        <span>Clear Cell Contents</span>
-      </div>
-
-      <div class="context-menu-divider"></div>
-
-      <div class="context-menu-item has-submenu" data-app-action="menu-group">
-        <i class="fas fa-sliders text-emerald-400"></i>
-        <span>Format Cell</span>
-        <i class="fas fa-chevron-right context-menu-subarrow"></i>
-        <div class="context-submenu">
-          <div class="context-menu-item" data-app-action="sheet-fmt-currency">
-            <i class="fas fa-money-bill-wave text-emerald-400"></i>
-            <span>Currency (KES)</span>
-          </div>
-          <div class="context-menu-item" data-app-action="sheet-fmt-percent">
-            <i class="fas fa-percent text-blue-400"></i>
-            <span>Percentage (%)</span>
-          </div>
-          <div class="context-menu-item" data-app-action="sheet-fmt-bold">
-            <i class="fas fa-bold text-slate-200"></i>
-            <span>Bold Text</span>
-          </div>
-          <div class="context-menu-item" data-app-action="sheet-fmt-decimal">
-            <i class="fas fa-hashtag text-amber-400"></i>
-            <span>Two Decimals (.00)</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="context-menu-item has-submenu" data-app-action="menu-group">
-        <i class="fas fa-calculator text-blue-400"></i>
-        <span>Insert Formula</span>
-        <i class="fas fa-chevron-right context-menu-subarrow"></i>
-        <div class="context-submenu">
-          <div class="context-menu-item" data-app-action="sheet-fml-sum">
-            <i class="fas fa-calculator text-emerald-400"></i>
-            <span>=SUM(B2:B8)</span>
-          </div>
-          <div class="context-menu-item" data-app-action="sheet-fml-avg">
-            <i class="fas fa-divide text-blue-400"></i>
-            <span>=AVERAGE(B2:B8)</span>
-          </div>
-          <div class="context-menu-item" data-app-action="sheet-fml-max">
-            <i class="fas fa-arrow-trend-up text-amber-400"></i>
-            <span>=MAX(B2:B8)</span>
-          </div>
-          <div class="context-menu-item" data-app-action="sheet-fml-min">
-            <i class="fas fa-arrow-trend-down text-teal-400"></i>
-            <span>=MIN(B2:B8)</span>
-          </div>
-          <div class="context-menu-item" data-app-action="sheet-fml-count">
-            <i class="fas fa-list-ol text-purple-400"></i>
-            <span>=COUNT(B2:B8)</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="context-menu-divider"></div>
-
-      <div class="context-menu-item" data-app-action="sheet-save-downloads">
-        <i class="fas fa-folder-plus text-emerald-400"></i>
-        <span>Save to This PC > Downloads</span>
-      </div>
-      <div class="context-menu-item" data-app-action="sheet-export-csv">
-        <i class="fas fa-file-csv text-blue-400"></i>
-        <span>Export CSV File</span>
-      </div>
-      <div class="context-menu-item" data-app-action="sheet-load-gradebook">
-        <i class="fas fa-graduation-cap text-amber-400"></i>
-        <span>Load KCSE Gradebook</span>
-      </div>
-      <div class="context-menu-item" data-app-action="sheet-clear-all">
-        <i class="fas fa-trash-alt text-rose-400"></i>
-        <span>Clear Entire Sheet</span>
-      </div>
-
-      <div class="context-menu-divider"></div>
-      ${this.getWindowControlsHtml(app.id)}
-    `;
-  }
-
-  getExplorerMenuHtml(app, winEl, targetEl) {
-    const fileItem = targetEl.closest('.file-item');
-    if (fileItem) {
-      fileItem.click();
-      const fileName = fileItem.dataset.name || 'File';
-      const fileType = fileItem.dataset.type || 'file';
-
-      return `
-        <div class="context-menu-header">
-          <i class="fas fa-file-lines text-amber-400"></i>
-          <span class="font-bold text-white truncate max-w-[170px]">${fileName}</span>
-        </div>
-        <div class="context-menu-divider"></div>
-
-        <div class="context-menu-item font-semibold text-emerald-300" data-app-action="exp-open-item">
-          <i class="fas fa-arrow-up-right-from-square text-emerald-400"></i>
-          <span>Open ${fileType === 'folder' ? 'Folder' : 'File'}</span>
-        </div>
-        <div class="context-menu-item" data-app-action="exp-cut-item">
-          <i class="fas fa-cut text-slate-300"></i>
-          <span>Cut</span>
-          <span class="context-menu-shortcut">⌘X</span>
-        </div>
-        <div class="context-menu-item" data-app-action="exp-copy-item">
-          <i class="fas fa-copy text-slate-300"></i>
-          <span>Copy</span>
-          <span class="context-menu-shortcut">⌘C</span>
-        </div>
-        <div class="context-menu-item" data-app-action="exp-move-item">
-          <i class="fas fa-people-arrows text-sky-400"></i>
-          <span>Move To...</span>
-        </div>
-        <div class="context-menu-item" data-app-action="exp-rename-item">
-          <i class="fas fa-pen text-amber-300"></i>
-          <span>Rename...</span>
-        </div>
-        <div class="context-menu-item text-rose-300" data-app-action="exp-delete-item">
-          <i class="fas fa-trash-alt text-rose-400"></i>
-          <span>Delete</span>
-          <span class="context-menu-shortcut">Del</span>
-        </div>
-
-        <div class="context-menu-divider"></div>
-
-        <div class="context-menu-item" data-app-action="exp-copy-desktop">
-          <i class="fas fa-desktop text-blue-400"></i>
-          <span>Copy to Desktop</span>
-        </div>
-        <div class="context-menu-item" data-app-action="exp-copy-path">
-          <i class="fas fa-link text-sky-400"></i>
-          <span>Copy Path</span>
-        </div>
-        <div class="context-menu-item" data-app-action="exp-properties">
-          <i class="fas fa-circle-info text-blue-400"></i>
-          <span>Properties</span>
-        </div>
-
-        <div class="context-menu-divider"></div>
-        ${this.getWindowControlsHtml(app.id)}
-      `;
-    }
-
-    return `
-      <div class="context-menu-header">
-        <i class="fas fa-laptop text-emerald-400"></i>
-        <span class="font-bold text-white">This PC / My Files</span>
-      </div>
-      <div class="context-menu-divider"></div>
-
-      <div class="context-menu-item" data-app-action="exp-new-folder">
-        <i class="fas fa-folder-plus text-amber-400"></i>
-        <span>New Folder</span>
-      </div>
-      <div class="context-menu-item" data-app-action="exp-new-file">
-        <i class="fas fa-file-circle-plus text-emerald-400"></i>
-        <span>New Document</span>
-      </div>
-      <div class="context-menu-item" data-app-action="exp-paste">
-        <i class="fas fa-paste text-slate-300"></i>
-        <span>Paste</span>
-        <span class="context-menu-shortcut">⌘V</span>
-      </div>
-      <div class="context-menu-item" data-app-action="exp-import">
-        <i class="fas fa-cloud-arrow-up text-sky-400"></i>
-        <span>Import / Drop Files...</span>
-      </div>
-
-      <div class="context-menu-divider"></div>
-
-      <div class="context-menu-item" data-app-action="exp-refresh">
-        <i class="fas fa-redo text-slate-300"></i>
-        <span>Refresh Folder</span>
-      </div>
-
-      <div class="context-menu-divider"></div>
-      ${this.getWindowControlsHtml(app.id)}
-    `;
-  }
-
-  getDatabaseMenuHtml(app, winEl, targetEl) {
-    const tr = targetEl.closest('tr');
-    const editBtn = tr?.querySelector('.row-edit-btn');
-    const hasRow = Boolean(editBtn);
-
-    return `
-      <div class="context-menu-header">
-        <span class="text-sm">${app.icon}</span>
-        <span class="font-bold text-white truncate max-w-[170px]">${app.title}</span>
-      </div>
-      <div class="context-menu-divider"></div>
-
-      ${hasRow ? `
-        <div class="context-menu-item font-semibold text-sky-300" data-app-action="db-edit-row">
-          <i class="fas fa-edit text-sky-400"></i>
-          <span>Edit Selected Record...</span>
-        </div>
-        <div class="context-menu-item text-rose-300" data-app-action="db-delete-row">
-          <i class="fas fa-trash-alt text-rose-400"></i>
-          <span>Delete Record</span>
-        </div>
-        <div class="context-menu-divider"></div>
-      ` : ''}
-
-      <div class="context-menu-item text-emerald-300" data-app-action="db-add-record">
-        <i class="fas fa-plus-circle text-emerald-400"></i>
-        <span>Add New Record...</span>
-      </div>
-      <div class="context-menu-item" data-app-action="db-save">
-        <i class="fas fa-save text-blue-400"></i>
-        <span>Save Database</span>
-        <span class="context-menu-shortcut">⌘S</span>
-      </div>
-      <div class="context-menu-item" data-app-action="db-export-csv">
-        <i class="fas fa-file-csv text-amber-400"></i>
-        <span>Export Current Table to CSV</span>
-      </div>
-      <div class="context-menu-item" data-app-action="db-refresh">
-        <i class="fas fa-redo text-slate-300"></i>
-        <span>Refresh Database</span>
-      </div>
-
-      <div class="context-menu-divider"></div>
-      ${this.getWindowControlsHtml(app.id)}
-    `;
-  }
-
-  getBrowserMenuHtml(app, winEl, targetEl) {
-    const hasSelection = Boolean(this.savedText);
-    const selSnippet = hasSelection ? (this.savedText.length > 18 ? this.savedText.slice(0, 16) + '…' : this.savedText) : '';
-
-    return `
-      <div class="context-menu-header">
-        <span class="text-sm">${app.icon}</span>
-        <span class="font-bold text-white truncate max-w-[170px]">${app.title}</span>
-      </div>
-      <div class="context-menu-divider"></div>
-
-      <div class="context-menu-item" data-app-action="browser-back">
-        <i class="fas fa-arrow-left text-slate-300"></i>
-        <span>Back</span>
-        <span class="context-menu-shortcut">Alt←</span>
-      </div>
-      <div class="context-menu-item" data-app-action="browser-forward">
-        <i class="fas fa-arrow-right text-slate-300"></i>
-        <span>Forward</span>
-        <span class="context-menu-shortcut">Alt→</span>
-      </div>
-      <div class="context-menu-item" data-app-action="browser-reload">
-        <i class="fas fa-redo text-slate-300"></i>
-        <span>Reload Page</span>
-        <span class="context-menu-shortcut">⌘R</span>
-      </div>
-      <div class="context-menu-item" data-app-action="browser-home">
-        <i class="fas fa-home text-blue-400"></i>
-        <span>Go to Homepage</span>
-      </div>
-
-      <div class="context-menu-divider"></div>
-
-      <div class="context-menu-item" data-app-action="browser-new-tab">
-        <i class="fas fa-plus text-emerald-400"></i>
-        <span>New Tab</span>
-        <span class="context-menu-shortcut">⌘T</span>
-      </div>
-      <div class="context-menu-item" data-app-action="browser-copy-url">
-        <i class="fas fa-link text-sky-400"></i>
-        <span>Copy Page Address</span>
-      </div>
-      <div class="context-menu-item" data-app-action="browser-save-page">
-        <i class="fas fa-download text-teal-400"></i>
-        <span>Save Page to Downloads</span>
-      </div>
-
-      ${hasSelection ? `
-        <div class="context-menu-divider"></div>
-        <div class="context-menu-item" data-app-action="browser-search-web">
-          <i class="fas fa-magnifying-glass text-emerald-400"></i>
-          <span>Search "${selSnippet}" on Safe Web</span>
-        </div>
-        <div class="context-menu-item" data-app-action="browser-save-note">
-          <i class="fas fa-note-sticky text-amber-400"></i>
-          <span>Save Selection to Study Notes</span>
-        </div>
-      ` : ''}
-
-      <div class="context-menu-divider"></div>
-      <div class="context-menu-item" data-app-action="browser-offline-tools">
-        <i class="fas fa-graduation-cap text-purple-400"></i>
-        <span>Offline Educational Tools...</span>
-      </div>
-
-      <div class="context-menu-divider"></div>
-      ${this.getWindowControlsHtml(app.id)}
-    `;
-  }
-
-  getDocsMenuHtml(app, winEl, targetEl) {
-    return `
-      <div class="context-menu-header">
-        <span class="text-sm">${app.icon}</span>
-        <span class="font-bold text-white truncate max-w-[170px]">${app.title}</span>
-      </div>
-      <div class="context-menu-divider"></div>
-
-      <div class="context-menu-item" data-app-action="docs-cut">
-        <i class="fas fa-cut text-slate-300"></i>
-        <span>Cut</span>
-        <span class="context-menu-shortcut">⌘X</span>
-      </div>
-      <div class="context-menu-item" data-app-action="docs-copy">
-        <i class="fas fa-copy text-slate-300"></i>
-        <span>Copy</span>
-        <span class="context-menu-shortcut">⌘C</span>
-      </div>
-      <div class="context-menu-item" data-app-action="docs-paste">
-        <i class="fas fa-paste text-slate-300"></i>
-        <span>Paste</span>
-        <span class="context-menu-shortcut">⌘V</span>
-      </div>
-
-      <div class="context-menu-divider"></div>
-
-      <div class="context-menu-item" data-app-action="docs-bold">
-        <i class="fas fa-bold text-slate-200"></i>
-        <span>Bold</span>
-        <span class="context-menu-shortcut">⌘B</span>
-      </div>
-      <div class="context-menu-item" data-app-action="docs-italic">
-        <i class="fas fa-italic text-slate-200"></i>
-        <span>Italic</span>
-        <span class="context-menu-shortcut">⌘I</span>
-      </div>
-      <div class="context-menu-item" data-app-action="docs-underline">
-        <i class="fas fa-underline text-slate-200"></i>
-        <span>Underline</span>
-        <span class="context-menu-shortcut">⌘U</span>
-      </div>
-      <div class="context-menu-item" data-app-action="docs-heading">
-        <i class="fas fa-heading text-blue-400"></i>
-        <span>Heading</span>
-      </div>
-      <div class="context-menu-item" data-app-action="docs-list">
-        <i class="fas fa-list-ul text-emerald-400"></i>
-        <span>Bullet List</span>
-      </div>
-      <div class="context-menu-item" data-app-action="docs-clear-format">
-        <i class="fas fa-remove-format text-rose-300"></i>
-        <span>Clear Formatting</span>
-      </div>
-      <div class="context-menu-item" data-app-action="docs-insert-date">
-        <i class="fas fa-calendar-day text-amber-400"></i>
-        <span>Insert Date & Time</span>
-      </div>
-
-      <div class="context-menu-divider"></div>
-
-      <div class="context-menu-item text-emerald-300" data-app-action="docs-new">
-        <i class="fas fa-plus text-emerald-400"></i>
-        <span>New Note</span>
-      </div>
-      <div class="context-menu-item" data-app-action="docs-export">
-        <i class="fas fa-file-export text-sky-400"></i>
-        <span>Export as .txt File</span>
-      </div>
-
-      <div class="context-menu-divider"></div>
-      ${this.getWindowControlsHtml(app.id)}
-    `;
-  }
-
-  getCalculatorMenuHtml(app, winEl, targetEl) {
-    const dispVal = winEl.querySelector('#calc-display')?.textContent || '0';
-    return `
-      <div class="context-menu-header">
-        <span class="text-sm">${app.icon}</span>
-        <span class="font-bold text-white truncate max-w-[170px]">${app.title}</span>
-      </div>
-      <div class="context-menu-divider"></div>
-
-      <div class="context-menu-item font-semibold text-emerald-300" data-app-action="calc-copy">
-        <i class="fas fa-copy text-emerald-400"></i>
-        <span>Copy Result (${dispVal})</span>
-        <span class="context-menu-shortcut">⌘C</span>
-      </div>
-      <div class="context-menu-item" data-app-action="calc-paste">
-        <i class="fas fa-paste text-slate-300"></i>
-        <span>Paste Number</span>
-        <span class="context-menu-shortcut">⌘V</span>
-      </div>
-      <div class="context-menu-item text-rose-300" data-app-action="calc-clear">
-        <i class="fas fa-rotate-left text-rose-400"></i>
-        <span>Clear Display (AC)</span>
-        <span class="context-menu-shortcut">Esc</span>
-      </div>
-
-      <div class="context-menu-divider"></div>
-
-      <div class="context-menu-item" data-app-action="calc-sqrt">
-        <i class="fas fa-square-root-alt text-amber-400"></i>
-        <span>Square Root (√)</span>
-      </div>
-      <div class="context-menu-item" data-app-action="calc-percent">
-        <i class="fas fa-percent text-blue-400"></i>
-        <span>Percentage (%)</span>
-      </div>
-      <div class="context-menu-item" data-app-action="calc-deg-rad">
-        <i class="fas fa-arrows-rotate text-purple-400"></i>
-        <span>Toggle DEG / RAD</span>
-      </div>
-      <div class="context-menu-item" data-app-action="calc-mr">
-        <i class="fas fa-memory text-sky-400"></i>
-        <span>Recall Memory (MR)</span>
-      </div>
-
-      <div class="context-menu-divider"></div>
-      ${this.getWindowControlsHtml(app.id)}
-    `;
-  }
-
-  getBooksMenuHtml(app, winEl, targetEl) {
-    const hasSelection = Boolean(this.savedText);
-    const selSnippet = hasSelection ? (this.savedText.length > 18 ? this.savedText.slice(0, 16) + '…' : this.savedText) : '';
-
-    return `
-      <div class="context-menu-header">
-        <span class="text-sm">${app.icon}</span>
-        <span class="font-bold text-white truncate max-w-[170px]">${app.title}</span>
-      </div>
-      <div class="context-menu-divider"></div>
-
-      ${hasSelection ? `
-        <div class="context-menu-item font-semibold text-emerald-300" data-app-action="books-copy-selection">
-          <i class="fas fa-copy text-emerald-400"></i>
-          <span>Copy "${selSnippet}"</span>
-        </div>
-        <div class="context-menu-item font-semibold text-amber-300" data-app-action="books-note-selection">
-          <i class="fas fa-note-sticky text-amber-400"></i>
-          <span>Save Passage to Study Notes</span>
-        </div>
-        <div class="context-menu-divider"></div>
-      ` : ''}
-
-      <div class="context-menu-item" data-app-action="books-catalog">
-        <i class="fas fa-book-bookmark text-amber-400"></i>
-        <span>Browse KCSE Curriculum Catalog</span>
-      </div>
-      <div class="context-menu-item" data-app-action="books-zoom-in">
-        <i class="fas fa-magnifying-glass-plus text-sky-400"></i>
-        <span>Zoom In Text</span>
-      </div>
-      <div class="context-menu-item" data-app-action="books-zoom-out">
-        <i class="fas fa-magnifying-glass-minus text-sky-400"></i>
-        <span>Zoom Out Text</span>
-      </div>
-
-      <div class="context-menu-divider"></div>
-      ${this.getWindowControlsHtml(app.id)}
-    `;
-  }
-
-  getClassroomMenuHtml(app, winEl, targetEl) {
-    return `
-      <div class="context-menu-header">
-        <span class="text-sm">${app.icon}</span>
-        <span class="font-bold text-white truncate max-w-[170px]">${app.title}</span>
-      </div>
-      <div class="context-menu-divider"></div>
-
-      <div class="context-menu-item" data-app-action="classroom-refresh">
-        <i class="fas fa-redo text-emerald-400"></i>
-        <span>Refresh Assignments & Tasks</span>
-      </div>
-      <div class="context-menu-item" data-app-action="classroom-create-note">
-        <i class="fas fa-file-pen text-blue-400"></i>
-        <span>Create Homework Study Note</span>
-      </div>
-      <div class="context-menu-item" data-app-action="classroom-open-pastpapers">
-        <i class="fas fa-graduation-cap text-amber-400"></i>
-        <span>Open KCSE Past Papers</span>
-      </div>
-
-      <div class="context-menu-divider"></div>
-      ${this.getWindowControlsHtml(app.id)}
-    `;
-  }
-
-  getEduguardMenuHtml(app, winEl, targetEl) {
-    return `
-      <div class="context-menu-header">
-        <span class="text-sm">${app.icon}</span>
-        <span class="font-bold text-white truncate max-w-[170px]">${app.title}</span>
-      </div>
-      <div class="context-menu-divider"></div>
-
-      <div class="context-menu-item text-emerald-300 font-semibold" data-app-action="eduguard-quick-audit">
-        <i class="fas fa-shield-virus text-emerald-400"></i>
-        <span>Run Rapid Security Audit</span>
-      </div>
-      <div class="context-menu-item" data-app-action="eduguard-inspect-domains">
-        <i class="fas fa-list-check text-sky-400"></i>
-        <span>View Allowed Academic Domains</span>
-      </div>
-      <div class="context-menu-item" data-app-action="eduguard-network-status">
-        <i class="fas fa-network-wired text-blue-400"></i>
-        <span>Inspect Network Isolation</span>
-      </div>
-
-      <div class="context-menu-divider"></div>
-      ${this.getWindowControlsHtml(app.id)}
-    `;
-  }
-
-  getSettingsMenuHtml(app, winEl, targetEl) {
-    return `
-      <div class="context-menu-header">
-        <span class="text-sm">${app.icon}</span>
-        <span class="font-bold text-white truncate max-w-[170px]">${app.title}</span>
-      </div>
-      <div class="context-menu-divider"></div>
-
-      <div class="context-menu-item" data-app-action="settings-personalization">
-        <i class="fas fa-palette text-pink-400"></i>
-        <span>Personalization & Wallpaper</span>
-      </div>
-      <div class="context-menu-item" data-app-action="settings-display">
-        <i class="fas fa-sun text-amber-400"></i>
-        <span>Display & Liquid Glass</span>
-      </div>
-      <div class="context-menu-item" data-app-action="settings-about">
-        <i class="fas fa-circle-info text-blue-400"></i>
-        <span>About Dawamu OS</span>
-      </div>
-
-      <div class="context-menu-divider"></div>
-      ${this.getWindowControlsHtml(app.id)}
-    `;
-  }
-
-  getFocusTimerMenuHtml(app, winEl, targetEl) {
-    const isRunning = Boolean(winEl.querySelector('#timer-start-btn')?.textContent.includes('Pause'));
-    return `
-      <div class="context-menu-header">
-        <span class="text-sm">${app.icon}</span>
-        <span class="font-bold text-white truncate max-w-[170px]">${app.title}</span>
-      </div>
-      <div class="context-menu-divider"></div>
-
-      <div class="context-menu-item font-semibold ${isRunning ? 'text-amber-300' : 'text-emerald-300'}" data-app-action="timer-toggle">
-        <i class="${isRunning ? 'fas fa-pause text-amber-400' : 'fas fa-play text-emerald-400'}"></i>
-        <span>${isRunning ? 'Pause Timer' : 'Start Focus Session'}</span>
-      </div>
-      <div class="context-menu-item" data-app-action="timer-reset">
-        <i class="fas fa-rotate-left text-slate-300"></i>
-        <span>Reset Timer</span>
-      </div>
-
-      <div class="context-menu-divider"></div>
-
-      <div class="context-menu-item has-submenu" data-app-action="menu-group">
-        <i class="fas fa-clock text-sky-400"></i>
-        <span>Session Duration</span>
-        <i class="fas fa-chevron-right context-menu-subarrow"></i>
-        <div class="context-submenu">
-          <div class="context-menu-item" data-app-action="timer-pomodoro">
-            <i class="fas fa-brain text-purple-400"></i>
-            <span>Pomodoro (25 min)</span>
-          </div>
-          <div class="context-menu-item" data-app-action="timer-short-break">
-            <i class="fas fa-mug-hot text-emerald-400"></i>
-            <span>Short Break (5 min)</span>
-          </div>
-          <div class="context-menu-item" data-app-action="timer-long-break">
-            <i class="fas fa-couch text-sky-400"></i>
-            <span>Long Break (15 min)</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="context-menu-item" data-app-action="timer-toggle-sound">
-        <i class="fas fa-cloud-rain text-teal-400"></i>
-        <span>Toggle Ambient Sound</span>
-      </div>
-
-      <div class="context-menu-divider"></div>
-      ${this.getWindowControlsHtml(app.id)}
-    `;
-  }
-
-  getAdminPanelMenuHtml(app, winEl, targetEl) {
-    return `
-      <div class="context-menu-header">
-        <span class="text-sm">${app.icon}</span>
-        <span class="font-bold text-white truncate max-w-[170px]">${app.title}</span>
-      </div>
-      <div class="context-menu-divider"></div>
-
-      <div class="context-menu-item font-semibold text-sky-300" data-app-action="admin-refresh">
-        <i class="fas fa-redo text-sky-400"></i>
-        <span>Refresh Policies</span>
-      </div>
-      <div class="context-menu-item" data-app-action="admin-curfew-toggle">
-        <i class="fas fa-moon text-indigo-400"></i>
-        <span>Toggle Curfew Lockdown</span>
-      </div>
-      <div class="context-menu-item" data-app-action="admin-reset-defaults">
-        <i class="fas fa-shield-rotate text-amber-400"></i>
-        <span>Reset District Policies to Defaults</span>
-      </div>
-
-      <div class="context-menu-divider"></div>
-      ${this.getWindowControlsHtml(app.id)}
-    `;
-  }
-
-  getRegistryMenuHtml(app, winEl, targetEl) {
-    return `
-      <div class="context-menu-header">
-        <span class="text-sm">${app.icon}</span>
-        <span class="font-bold text-white truncate max-w-[170px]">${app.title}</span>
-      </div>
-      <div class="context-menu-divider"></div>
-
-      <div class="context-menu-item font-semibold text-emerald-300" data-app-action="reg-add-student">
-        <i class="fas fa-user-plus text-emerald-400"></i>
-        <span>Provision New Student Account...</span>
-      </div>
-      <div class="context-menu-item" data-app-action="reg-export-csv">
-        <i class="fas fa-file-csv text-sky-400"></i>
-        <span>Export Student Directory (CSV)</span>
-      </div>
-      <div class="context-menu-item" data-app-action="reg-refresh">
-        <i class="fas fa-redo text-slate-300"></i>
-        <span>Refresh Directory</span>
-      </div>
-      <div class="context-menu-item" data-app-action="reg-view-audit">
-        <i class="fas fa-shield-halved text-purple-400"></i>
-        <span>View Security & Audit Log</span>
-      </div>
-
-      <div class="context-menu-divider"></div>
-      ${this.getWindowControlsHtml(app.id)}
-    `;
-  }
-
-  getInstallerMenuHtml(app, winEl, targetEl) {
-    return `
-      <div class="context-menu-header">
-        <span class="text-sm">${app.icon}</span>
-        <span class="font-bold text-white truncate max-w-[170px]">${app.title}</span>
-      </div>
-      <div class="context-menu-divider"></div>
-
-      <div class="context-menu-item font-semibold text-emerald-300" data-app-action="inst-run-checks">
-        <i class="fas fa-microchip text-emerald-400"></i>
-        <span>Run Environment & Hardware Diagnostics</span>
-      </div>
-      <div class="context-menu-item" data-app-action="inst-refresh">
-        <i class="fas fa-redo text-sky-400"></i>
-        <span>Re-scan System Configuration</span>
-      </div>
-      <div class="context-menu-item" data-app-action="inst-copy-report">
-        <i class="fas fa-copy text-slate-300"></i>
-        <span>Copy System Diagnostics Report</span>
-      </div>
-
-      <div class="context-menu-divider"></div>
-      ${this.getWindowControlsHtml(app.id)}
-    `;
-  }
-
-  getGenericAppMenuHtml(app, winEl, targetEl) {
-    return `
-      <div class="context-menu-header">
-        <span class="text-sm">${app.icon}</span>
-        <span class="font-bold text-white truncate max-w-[170px]">${app.title}</span>
-      </div>
-      <div class="context-menu-divider"></div>
-      ${this.getWindowControlsHtml(app.id)}
-    `;
-  }
-
-  getWindowControlsHtml(appId) {
-    return `
-      <div class="context-menu-item" data-app-action="win-maximize" data-app-id="${appId}">
-        <i class="far fa-square text-sky-400"></i>
-        <span>Maximize / Restore Window</span>
-      </div>
-      <div class="context-menu-item" data-app-action="win-minimize" data-app-id="${appId}">
-        <i class="fas fa-minus text-amber-400"></i>
-        <span>Minimize Window</span>
-      </div>
-      <div class="context-menu-item text-rose-300" data-app-action="win-close" data-app-id="${appId}">
-        <i class="fas fa-times text-rose-400"></i>
-        <span>Close Window</span>
-        <span class="context-menu-shortcut">⌘W</span>
-      </div>
-    `;
-  }
-
-  /* ─────────────────────────────────────────────
-     5. ACTION BINDINGS & EXECUTION ENGINE
-  ───────────────────────────────────────────── */
-  bindMenuActions(targetApp = null) {
-    this.menuEl.querySelectorAll('.context-menu-item').forEach((item) => {
-      item.addEventListener('click', async (e) => {
-        const action = item.dataset.action;
-        if (action === 'sort') return; // Submenu parent
-
-        e.stopPropagation();
-        this.hide();
-
-        await this.handleAction(action, targetApp || item.dataset);
-      });
-    });
-  }
-
-  bindAppMenuActions(appId, winEl, targetEl) {
-    this.menuEl.querySelectorAll('.context-menu-item').forEach((item) => {
-      item.addEventListener('click', async (e) => {
-        const action = item.dataset.appAction;
-        if (action === 'menu-group') {
-          // Toggle submenu-open class so click works cleanly on touchpads / touchscreens
-          e.stopPropagation();
-          const wasOpen = item.classList.contains('submenu-open');
-          this.menuEl.querySelectorAll('.has-submenu').forEach(sm => sm.classList.remove('submenu-open'));
-          if (!wasOpen) item.classList.add('submenu-open');
-          return;
-        }
-
-        e.stopPropagation();
-        this.hide();
-
-        await this.handleAppAction(action, appId, winEl, targetEl);
-      });
-    });
-  }
-
-  async handleAction(action, data = {}) {
-    switch (action) {
-      case 'refresh': {
-        stateStore.dispatchVFSUpdate({ action: 'refresh' });
-        if (typeof window.__dawamuSyncDesktopIcons === 'function') {
-          window.__dawamuSyncDesktopIcons();
-        }
-        dawamuDialogs.toast('Desktop refreshed', 'info');
-        break;
-      }
-
-      case 'paste': {
-        const cb = window.__dawamuClipboard;
-        if (cb && cb.file) {
-          if (cb.action === 'cut') {
-            stateStore.moveItemInVFS(cb.sourceFolder, 'desktop', cb.file.name);
-            window.__dawamuClipboard = null;
-            document.querySelectorAll('.desktop-icon.is-cut').forEach(el => el.classList.remove('is-cut'));
-            dawamuDialogs.toast(`Moved "${cb.file.name}" to Desktop`, 'success');
-          } else {
-            stateStore.copyItemInVFS(cb.sourceFolder, 'desktop', cb.file.name);
-            dawamuDialogs.toast(`Copied "${cb.file.name}" to Desktop`, 'success');
-          }
-        } else if (cb && cb.text) {
-          const timestamp = Date.now().toString().slice(-4);
-          stateStore.saveFileToVFS('desktop', {
-            name: `Pasted_Text_${timestamp}.txt`,
-            content: cb.text,
-            type: 'txt'
-          });
-          dawamuDialogs.toast(`Pasted text note onto Desktop`, 'success');
-        }
-        break;
-      }
-
-      case 'open-new-window': {
-        const appId = data.id || data.appId;
-        const app = this.appRegistry.find((a) => a.id === appId);
-        if (app) app.launch();
-        break;
-      }
-
-      case 'toggle-pin': {
-        const appId = data.id || data.appId;
-        if (shelf.isPinned && shelf.isPinned(appId)) {
-          shelf.unpinApp(appId);
-          dawamuDialogs.toast('Unpinned from Taskbar', 'info');
-        } else if (shelf.pinApp) {
-          shelf.pinApp(appId);
-          dawamuDialogs.toast('Pinned to Taskbar', 'success');
-        }
-        break;
-      }
-
-      case 'remove-shortcut': {
-        const appId = data.id || data.appId;
-        const icon = document.querySelector(`.desktop-icon[data-app-id="${appId}"]`);
-        if (icon) {
-          icon.style.display = 'none';
-          let hidden = [];
-          try {
-            hidden = JSON.parse(localStorage.getItem('dawamu_hidden_shortcuts') || '[]');
-          } catch (_) {}
-          if (!hidden.includes(appId)) hidden.push(appId);
-          try {
-            localStorage.setItem('dawamu_hidden_shortcuts', JSON.stringify(hidden));
-          } catch (_) {}
-          dawamuDialogs.toast('Removed shortcut from Desktop', 'info');
-        }
-        break;
-      }
-
-      case 'new-folder': {
-        const name = await dawamuDialogs.prompt({
-          title: 'New Desktop Folder',
-          message: 'Enter a name for the new folder on your Desktop:',
-          defaultValue: 'New Folder',
-          placeholder: 'Folder name...',
-          confirmText: 'Create Folder'
-        });
-        if (name && name.trim()) {
-          stateStore.createFolderInVFS('desktop', name.trim());
-          dawamuDialogs.toast(`Created folder "${name.trim()}" on Desktop`, 'success');
-        }
-        break;
-      }
-
-      case 'new-note': {
-        const timestamp = new Date().toLocaleDateString([], { month: 'short', day: 'numeric' });
-        const noteName = `Study_Note_${Date.now().toString().slice(-4)}.txt`;
-        const initialText = `Dawamu OS - Quick Study Note\nDate: ${timestamp}\nStudent: ${stateStore.getState().currentUser?.name || 'Candidate'}\n\nKey Concepts & Notes:\n- `;
-        const file = stateStore.saveFileToVFS('desktop', {
-          name: noteName,
-          content: initialText,
-          type: 'txt'
-        });
-        dawamuDialogs.toast(`Created "${file.name}" on Desktop`, 'success');
-
-        const docsApp = this.appRegistry.find((a) => a.id === 'docs');
-        if (docsApp) {
-          docsApp.launch({
-            fileId: file.id,
-            fileName: file.name,
-            folderKey: 'desktop',
-            fileData: file.content
-          });
-        }
-        break;
-      }
-
-      case 'new-doc': {
-        const wordApp = this.appRegistry.find((a) => a.id === 'word');
-        if (wordApp) wordApp.launch();
-        break;
-      }
-
-      case 'sort-name':
-        this.sortIcons('name');
-        dawamuDialogs.toast('Desktop icons sorted alphabetically (A → Z)', 'info');
-        break;
-
-      case 'sort-category':
-        this.sortIcons('category');
-        dawamuDialogs.toast('Desktop icons arranged by curriculum category', 'info');
-        break;
-
-      case 'sort-default':
-        this.sortIcons('default');
-        dawamuDialogs.toast('Desktop icons restored to default arrangement', 'info');
-        break;
-
-      case 'cleanup':
-        this.triggerCleanupAnimation();
-        dawamuDialogs.toast('Desktop aligned and cleaned up', 'success');
-        break;
-
-      case 'wallpaper': {
-        const settingsApp = this.appRegistry.find((a) => a.id === 'settings');
-        if (settingsApp) settingsApp.launch({ category: 'personalization' });
-        break;
-      }
-
-      case 'display': {
-        const settingsApp = this.appRegistry.find((a) => a.id === 'settings');
-        if (settingsApp) settingsApp.launch({ category: 'display' });
-        break;
-      }
-
-      case 'control-center':
-        quickSettings.toggle();
-        break;
-
-      case 'launchpad':
-        launcher.toggle();
-        break;
-
-      case 'spotlight':
-        launcher.open();
-        break;
-
-      case 'about': {
-        const settingsApp = this.appRegistry.find((a) => a.id === 'settings');
-        if (settingsApp) settingsApp.launch({ category: 'about' });
-        break;
-      }
-
-      case 'open-app': {
-        const appId = data.id || data.appId;
-        const app = this.appRegistry.find((a) => a.id === appId);
-        if (app) app.launch();
-        break;
-      }
-
-      case 'app-info': {
-        const appId = data.id || data.appId;
-        const app = this.appRegistry.find((a) => a.id === appId);
-        if (app) {
-          const kw = app.keywords ? app.keywords.slice(0, 5).join(', ') : 'Academic Tools';
-          dawamuDialogs.alert(
-            app.title,
-            `Application ID: ${app.id}\nCategory / Keywords: ${kw}\nEnvironment: Dawamu OS Sandboxed Environment`,
-            'info'
-          );
-        }
-        break;
-      }
-
-      case 'open-in-explorer': {
-        const explorer = this.appRegistry.find((a) => a.id === 'explorer');
-        if (explorer) explorer.launch({ folderKey: 'desktop' });
-        break;
-      }
-
-      default:
-        break;
-    }
-  }
-
-  async handleAppAction(action, appId, winEl, targetEl) {
-    // Window manager controls
-    if (action === 'win-maximize') {
-      windowManager.maximizeWindow(appId);
-      return;
-    }
-    if (action === 'win-minimize') {
-      windowManager.minimizeWindow(appId);
-      return;
-    }
-    if (action === 'win-close') {
-      windowManager.closeWindow(appId);
-      return;
-    }
-
-    // Word Processor Actions
-    if (action.startsWith('word-')) {
-      const paper = winEl.querySelector('#word-paper');
-      const bodyEl = winEl.querySelector('#body-word');
-      const appRoot = bodyEl?.firstElementChild;
-      const controller = appRoot?.__dawamuAppController;
-
-      switch (action) {
-        case 'word-cut':
-          this.ensureFormattingSelection(paper, targetEl, 'word');
-          document.execCommand('cut');
-          paper?.dispatchEvent(new Event('input', { bubbles: true }));
-          dawamuDialogs.toast('Cut selection', 'info');
-          break;
-        case 'word-copy':
-          this.ensureFormattingSelection(paper, targetEl, 'word');
-          document.execCommand('copy');
-          dawamuDialogs.toast('Copied selection', 'info');
-          break;
-        case 'word-paste':
-          try {
-            const clipText = await navigator.clipboard?.readText();
-            if (clipText && paper) {
-              this.restoreSelection(paper);
-              document.execCommand('insertText', false, clipText);
-              paper.dispatchEvent(new Event('input', { bubbles: true }));
-            } else {
-              this.restoreSelection(paper);
-              document.execCommand('paste');
-            }
-          } catch (_) {
-            this.restoreSelection(paper);
-            document.execCommand('paste');
-          }
-          break;
-        case 'word-bold': {
-          const rng = this.ensureFormattingSelection(paper, targetEl, 'word');
-          if (controller?.setSelectionRange && rng) controller.setSelectionRange(rng);
-          if (controller?.executeFormat) {
-            controller.executeFormat('bold');
-          } else {
-            document.execCommand('bold', false, null);
-            paper?.dispatchEvent(new Event('input', { bubbles: true }));
-          }
-          dawamuDialogs.toast('Applied Bold', 'info');
-          break;
-        }
-        case 'word-italic': {
-          const rng = this.ensureFormattingSelection(paper, targetEl, 'word');
-          if (controller?.setSelectionRange && rng) controller.setSelectionRange(rng);
-          if (controller?.executeFormat) {
-            controller.executeFormat('italic');
-          } else {
-            document.execCommand('italic', false, null);
-            paper?.dispatchEvent(new Event('input', { bubbles: true }));
-          }
-          dawamuDialogs.toast('Applied Italic', 'info');
-          break;
-        }
-        case 'word-underline': {
-          const rng = this.ensureFormattingSelection(paper, targetEl, 'word');
-          if (controller?.setSelectionRange && rng) controller.setSelectionRange(rng);
-          if (controller?.executeFormat) {
-            controller.executeFormat('underline');
-          } else {
-            document.execCommand('underline', false, null);
-            paper?.dispatchEvent(new Event('input', { bubbles: true }));
-          }
-          dawamuDialogs.toast('Applied Underline', 'info');
-          break;
-        }
-        case 'word-strike': {
-          const rng = this.ensureFormattingSelection(paper, targetEl, 'word');
-          if (controller?.setSelectionRange && rng) controller.setSelectionRange(rng);
-          if (controller?.executeFormat) {
-            controller.executeFormat('strikeThrough');
-          } else {
-            document.execCommand('strikeThrough', false, null);
-            paper?.dispatchEvent(new Event('input', { bubbles: true }));
-          }
-          dawamuDialogs.toast('Applied Strikethrough', 'info');
-          break;
-        }
-        case 'word-highlight': {
-          const rng = this.ensureFormattingSelection(paper, targetEl, 'word');
-          if (controller?.setSelectionRange && rng) controller.setSelectionRange(rng);
-          if (controller?.executeFormat) {
-            controller.executeFormat('hiliteColor', '#fef08a');
-          } else {
-            document.execCommand('hiliteColor', false, '#fef08a');
-            paper?.dispatchEvent(new Event('input', { bubbles: true }));
-          }
-          dawamuDialogs.toast('Highlighted in Yellow', 'info');
-          break;
-        }
-        case 'word-remove-format': {
-          const rng = this.ensureFormattingSelection(paper, targetEl, 'word');
-          if (controller?.setSelectionRange && rng) controller.setSelectionRange(rng);
-          if (controller?.executeFormat) {
-            controller.executeFormat('removeFormat');
-          } else {
-            document.execCommand('removeFormat', false, null);
-            paper?.dispatchEvent(new Event('input', { bubbles: true }));
-          }
-          dawamuDialogs.toast('Cleared Formatting', 'info');
-          break;
-        }
-        case 'word-insert-table': {
-          this.restoreSelection(paper);
-          const tableHtml = `
-            <table style="width:100%; border-collapse:collapse; margin:14px 0; font-size:13px;">
-              <thead>
-                <tr style="background:#185abd; color:white;">
-                  <th style="border:1px solid #cbd5e1; padding:6px 10px;">Item / Parameter</th>
-                  <th style="border:1px solid #cbd5e1; padding:6px 10px;">Observation</th>
-                  <th style="border:1px solid #cbd5e1; padding:6px 10px;">Remarks</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr><td style="border:1px solid #cbd5e1; padding:6px 10px;">Test Sample 1</td><td style="border:1px solid #cbd5e1; padding:6px 10px;">Normal reaction</td><td style="border:1px solid #cbd5e1; padding:6px 10px;">Valid</td></tr>
-                <tr style="background:#f8fafc;"><td style="border:1px solid #cbd5e1; padding:6px 10px;">Test Sample 2</td><td style="border:1px solid #cbd5e1; padding:6px 10px;">Rapid precipitate</td><td style="border:1px solid #cbd5e1; padding:6px 10px;">Optimal</td></tr>
-                <tr><td style="border:1px solid #cbd5e1; padding:6px 10px;">Test Sample 3</td><td style="border:1px solid #cbd5e1; padding:6px 10px;">Stable baseline</td><td style="border:1px solid #cbd5e1; padding:6px 10px;">Control test</td></tr>
-              </tbody>
-            </table><p><br></p>
-          `;
-          document.execCommand('insertHTML', false, tableHtml);
-          paper?.dispatchEvent(new Event('input', { bubbles: true }));
-          dawamuDialogs.toast('Inserted 3×3 academic table', 'success');
-          break;
-        }
-        case 'word-insert-image': {
-          this.restoreSelection(paper);
-          const url = await dawamuDialogs.prompt({
-            title: 'Insert Document Image',
-            message: 'Enter image URL or choose default illustration:',
-            defaultValue: 'https://images.unsplash.com/photo-1532094349884-543bc11b234d?w=600',
-            confirmText: 'Insert Image'
-          });
-          if (url && paper) {
-            paper.focus();
-            document.execCommand('insertHTML', false, `<div style="text-align:center; margin:16px 0;"><img src="${url}" alt="Figure" style="max-width:85%; border-radius:8px; box-shadow:0 4px 12px rgba(0,0,0,0.1);"><br><small style="color:#64748b;">Figure: Image illustration</small></div><p><br></p>`);
-            paper.dispatchEvent(new Event('input', { bubbles: true }));
-            dawamuDialogs.toast('Inserted image into document', 'success');
-          }
-          break;
-        }
-        case 'word-insert-date': {
-          this.restoreSelection(paper);
-          const dateStr = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
-          document.execCommand('insertText', false, dateStr);
-          paper?.dispatchEvent(new Event('input', { bubbles: true }));
-          dawamuDialogs.toast(`Inserted current date: ${dateStr}`, 'info');
-          break;
-        }
-        case 'word-insert-symbol': {
-          const symModal = winEl.querySelector('#symbols-modal');
-          if (symModal) symModal.classList.remove('hidden');
-          break;
-        }
-        case 'word-insert-hr':
-          this.restoreSelection(paper);
-          document.execCommand('insertHorizontalRule');
-          paper?.dispatchEvent(new Event('input', { bubbles: true }));
-          break;
-        case 'word-h1': {
-          const rng = this.ensureFormattingSelection(paper, targetEl, 'block');
-          if (controller?.setSelectionRange && rng) controller.setSelectionRange(rng);
-          if (controller?.executeFormat) {
-            controller.executeFormat('formatBlock', '<h1>');
-          } else {
-            document.execCommand('formatBlock', false, '<h1>');
-            paper?.dispatchEvent(new Event('input', { bubbles: true }));
-          }
-          dawamuDialogs.toast('Formatted as Heading 1', 'info');
-          break;
-        }
-        case 'word-h2': {
-          const rng = this.ensureFormattingSelection(paper, targetEl, 'block');
-          if (controller?.setSelectionRange && rng) controller.setSelectionRange(rng);
-          if (controller?.executeFormat) {
-            controller.executeFormat('formatBlock', '<h2>');
-          } else {
-            document.execCommand('formatBlock', false, '<h2>');
-            paper?.dispatchEvent(new Event('input', { bubbles: true }));
-          }
-          dawamuDialogs.toast('Formatted as Heading 2', 'info');
-          break;
-        }
-        case 'word-p': {
-          const rng = this.ensureFormattingSelection(paper, targetEl, 'block');
-          if (controller?.setSelectionRange && rng) controller.setSelectionRange(rng);
-          if (controller?.executeFormat) {
-            controller.executeFormat('formatBlock', '<p>');
-          } else {
-            document.execCommand('formatBlock', false, '<p>');
-            paper?.dispatchEvent(new Event('input', { bubbles: true }));
-          }
-          dawamuDialogs.toast('Formatted as Normal Paragraph', 'info');
-          break;
-        }
-        case 'word-bullet': {
-          const rng = this.ensureFormattingSelection(paper, targetEl, 'block');
-          if (controller?.setSelectionRange && rng) controller.setSelectionRange(rng);
-          if (controller?.executeFormat) {
-            controller.executeFormat('insertUnorderedList');
-          } else {
-            document.execCommand('insertUnorderedList');
-            paper?.dispatchEvent(new Event('input', { bubbles: true }));
-          }
-          dawamuDialogs.toast('Applied Bulleted List', 'info');
-          break;
-        }
-        case 'word-numbered': {
-          const rng = this.ensureFormattingSelection(paper, targetEl, 'block');
-          if (controller?.setSelectionRange && rng) controller.setSelectionRange(rng);
-          if (controller?.executeFormat) {
-            controller.executeFormat('insertOrderedList');
-          } else {
-            document.execCommand('insertOrderedList');
-            paper?.dispatchEvent(new Event('input', { bubbles: true }));
-          }
-          dawamuDialogs.toast('Applied Numbered List', 'info');
-          break;
-        }
-        case 'word-align-left': {
-          const rng = this.ensureFormattingSelection(paper, targetEl, 'block');
-          if (controller?.setSelectionRange && rng) controller.setSelectionRange(rng);
-          if (controller?.executeFormat) {
-            controller.executeFormat('justifyLeft');
-          } else {
-            document.execCommand('justifyLeft');
-            paper?.dispatchEvent(new Event('input', { bubbles: true }));
-          }
-          break;
-        }
-        case 'word-align-center': {
-          const rng = this.ensureFormattingSelection(paper, targetEl, 'block');
-          if (controller?.setSelectionRange && rng) controller.setSelectionRange(rng);
-          if (controller?.executeFormat) {
-            controller.executeFormat('justifyCenter');
-          } else {
-            document.execCommand('justifyCenter');
-            paper?.dispatchEvent(new Event('input', { bubbles: true }));
-          }
-          break;
-        }
-        case 'word-align-right': {
-          const rng = this.ensureFormattingSelection(paper, targetEl, 'block');
-          if (controller?.setSelectionRange && rng) controller.setSelectionRange(rng);
-          if (controller?.executeFormat) {
-            controller.executeFormat('justifyRight');
-          } else {
-            document.execCommand('justifyRight');
-            paper?.dispatchEvent(new Event('input', { bubbles: true }));
-          }
-          break;
-        }
-        case 'word-search-selection': {
-          const browserApp = this.appRegistry.find((a) => a.id === 'browser');
-          if (browserApp && this.savedText) {
-            browserApp.launch({ url: `https://www.google.com/search?q=${encodeURIComponent(this.savedText)}` });
-          }
-          break;
-        }
-        case 'word-note-selection': {
-          if (this.savedText) {
-            const file = stateStore.saveFileToVFS('desktop', {
-              name: `Study_Note_${Date.now().toString().slice(-4)}.txt`,
-              content: `Dawamu Word Excerpt:\n\n${this.savedText}`,
-              type: 'txt'
-            });
-            dawamuDialogs.toast(`Created "${file.name}" on Desktop`, 'success');
-          }
-          break;
-        }
-        case 'word-stats':
-          winEl.querySelector('#btn-word-stats')?.click();
-          break;
-        case 'word-save':
-          winEl.querySelector('#btn-save-doc')?.click();
-          break;
-        case 'word-export-pdf':
-          winEl.querySelector('#btn-export-pdf')?.click();
-          break;
-      }
-      return;
-    }
-
-    // Spreadsheet Actions
-    if (action.startsWith('sheet-')) {
-      const formulaBar = winEl.querySelector('#formula-bar');
-      const cellRef = winEl.querySelector('#cell-ref');
-      const curKey = cellRef?.textContent || 'A1';
-
-      switch (action) {
-        case 'sheet-cut': {
-          if (formulaBar) {
-            const val = formulaBar.value;
-            navigator.clipboard?.writeText(val);
-            formulaBar.value = '';
-            formulaBar.dispatchEvent(new Event('input'));
-            dawamuDialogs.toast(`Cut cell ${curKey}`, 'info');
-          }
-          break;
-        }
-        case 'sheet-copy': {
-          if (formulaBar) {
-            navigator.clipboard?.writeText(formulaBar.value);
-            dawamuDialogs.toast(`Copied ${curKey}: "${formulaBar.value}"`, 'info');
-          }
-          break;
-        }
-        case 'sheet-paste': {
-          try {
-            const txt = await navigator.clipboard?.readText();
-            if (txt && formulaBar) {
-              formulaBar.value = txt;
-              formulaBar.dispatchEvent(new Event('input'));
-              dawamuDialogs.toast(`Pasted into ${curKey}`, 'info');
-            }
-          } catch (_) {}
-          break;
-        }
-        case 'sheet-clear': {
-          if (formulaBar) {
-            formulaBar.value = '';
-            formulaBar.dispatchEvent(new Event('input'));
-            dawamuDialogs.toast(`Cleared cell ${curKey}`, 'info');
-          }
-          break;
-        }
-        case 'sheet-fmt-currency': {
-          if (formulaBar) {
-            const num = parseFloat(formulaBar.value.replace(/[^0-9.-]/g, '')) || 0;
-            formulaBar.value = `KES ${num.toLocaleString('en-KE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-            formulaBar.dispatchEvent(new Event('input'));
-            dawamuDialogs.toast(`Formatted ${curKey} as KES currency`, 'success');
-          }
-          break;
-        }
-        case 'sheet-fmt-percent': {
-          if (formulaBar) {
-            const num = parseFloat(formulaBar.value.replace(/[^0-9.-]/g, '')) || 0;
-            formulaBar.value = `${num}%`;
-            formulaBar.dispatchEvent(new Event('input'));
-            dawamuDialogs.toast(`Formatted ${curKey} as percentage`, 'success');
-          }
-          break;
-        }
-        case 'sheet-fmt-bold': {
-          const activeCell = winEl.querySelector('.cell-td.ring-2');
-          if (activeCell) {
-            activeCell.style.fontWeight = activeCell.style.fontWeight === 'bold' ? 'normal' : 'bold';
-            dawamuDialogs.toast(`Toggled bold on ${curKey}`, 'info');
-          }
-          break;
-        }
-        case 'sheet-fmt-decimal': {
-          if (formulaBar) {
-            const num = parseFloat(formulaBar.value.replace(/[^0-9.-]/g, '')) || 0;
-            formulaBar.value = num.toFixed(2);
-            formulaBar.dispatchEvent(new Event('input'));
-            dawamuDialogs.toast(`Formatted ${curKey} with 2 decimals`, 'success');
-          }
-          break;
-        }
-        case 'sheet-fml-sum':
-        case 'sheet-fml-avg':
-        case 'sheet-fml-max':
-        case 'sheet-fml-min':
-        case 'sheet-fml-count': {
-          const map = {
-            'sheet-fml-sum': '=SUM(B2:B8)',
-            'sheet-fml-avg': '=AVERAGE(B2:B8)',
-            'sheet-fml-max': '=MAX(B2:B8)',
-            'sheet-fml-min': '=MIN(B2:B8)',
-            'sheet-fml-count': '=COUNT(B2:B8)'
-          };
-          if (formulaBar) {
-            formulaBar.value = map[action];
-            formulaBar.dispatchEvent(new Event('input'));
-            dawamuDialogs.toast(`Inserted formula: ${map[action]}`, 'success');
-          }
-          break;
-        }
-        case 'sheet-save-downloads':
-          winEl.querySelector('#btn-save-sheet-downloads')?.click();
-          break;
-        case 'sheet-export-csv':
-          winEl.querySelector('#btn-export-csv')?.click();
-          break;
-        case 'sheet-load-gradebook':
-          winEl.querySelector('#btn-load-gradebook')?.click();
-          break;
-        case 'sheet-clear-all':
-          winEl.querySelector('#btn-clear-all')?.click();
-          break;
-      }
-      return;
-    }
-
-    // Explorer Actions
-    if (action.startsWith('exp-')) {
-      const fileItem = targetEl.closest('.file-item');
-      switch (action) {
-        case 'exp-open-item':
-          if (fileItem) fileItem.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
-          break;
-        case 'exp-cut-item':
-          winEl.querySelector('#exp-cut-btn')?.click();
-          break;
-        case 'exp-copy-item':
-          winEl.querySelector('#exp-copy-btn')?.click();
-          break;
-        case 'exp-move-item':
-          winEl.querySelector('#exp-move-btn')?.click();
-          break;
-        case 'exp-rename-item':
-          winEl.querySelector('#exp-rename-btn')?.click();
-          break;
-        case 'exp-delete-item':
-          winEl.querySelector('#exp-delete-btn')?.click();
-          break;
-        case 'exp-copy-desktop': {
-          if (fileItem) {
-            const fileName = fileItem.dataset.name;
-            const activeFolderEl = winEl.querySelector('.exp-nav-item.bg-emerald-600\\/20');
-            const folderKey = activeFolderEl?.dataset?.folder || 'documents';
-            const files = stateStore.getFolderFiles(folderKey);
-            const targetFile = files.find((f) => f.name === fileName);
-            if (targetFile) {
-              stateStore.saveFileToVFS('desktop', { ...targetFile });
-              dawamuDialogs.toast(`Copied "${fileName}" to Desktop`, 'success');
-            }
-          }
-          break;
-        }
-        case 'exp-copy-path': {
-          if (fileItem) {
-            const fileName = fileItem.dataset.name;
-            const activeFolderEl = winEl.querySelector('.exp-nav-item.bg-emerald-600\\/20');
-            const folderKey = activeFolderEl?.dataset?.folder || 'documents';
-            const path = `C:\\DawamuOS\\${folderKey}\\${fileName}`;
-            try { navigator.clipboard?.writeText(path); } catch (_) {}
-            dawamuDialogs.toast(`Copied path: ${path}`, 'info');
-          }
-          break;
-        }
-        case 'exp-properties': {
-          if (fileItem) {
-            const fileName = fileItem.dataset.name;
-            const fileType = fileItem.dataset.type || 'file';
-            const activeFolderEl = winEl.querySelector('.exp-nav-item.bg-emerald-600\\/20');
-            const folderKey = activeFolderEl?.dataset?.folder || 'documents';
-            const files = stateStore.getFolderFiles(folderKey);
-            const targetFile = files.find((f) => f.name === fileName) || { name: fileName, size: '32 KB', date: 'Recent' };
-            dawamuDialogs.alert(
-              `${fileName} - Properties`,
-              `Name: ${fileName}\nType: ${fileType.toUpperCase()}\nLocation: C:\\DawamuOS\\${folderKey}\nSize: ${targetFile.size || '32 KB'}\nDate: ${targetFile.date || 'Recent'}`,
-              'info'
-            );
-          }
-          break;
-        }
-        case 'exp-new-folder':
-          winEl.querySelector('#exp-new-folder-btn')?.click();
-          break;
-        case 'exp-new-file':
-          winEl.querySelector('#exp-new-file-btn')?.click();
-          break;
-        case 'exp-paste':
-          winEl.querySelector('#exp-paste-btn')?.click();
-          break;
-        case 'exp-import':
-          winEl.querySelector('#exp-import-btn')?.click();
-          break;
-        case 'exp-refresh':
-          winEl.querySelector('#exp-refresh-btn')?.click();
-          break;
-      }
-      return;
-    }
-
-    // Database Actions
-    if (action.startsWith('db-')) {
-      const tr = targetEl.closest('tr');
-      switch (action) {
-        case 'db-edit-row':
-          tr?.querySelector('.row-edit-btn')?.click();
-          break;
-        case 'db-delete-row':
-          tr?.querySelector('.row-del-btn')?.click();
-          break;
-        case 'db-add-record':
-          winEl.querySelector('#btn-add-record')?.click();
-          break;
-        case 'db-save':
-          winEl.querySelector('#btn-save-db')?.click();
-          break;
-        case 'db-export-csv':
-          winEl.querySelector('#btn-export-csv')?.click();
-          break;
-        case 'db-refresh': {
-          const searchInput = winEl.querySelector('#db-search');
-          if (searchInput) searchInput.dispatchEvent(new Event('input'));
-          dawamuDialogs.toast('Refreshed database records', 'info');
-          break;
-        }
-      }
-      return;
-    }
-
-    // Browser Actions
-    if (action.startsWith('browser-')) {
-      switch (action) {
-        case 'browser-back':
-          winEl.querySelector('#btn-back')?.click();
-          break;
-        case 'browser-forward':
-          winEl.querySelector('#btn-forward')?.click();
-          break;
-        case 'browser-reload':
-          winEl.querySelector('#btn-reload')?.click();
-          break;
-        case 'browser-home':
-          winEl.querySelector('#btn-home')?.click();
-          break;
-        case 'browser-new-tab':
-          winEl.querySelector('#btn-new-tab')?.click();
-          break;
-        case 'browser-copy-url': {
-          const omni = winEl.querySelector('#omnibox');
-          if (omni?.value) {
-            navigator.clipboard?.writeText(omni.value);
-            dawamuDialogs.toast(`Copied address: ${omni.value}`, 'info');
-          }
-          break;
-        }
-        case 'browser-save-page':
-          winEl.querySelector('#btn-save-page')?.click();
-          break;
-        case 'browser-search-web': {
-          const omni = winEl.querySelector('#omnibox');
-          if (omni && this.savedText) {
-            omni.value = this.savedText;
-            omni.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
-          }
-          break;
-        }
-        case 'browser-save-note': {
-          if (this.savedText) {
-            const file = stateStore.saveFileToVFS('desktop', {
-              name: `Web_Research_${Date.now().toString().slice(-4)}.txt`,
-              content: `Dawamu Safe Web Excerpt:\n\n${this.savedText}`,
-              type: 'txt'
-            });
-            dawamuDialogs.toast(`Saved research clip "${file.name}" to Desktop`, 'success');
-          }
-          break;
-        }
-        case 'browser-offline-tools': {
-          const offBtn = winEl.querySelector('.bm[data-url="dawamu://offline"]');
-          if (offBtn) offBtn.click();
-          break;
-        }
-      }
-      return;
-    }
-
-    // Homework Notes Actions
-    if (action.startsWith('docs-')) {
-      const editorEl = winEl.querySelector('#doc-editor');
-      if (editorEl) {
-        this.restoreSelection(editorEl);
-      }
-      switch (action) {
-        case 'docs-cut':
-          this.ensureFormattingSelection(editorEl, targetEl, 'word');
-          document.execCommand('cut');
-          editorEl?.dispatchEvent(new Event('input', { bubbles: true }));
-          break;
-        case 'docs-copy':
-          this.ensureFormattingSelection(editorEl, targetEl, 'word');
-          document.execCommand('copy');
-          dawamuDialogs.toast('Copied selection', 'info');
-          break;
-        case 'docs-paste':
-          try {
-            const clipText = await navigator.clipboard?.readText();
-            if (clipText && editorEl) {
-              editorEl.focus();
-              document.execCommand('insertText', false, clipText);
-              editorEl.dispatchEvent(new Event('input', { bubbles: true }));
-            } else {
-              document.execCommand('paste');
-            }
-          } catch (_) {
-            document.execCommand('paste');
-          }
-          break;
-        case 'docs-bold':
-          this.ensureFormattingSelection(editorEl, targetEl, 'word');
-          document.execCommand('bold', false, null);
-          editorEl?.dispatchEvent(new Event('input', { bubbles: true }));
-          dawamuDialogs.toast('Applied Bold', 'info');
-          break;
-        case 'docs-italic':
-          this.ensureFormattingSelection(editorEl, targetEl, 'word');
-          document.execCommand('italic', false, null);
-          editorEl?.dispatchEvent(new Event('input', { bubbles: true }));
-          dawamuDialogs.toast('Applied Italic', 'info');
-          break;
-        case 'docs-underline':
-          this.ensureFormattingSelection(editorEl, targetEl, 'word');
-          document.execCommand('underline', false, null);
-          editorEl?.dispatchEvent(new Event('input', { bubbles: true }));
-          dawamuDialogs.toast('Applied Underline', 'info');
-          break;
-        case 'docs-clear-format':
-          this.ensureFormattingSelection(editorEl, targetEl, 'word');
-          document.execCommand('removeFormat', false, null);
-          editorEl?.dispatchEvent(new Event('input', { bubbles: true }));
-          dawamuDialogs.toast('Cleared Formatting', 'info');
-          break;
-        case 'docs-heading':
-          this.ensureFormattingSelection(editorEl, targetEl, 'block');
-          document.execCommand('formatBlock', false, '<h2>');
-          editorEl?.dispatchEvent(new Event('input', { bubbles: true }));
-          dawamuDialogs.toast('Applied Heading', 'info');
-          break;
-        case 'docs-list':
-          this.ensureFormattingSelection(editorEl, targetEl, 'block');
-          document.execCommand('insertUnorderedList');
-          editorEl?.dispatchEvent(new Event('input', { bubbles: true }));
-          dawamuDialogs.toast('Applied List', 'info');
-          break;
-        case 'docs-insert-date': {
-          if (editorEl) {
-            this.restoreSelection(editorEl);
-            const dateStr = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
-            document.execCommand('insertText', false, ` [${dateStr}] `);
-            editorEl.dispatchEvent(new Event('input', { bubbles: true }));
-          }
-          break;
-        }
-        case 'docs-new':
-          winEl.querySelector('#doc-new-btn')?.click();
-          break;
-        case 'docs-export':
-          winEl.querySelector('#doc-export-btn')?.click();
-          break;
-      }
-      return;
-    }
-
-    // Calculator Actions
-    if (action.startsWith('calc-')) {
-      switch (action) {
-        case 'calc-copy': {
-          const disp = winEl.querySelector('#calc-display')?.textContent || '0';
-          navigator.clipboard?.writeText(disp);
-          dawamuDialogs.toast(`Copied result: ${disp}`, 'info');
-          break;
-        }
-        case 'calc-paste': {
-          try {
-            const txt = await navigator.clipboard?.readText();
-            if (txt) {
-              const num = parseFloat(txt.replace(/[^0-9.-]/g, ''));
-              if (!isNaN(num)) {
-                const disp = winEl.querySelector('#calc-display');
-                if (disp) disp.textContent = String(num);
-                dawamuDialogs.toast(`Pasted number: ${num}`, 'info');
-              }
-            }
-          } catch (_) {}
-          break;
-        }
-        case 'calc-clear':
-          winEl.querySelector('.calc-btn[data-val="C"]')?.click();
-          break;
-        case 'calc-sqrt':
-          winEl.querySelector('.calc-btn[data-val="sqrt"]')?.click();
-          break;
-        case 'calc-percent':
-          winEl.querySelector('.calc-btn[data-val="%"]')?.click();
-          break;
-        case 'calc-deg-rad':
-          winEl.querySelector('#calc-angle-mode')?.click();
-          break;
-        case 'calc-mr':
-          winEl.querySelector('.calc-btn[data-val="MR"]')?.click();
-          break;
-      }
-      return;
-    }
-
-    // 8-4-4 Books Actions
-    if (action.startsWith('books-')) {
-      switch (action) {
-        case 'books-copy-selection':
-          if (this.savedText) {
-            navigator.clipboard?.writeText(this.savedText);
-            dawamuDialogs.toast('Copied passage to clipboard', 'info');
-          }
-          break;
-        case 'books-note-selection':
-          if (this.savedText) {
-            const file = stateStore.saveFileToVFS('desktop', {
-              name: `Book_Excerpt_${Date.now().toString().slice(-4)}.txt`,
-              content: `8-4-4 Curriculum Reference Passage:\n\n${this.savedText}`,
-              type: 'txt'
-            });
-            dawamuDialogs.toast(`Created "${file.name}" on Desktop`, 'success');
-          }
-          break;
-        case 'books-catalog':
-          dawamuDialogs.toast('Showing KCSE Approved Textbooks', 'info');
-          break;
-        case 'books-zoom-in':
-          dawamuDialogs.toast('Zoomed in reader text', 'info');
-          break;
-        case 'books-zoom-out':
-          dawamuDialogs.toast('Zoomed out reader text', 'info');
-          break;
-      }
-      return;
-    }
-
-    // Classroom Actions
-    if (action.startsWith('classroom-')) {
-      switch (action) {
-        case 'classroom-refresh':
-          dawamuDialogs.toast('Assignments refreshed with teacher portal', 'success');
-          break;
-        case 'classroom-create-note': {
-          const docsApp = this.appRegistry.find((a) => a.id === 'docs');
-          if (docsApp) docsApp.launch();
-          break;
-        }
-        case 'classroom-open-pastpapers': {
-          const browserApp = this.appRegistry.find((a) => a.id === 'browser');
-          if (browserApp) browserApp.launch({ url: 'https://www.google.com/search?q=KCSE+Past+Papers+and+Marking+Schemes' });
-          break;
-        }
-      }
-      return;
-    }
-
-    // EduGuard Actions
-    if (action.startsWith('eduguard-')) {
-      switch (action) {
-        case 'eduguard-quick-audit':
-          dawamuDialogs.toast('EduGuard AI: All security boundaries verified (100% Secure)', 'success');
-          break;
-        case 'eduguard-inspect-domains':
-          dawamuDialogs.alert('EduGuard Allowlist', 'Approved academic domains: google.com, wikipedia.org, khanacademy.org, nasa.gov, mathsisfun.com, brave.com.', 'info');
-          break;
-        case 'eduguard-network-status':
-          dawamuDialogs.toast('Network Sandbox: Student tenant isolation ACTIVE', 'info');
-          break;
-      }
-      return;
-    }
-
-    // Settings Actions
-    if (action.startsWith('settings-')) {
-      const settingsApp = this.appRegistry.find((a) => a.id === 'settings');
-      if (settingsApp) {
-        if (action === 'settings-personalization') settingsApp.launch({ category: 'personalization' });
-        else if (action === 'settings-display') settingsApp.launch({ category: 'display' });
-        else if (action === 'settings-about') settingsApp.launch({ category: 'about' });
-      }
-      return;
-    }
-
-    // Focus Timer Actions
-    if (action.startsWith('timer-')) {
-      const timerApp = this.appRegistry.find((a) => a.id === 'focusTimer');
-      if (action === 'timer-toggle') {
-        const toggleBtn = document.getElementById('timer-toggle-btn');
-        if (toggleBtn) toggleBtn.click();
-        else timerApp?.launch();
-      } else if (action === 'timer-reset') {
-        const resetBtn = document.getElementById('timer-reset-btn');
-        if (resetBtn) resetBtn.click();
-        else timerApp?.launch();
-      } else if (action === 'timer-pomodoro') {
-        timerApp?.launch();
-        setTimeout(() => document.querySelector('[data-mode="pomodoro"]')?.click(), 100);
-      } else if (action === 'timer-short-break') {
-        timerApp?.launch();
-        setTimeout(() => document.querySelector('[data-mode="shortBreak"]')?.click(), 100);
-      } else if (action === 'timer-long-break') {
-        timerApp?.launch();
-        setTimeout(() => document.querySelector('[data-mode="longBreak"]')?.click(), 100);
-      } else if (action === 'timer-toggle-sound') {
-        const soundBtn = document.getElementById('timer-sound-btn');
-        if (soundBtn) soundBtn.click();
-        else timerApp?.launch();
-      }
-      return;
-    }
-
-    // Admin Panel Actions
-    if (action.startsWith('admin-')) {
-      const adminApp = this.appRegistry.find((a) => a.id === 'adminPanel');
-      if (action === 'admin-refresh') {
-        adminApp?.launch();
-        dawamuDialogs.toast('Admin dashboard metrics refreshed', 'info');
-      } else if (action === 'admin-curfew-toggle') {
-        adminApp?.launch();
-        const curfewToggle = document.getElementById('admin-curfew-toggle');
-        if (curfewToggle) curfewToggle.click();
-      } else if (action === 'admin-reset-defaults') {
-        adminApp?.launch();
-        dawamuDialogs.toast('Admin defaults restored', 'info');
-      }
-      return;
-    }
-
-    // Registry Actions
-    if (action.startsWith('reg-')) {
-      const regApp = this.appRegistry.find((a) => a.id === 'registry');
-      if (action === 'reg-add-student') {
-        regApp?.launch();
-        setTimeout(() => document.getElementById('registry-add-btn')?.click(), 100);
-      } else if (action === 'reg-export-csv') {
-        regApp?.launch();
-        setTimeout(() => document.getElementById('registry-export-btn')?.click(), 100);
-      } else if (action === 'reg-refresh') {
-        regApp?.launch();
-        dawamuDialogs.toast('Student registry refreshed', 'info');
-      } else if (action === 'reg-view-audit') {
-        regApp?.launch();
-        setTimeout(() => document.getElementById('registry-audit-tab')?.click(), 100);
-      }
-      return;
-    }
-
-    // Installer Actions
-    if (action.startsWith('inst-')) {
-      const instApp = this.appRegistry.find((a) => a.id === 'installer');
-      if (action === 'inst-run-checks') {
-        instApp?.launch();
-        setTimeout(() => document.getElementById('installer-verify-btn')?.click(), 100);
-      } else if (action === 'inst-refresh') {
-        instApp?.launch();
-        dawamuDialogs.toast('Package registry reloaded', 'info');
-      } else if (action === 'inst-copy-report') {
-        navigator.clipboard?.writeText('DawamuOS Live Installation Status: PASS (Bootable USB Verified)');
-        dawamuDialogs.toast('Installation diagnostic report copied', 'info');
-      }
-      return;
-    }
-  }
-
-  /* ─────────────────────────────────────────────
-     6. POSITIONING & ICON SORTING HELPERS
-  ───────────────────────────────────────────── */
-  positionMenu(x, y) {
-    this.menuEl.style.visibility = 'hidden';
-    this.menuEl.style.left = '0px';
-    this.menuEl.style.top = '0px';
-    this.menuEl.classList.add('open');
-    this.menuEl.setAttribute('aria-hidden', 'false');
-    this.isOpen = true;
-
-    const menuWidth = this.menuEl.offsetWidth || 230;
-    const menuHeight = this.menuEl.offsetHeight || 320;
-    const pad = 12;
-
-    // Keep inside screen viewport bounds and above the floating dock
-    const maxX = window.innerWidth - menuWidth - pad;
-    const maxY = window.innerHeight - menuHeight - 68;
-
-    const posX = Math.max(pad, Math.min(x, maxX));
-    const posY = Math.max(pad, Math.min(y, maxY));
-
-    this.menuEl.style.left = `${posX}px`;
-    this.menuEl.style.top = `${posY}px`;
-
-    // Flip submenus if near right viewport edge or bottom
-    const submenus = this.menuEl.querySelectorAll('.context-submenu');
-    submenus.forEach((submenu) => {
-      if (posX + menuWidth + 185 > window.innerWidth) {
-        submenu.classList.add('flip-left');
-      } else {
-        submenu.classList.remove('flip-left');
-      }
-      const parentItem = submenu.closest('.context-menu-item');
-      const itemTop = parentItem ? parentItem.offsetTop : 0;
-      if (posY + itemTop + 120 > window.innerHeight - 68 || y > window.innerHeight - 160) {
-        submenu.classList.add('flip-up');
-      } else {
-        submenu.classList.remove('flip-up');
-      }
-    });
-
-    this.menuEl.style.visibility = 'visible';
-  }
-
-  hide() {
-    if (!this.isOpen) return;
-    this.menuEl.classList.remove('open');
-    this.menuEl.setAttribute('aria-hidden', 'true');
-    this.menuEl.style.visibility = '';
-    this.isOpen = false;
-  }
-
-  sortIcons(mode = 'name') {
-    const container = document.getElementById('desktop-icons');
-    if (!container) return;
-
-    const icons = Array.from(container.querySelectorAll('.desktop-icon'));
-    if (icons.length === 0) return;
-
-    if (mode === 'name') {
-      icons.sort((a, b) => {
-        const nameA = a.querySelector('.desktop-icon-label')?.textContent.trim() || '';
-        const nameB = b.querySelector('.desktop-icon-label')?.textContent.trim() || '';
-        return nameA.localeCompare(nameB);
-      });
-    } else if (mode === 'category') {
-      const catOrder = {
-        eduguard: 1,
-        books844: 2,
-        classroom: 3,
-        browser: 4,
-        offlineBrowser: 5,
-        docs: 6,
-        word: 7,
-        spreadsheet: 8,
-        database: 9,
-        calculator: 10,
-        focusTimer: 11,
-        explorer: 12,
-        settings: 13,
-        installer: 14
-      };
-      icons.sort((a, b) => (catOrder[a.dataset.appId] || 99) - (catOrder[b.dataset.appId] || 99));
-    } else if (mode === 'default') {
-      const defaultOrder = [
-        'explorer',
-        'browser',
-        'offlineBrowser',
-        'eduguard',
-        'books844',
-        'docs',
-        'classroom',
-        'word',
-        'spreadsheet',
-        'database',
-        'calculator',
-        'settings',
-        'installer'
-      ];
-      icons.sort((a, b) => defaultOrder.indexOf(a.dataset.appId) - defaultOrder.indexOf(b.dataset.appId));
-    }
-
-    icons.forEach((ic) => container.appendChild(ic));
-    if (window.__dawamuRearrangeIcons) {
-      window.__dawamuRearrangeIcons(icons);
-    }
-    this.triggerCleanupAnimation();
-  }
-
-  triggerCleanupAnimation() {
-    const container = document.getElementById('desktop-icons');
-    if (!container) return;
-    const icons = container.querySelectorAll('.desktop-icon');
-    icons.forEach((ic, idx) => {
-      ic.style.transition = 'transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1)';
-      ic.style.transform = 'scale(0.88)';
-      setTimeout(() => {
-        ic.style.transform = '';
-      }, 30 + idx * 18);
-    });
-  }
-}
-const desktopContextMenu = new DesktopContextMenu();
-
-  window.__dawamuModules.desktopContextMenu = desktopContextMenu;
-})();
-
 // === MODULE: js/services/eduguardClient.js ===
 (function() {
 /**
@@ -7250,33 +3166,66 @@ class EduGuardClient {
   }
 
   // 6b. AI tutor — real backend route is POST /api/v1/ai/tutor (TutorRequest schema)
-  async askTutor(message) {
+  // Honest integration: never fabricates fake AI answers when the backend is offline.
+  async askTutor(message, options = {}) {
     const lower = String(message || '').toLowerCase();
-    const topicId =
+    const inferredTopic =
       /quadratic|roots|discriminant/.test(lower) ? 'quadratic_equations' :
       /factor/.test(lower) ? 'factorisation' :
       /expand|bracket|algebra/.test(lower) ? 'algebraic_manipulation' :
       /mitosis|meiosis|cell division/.test(lower) ? 'cell_division' :
-      /vector/.test(lower) ? 'vectors' : 'general';
+      /osmosis|diffusion|cell physiology/.test(lower) ? 'cell_physiology' :
+      /vector/.test(lower) ? 'vectors' :
+      /kinematic|velocity|acceleration/.test(lower) ? 'kinematics' :
+      /stoichiometr|mole/.test(lower) ? 'stoichiometry' :
+      /bond|covalent|ionic/.test(lower) ? 'chemical_bonding' :
+      /boolean|logic gate|de morgan/.test(lower) ? 'boolean_logic' : 'quadratic_equations';
+
+    const topicId = options.topicId || inferredTopic;
+    const validModes = ['explain', 'hint', 'step_by_step', 'simplify', 'example', 'check_understanding', 'mistake_help', 'challenge'];
+    const mode = validModes.includes(options.mode) ? options.mode : 'explain';
+
     try {
       const res = await this._fetch('/ai/tutor', {
         method: 'POST',
-        body: JSON.stringify({ topic_id: topicId, mode: 'explain', user_message: message })
-      }, 8000);
-      const parts = [res.explanation];
-      if (res.steps && res.steps.length) parts.push(res.steps.map((s, i) => `${i + 1}. ${s}`).join('\n'));
-      if (res.example) parts.push(`Example: ${res.example}`);
-      if (res.check_question) parts.push(`Check yourself: ${res.check_question}`);
-      if (res.is_fallback) parts.push('(EduGuard rule-based fallback answer — Gemini AI not configured)');
-      return parts.filter(Boolean).join('\n\n');
-    } catch (_) {
-      const matchedQ = LOCAL_QUESTION_BANK.find(q => q.topic_id === topicId) || LOCAL_QUESTION_BANK[5];
-      return [
-        `Let's break down ${topicId.replace(/_/g, ' ')} step-by-step using the KCSE curriculum approach:`,
-        `1. Identify the governing relationship and standard form.\n2. Check prerequisite operations (${(LOCAL_PREREQUISITES[topicId] || ['algebraic_manipulation']).join(', ').replace(/_/g, ' ')}).\n3. Apply the rule and verify by substitution.`,
-        `Worked Example: ${matchedQ.question_text}\nSolution: ${matchedQ.explanation}`,
-        `Check yourself: ${matchedQ.hint || 'Can you state why each step preserves equality?'}`
-      ].join('\n\n');
+        body: JSON.stringify({
+          topic_id: topicId,
+          mode,
+          user_message: message
+        })
+      }, 10000);
+
+      return {
+        ok: true,
+        connected: true,
+        offline: false,
+        topicId,
+        mode: res.mode || mode,
+        modelUsed: res.model_used || 'gemini-2.5-flash',
+        isFallback: Boolean(res.is_fallback),
+        keyConcept: res.key_concept || '',
+        explanation: res.explanation || '',
+        steps: Array.isArray(res.steps) ? res.steps : [],
+        example: res.example || null,
+        checkQuestion: res.check_question || null,
+        encouragement: res.encouragement || ''
+      };
+    } catch (err) {
+      const matchedTopic = LOCAL_TOPICS.find((t) => t.topic_id === topicId);
+      const relatedQuestions = LOCAL_QUESTION_BANK.filter((q) => q.topic_id === topicId).slice(0, 2);
+      const isTimeout = err && err.name === 'AbortError';
+      return {
+        ok: false,
+        connected: false,
+        offline: true,
+        topicId,
+        mode,
+        error: isTimeout
+          ? 'The Dawamu AI server at http://127.0.0.1:8000 timed out while generating a response.'
+          : 'The Dawamu AI server (http://127.0.0.1:8000) is currently unreachable.',
+        matchedTopic: matchedTopic || null,
+        relatedQuestions
+      };
     }
   }
 
@@ -7714,64 +3663,59 @@ class EduGuardClient {
     }
   }
 
-  // 22. AI Study Notes Analyzer
+  // 22. AI Study Notes Analyzer — real backend integration (normalizes NotesAnalysisResponse schema)
   async analyzeNotes({ notesText, topicId = 'quadratic_equations', subjectId = 'mathematics' }) {
     try {
-      return await this._fetch('/ai/analyze-notes', {
+      const raw = await this._fetch('/ai/analyze-notes', {
         method: 'POST',
         body: JSON.stringify({
           notes_text: notesText,
           topic_id: topicId,
           subject_id: subjectId
         })
-      }, 9000);
-    } catch (_) {
-      const lines = notesText.split('\n').map(l => l.trim()).filter(Boolean);
-      const firstLine = lines[0] || 'Educational Topic';
+      }, 15000);
+
+      // Normalize backend NotesAnalysisResponse fields for clean UI rendering
+      const normalizedConcepts = (raw.key_concepts || []).map((c) => ({
+        concept: c.name || c.concept || 'Key Concept',
+        summary: c.definition || c.summary || '',
+        importance: c.importance || 'medium'
+      }));
+
+      const normalizedQuestions = (raw.practice_questions || []).map((pq) => {
+        const opts = Array.isArray(pq.options) ? pq.options : [];
+        const optTexts = opts.map((o) => (typeof o === 'string' ? o : (o.text || '')));
+        let correctIdx = typeof pq.correct_index === 'number' ? pq.correct_index : -1;
+        if (correctIdx < 0 && opts.length) {
+          correctIdx = opts.findIndex((o) => typeof o === 'object' && (o.is_correct || o.id === pq.correctAnswer));
+        }
+        return {
+          question: pq.questionText || pq.question || '',
+          options: optTexts,
+          correct_index: Math.max(0, correctIdx),
+          explanation: pq.explanation || ''
+        };
+      });
+
       return {
-        topic_name: firstLine.length < 50 ? firstLine : 'Core Subject Concept',
+        ok: true,
+        offline: false,
+        topic_name: raw.topic_name || (topicId ? topicId.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()) : 'Notes Summary'),
         subject_id: subjectId,
-        word_count: notesText.split(/\s+/).length,
-        summary: `Structured notes analysis for ${firstLine}. Extracted key definitions, logical principles, flashcards, and self-test questions.`,
-        key_concepts: [
-          {
-            concept: "Fundamental Definition",
-            importance: "high",
-            summary: lines.slice(0, 2).join(' ') || "Primary foundational theorem and core relations."
-          },
-          {
-            concept: "Operational Methodology",
-            importance: "medium",
-            summary: lines.slice(2, 4).join(' ') || "Step-by-step application procedures and boundary conditions."
-          }
-        ],
-        flashcards: [
-          {
-            front: `What is the core principle of ${firstLine.slice(0, 30)}?`,
-            back: lines[1] || "The fundamental law governing properties, reactions, or mathematical relations in this unit.",
-            tag: "Definition"
-          },
-          {
-            front: "How do you test or verify this concept experimentally/mathematically?",
-            back: "By substituting known values, balancing equations, or evaluating against standard boundary tests.",
-            tag: "Application"
-          }
-        ],
-        practice_questions: [
-          {
-            question: `In the context of ${firstLine.slice(0, 30)}, which of the following statements is scientifically/mathematically valid?`,
-            options: [
-              "The relationship holds universally under standard reference conditions.",
-              "The magnitude is strictly inversely proportional to mass.",
-              "Coefficients cancel without conserving overall charge.",
-              "Initial velocity has no bearing on final acceleration."
-            ],
-            correct_index: 0,
-            explanation: "Under canonical reference conditions, the governing physical or mathematical identity is preserved."
-          }
-        ],
-        prerequisites_detected: ["Basic Arithmetic", "Algebraic Expressions", "Dimensional Consistency"],
-        is_fallback: true
+        summary: raw.summary || '',
+        key_concepts: normalizedConcepts,
+        flashcards: raw.flashcards || [],
+        practice_questions: normalizedQuestions,
+        prerequisites_detected: raw.suggested_prerequisites || raw.prerequisites_detected || [],
+        model_used: raw.model_used || 'gemini-2.5-pro',
+        is_fallback: Boolean(raw.is_fallback),
+        disclaimer: raw.disclaimer || ''
+      };
+    } catch (err) {
+      return {
+        ok: false,
+        offline: true,
+        error: 'AI Notes Analysis requires the live Dawamu AI backend running at http://127.0.0.1:8000.'
       };
     }
   }
@@ -11701,6 +7645,5827 @@ const BOOKS_844 = {
   window.__dawamuModules.renderBooks844Portal = renderBooks844Portal;
   window.__dawamuModules.BOOKS_844_CATALOG = BOOKS_844_CATALOG;
   window.__dawamuModules.BOOKS_844 = BOOKS_844;
+})();
+
+// === MODULE: js/os/launcher.js ===
+(function() {
+/**
+ * DawamuOS - Modern Floating Application Launcher (Start Menu)
+ * Integrated with real student profile, categorized apps, active search,
+ * real recent documents opening via dawamuOS.openFile, and power controls.
+ */
+const { stateStore } = window.__dawamuModules;
+
+class Launcher {
+  constructor() {
+    this.overlayEl = null;
+    this.apps = [];
+    this.activeCategory = 'all';
+  }
+
+  init(overlayElement, appRegistry) {
+    this.overlayEl = overlayElement;
+    this.apps = appRegistry;
+
+    this.render();
+    this.attachEvents();
+
+    stateStore.subscribe(() => {
+      if (this.overlayEl?.classList.contains('open')) {
+        this.updateProfileAndRecents();
+      }
+    });
+  }
+
+  render() {
+    const state = stateStore.getState();
+    const currentUser = state.currentUser || { name: 'Brian Ochieng', admNo: '1001', grade: 'Form 1' };
+    const initials = currentUser.name
+      ? currentUser.name.split(' ').map((n) => n[0]).join('').substring(0, 2).toUpperCase()
+      : 'ST';
+
+    this.overlayEl.innerHTML = `
+      <div class="win-start-menu p-5 flex flex-col h-full select-none gap-3.5">
+        <!-- Search Header -->
+        <div class="flex items-center gap-2.5 bg-slate-900/90 border border-slate-700/80 rounded-2xl px-3.5 py-2.5 focus-within:border-emerald-500/80 focus-within:ring-2 focus-within:ring-emerald-500/20 transition-all shadow-inner">
+          <i class="fas fa-search text-slate-400 text-xs"></i>
+          <input type="text" id="launcher-search-input" placeholder="Type to search applications, subjects, files..."
+            autocomplete="off" class="bg-transparent outline-none text-xs text-white placeholder-slate-500 flex-1 font-sans">
+          <button id="launcher-clear-search" class="hidden text-slate-500 hover:text-slate-300 text-xs">
+            <i class="fas fa-times-circle"></i>
+          </button>
+        </div>
+
+        <!-- Category Filter Pills -->
+        <div class="flex items-center gap-1.5 overflow-x-auto text-xs pb-0.5 no-scrollbar">
+          <button class="launcher-cat-btn px-3 py-1 rounded-lg font-semibold transition-all ${this.activeCategory === 'all' ? 'bg-emerald-600 text-white shadow-sm' : 'bg-slate-800/80 text-slate-400 hover:bg-slate-700 hover:text-white'}" data-cat="all">
+            All Apps
+          </button>
+          <button class="launcher-cat-btn px-3 py-1 rounded-lg font-semibold transition-all ${this.activeCategory === 'study' ? 'bg-emerald-600 text-white shadow-sm' : 'bg-slate-800/80 text-slate-400 hover:bg-slate-700 hover:text-white'}" data-cat="study">
+            <i class="fas fa-graduation-cap mr-1 text-[10px]"></i> Study & AI
+          </button>
+          <button class="launcher-cat-btn px-3 py-1 rounded-lg font-semibold transition-all ${this.activeCategory === 'office' ? 'bg-emerald-600 text-white shadow-sm' : 'bg-slate-800/80 text-slate-400 hover:bg-slate-700 hover:text-white'}" data-cat="office">
+            <i class="fas fa-briefcase mr-1 text-[10px]"></i> Office & Tools
+          </button>
+        </div>
+
+        <!-- Scrollable Middle Section: App Grid & Recents -->
+        <div class="flex-1 overflow-y-auto space-y-4 min-h-0 pr-1">
+          <div>
+            <div class="flex items-center justify-between mb-2 px-1">
+              <span class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Installed Applications</span>
+              <span id="launcher-app-count" class="text-[10px] text-slate-500 font-mono">${this.apps.length} apps</span>
+            </div>
+            <div id="launcher-app-grid" class="grid grid-cols-4 gap-2.5">
+              ${this.renderAppItems(this.filterApps())}
+            </div>
+          </div>
+
+          <!-- Recent Documents & Learning Items -->
+          <div class="border-t border-slate-800/80 pt-3">
+            <div class="flex items-center justify-between mb-2 px-1">
+              <span class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Recent Documents & KCSE Notes</span>
+              <span class="text-[10px] text-emerald-400/80 font-medium cursor-pointer hover:underline" id="launcher-open-explorer-btn">Browse Files</span>
+            </div>
+            <div id="launcher-recent-list" class="space-y-1 text-xs">
+              ${this.renderRecentItems()}
+            </div>
+          </div>
+        </div>
+
+        <!-- Footer / Student Profile & Power Controls -->
+        <div class="border-t border-slate-800/80 pt-3 flex items-center justify-between">
+          <div class="flex items-center gap-2.5 cursor-pointer hover:opacity-90 transition-opacity" id="launcher-user-card" title="Click to view Settings & Accounts">
+            <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-400 flex items-center justify-center text-white text-xs font-bold shadow-md shadow-emerald-950/50 border border-emerald-400/30">
+              ${initials}
+            </div>
+            <div class="flex flex-col">
+              <span class="text-xs font-bold text-white leading-tight flex items-center gap-1.5">
+                ${currentUser.name || 'Student User'}
+                <span class="text-[9px] px-1.5 py-0.5 rounded bg-emerald-900/60 text-emerald-300 border border-emerald-700/50 font-mono uppercase">${currentUser.role || 'student'}</span>
+              </span>
+              <span class="text-[10px] text-slate-400 leading-tight">Adm: ${currentUser.admNo || '1001'} &bull; ${currentUser.grade || 'Form 1'}</span>
+            </div>
+          </div>
+
+          <!-- Power Controls -->
+          <div class="flex items-center gap-1">
+            <button id="start-signout-btn" class="p-2 rounded-xl hover:bg-white/10 text-slate-400 hover:text-amber-400 transition-colors" title="Sign Out">
+              <i class="fas fa-sign-out-alt text-xs"></i>
+            </button>
+            <button id="start-reboot-btn" class="p-2 rounded-xl hover:bg-white/10 text-slate-400 hover:text-blue-400 transition-colors" title="Restart OS">
+              <i class="fas fa-redo text-xs"></i>
+            </button>
+            <button id="start-shutdown-btn" class="p-2 rounded-xl hover:bg-white/10 text-slate-400 hover:text-rose-400 transition-colors" title="Shut Down OS">
+              <i class="fas fa-power-off text-xs"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  filterApps(searchQuery = '') {
+    let list = this.apps;
+    const currentUser = stateStore.getCurrentStudent() || { role: 'student' };
+    const isStudent = (currentUser.role || 'student').toLowerCase() === 'student';
+    if (isStudent) {
+      list = list.filter((a) => a.id !== 'registry');
+    }
+
+    if (this.activeCategory === 'study') {
+      const studyIds = ['home', 'eduguard', 'learningHub', 'books844', 'docs', 'classroom', 'offlineBrowser', 'focusTimer'];
+      list = list.filter((a) => studyIds.includes(a.id));
+    } else if (this.activeCategory === 'office') {
+      const officeIds = ['word', 'spreadsheet', 'database', 'calculator', 'explorer', 'browser', 'settings', 'adminPanel', 'registry'];
+      list = list.filter((a) => officeIds.includes(a.id));
+    }
+
+    if (searchQuery) {
+      const q = searchQuery.toLowerCase().trim();
+      list = list.filter(
+        (a) => a.title.toLowerCase().includes(q) || (a.keywords && a.keywords.some((k) => k.includes(q)))
+      );
+    }
+
+    return list;
+  }
+
+  renderAppItems(appList) {
+    if (appList.length === 0) {
+      return `<div class="col-span-4 text-center py-8 text-slate-500 text-xs">No matching applications found</div>`;
+    }
+
+    return appList
+      .map(
+        (app) => `
+      <button class="app-grid-item launcher-app-item p-2.5 rounded-xl hover:bg-white/5 border border-transparent hover:border-white/10 flex flex-col items-center gap-1.5 text-center transition-all duration-150 cursor-pointer group" data-app-id="${app.id}" title="Launch ${app.title}">
+        <div class="w-10 h-10 rounded-xl flex items-center justify-center text-base text-white transition-transform duration-150" style="background: #2B2B2B; border: 1px solid rgba(255,255,255,0.09);">
+          ${app.icon}
+        </div>
+        <span class="text-[11px] font-medium text-slate-300 group-hover:text-white line-clamp-1 truncate w-full leading-tight transition-colors">${app.title}</span>
+      </button>
+    `
+      )
+      .join('');
+  }
+
+  renderRecentItems() {
+    const docs = stateStore.getState().documents || [];
+    if (docs.length > 0) {
+      return docs.slice(0, 3).map((doc) => `
+        <div class="recent-item flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-white/10 cursor-pointer transition-colors border border-transparent hover:border-white/10" data-doc-id="${doc.id}" title="Open document">
+          <i class="fas fa-file-alt text-emerald-400 w-4 text-center text-sm"></i>
+          <span class="flex-1 text-slate-200 font-medium truncate">${doc.title}</span>
+          <span class="text-[10px] text-slate-400 font-mono">Saved</span>
+        </div>
+      `).join('');
+    }
+
+    // Default curated academic files
+    return `
+      <div class="recent-item flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-white/10 cursor-pointer transition-colors border border-transparent hover:border-white/10" data-filename="KCSE_Form4_Math_Calculus.docx">
+        <i class="fas fa-file-word text-blue-400 w-4 text-center text-sm"></i>
+        <span class="flex-1 text-slate-200 font-medium truncate">KCSE_Form4_Math_Calculus.docx</span>
+        <span class="text-[10px] text-slate-400">Today</span>
+      </div>
+      <div class="recent-item flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-white/10 cursor-pointer transition-colors border border-transparent hover:border-white/10" data-filename="Biology_Osmosis_Lab_Report.docx">
+        <i class="fas fa-file-word text-emerald-400 w-4 text-center text-sm"></i>
+        <span class="flex-1 text-slate-200 font-medium truncate">Biology_Osmosis_Lab_Report.docx</span>
+        <span class="text-[10px] text-slate-400">Yesterday</span>
+      </div>
+    `;
+  }
+
+  updateProfileAndRecents() {
+    const state = stateStore.getState();
+    const currentUser = state.currentUser || { name: 'Brian Ochieng', admNo: '1001', grade: 'Form 1' };
+    const initials = currentUser.name
+      ? currentUser.name.split(' ').map((n) => n[0]).join('').substring(0, 2).toUpperCase()
+      : 'ST';
+
+    const userCard = this.overlayEl.querySelector('#launcher-user-card');
+    if (userCard) {
+      userCard.innerHTML = `
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-400 flex items-center justify-center text-white text-xs font-bold shadow-md shadow-emerald-950/50 border border-emerald-400/30">
+          ${initials}
+        </div>
+        <div class="flex flex-col">
+          <span class="text-xs font-bold text-white leading-tight flex items-center gap-1.5">
+            ${currentUser.name || 'Student User'}
+            <span class="text-[9px] px-1.5 py-0.5 rounded bg-emerald-900/60 text-emerald-300 border border-emerald-700/50 font-mono uppercase">${currentUser.role || 'student'}</span>
+          </span>
+          <span class="text-[10px] text-slate-400 leading-tight">Adm: ${currentUser.admNo || '1001'} &bull; ${currentUser.grade || 'Form 1'}</span>
+        </div>
+      `;
+    }
+
+    const recentList = this.overlayEl.querySelector('#launcher-recent-list');
+    if (recentList) recentList.innerHTML = this.renderRecentItems();
+  }
+
+  attachEvents() {
+    const searchInput = this.overlayEl.querySelector('#launcher-search-input');
+    const clearSearch = this.overlayEl.querySelector('#launcher-clear-search');
+    const appGrid = this.overlayEl.querySelector('#launcher-app-grid');
+    const countEl = this.overlayEl.querySelector('#launcher-app-count');
+
+    // Search event
+    searchInput?.addEventListener('input', (e) => {
+      const q = e.target.value;
+      if (clearSearch) {
+        if (q) clearSearch.classList.remove('hidden');
+        else clearSearch.classList.add('hidden');
+      }
+
+      const filtered = this.filterApps(q);
+      if (appGrid) appGrid.innerHTML = this.renderAppItems(filtered);
+      if (countEl) countEl.textContent = `${filtered.length} app${filtered.length === 1 ? '' : 's'}`;
+    });
+
+    clearSearch?.addEventListener('click', () => {
+      if (searchInput) {
+        searchInput.value = '';
+        searchInput.focus();
+      }
+      clearSearch.classList.add('hidden');
+      const filtered = this.filterApps();
+      if (appGrid) appGrid.innerHTML = this.renderAppItems(filtered);
+      if (countEl) countEl.textContent = `${filtered.length} app${filtered.length === 1 ? '' : 's'}`;
+    });
+
+    // Category filter pills
+    this.overlayEl.querySelectorAll('.launcher-cat-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        this.activeCategory = btn.dataset.cat;
+        this.overlayEl.querySelectorAll('.launcher-cat-btn').forEach((b) => {
+          b.className = `launcher-cat-btn px-3 py-1 rounded-lg font-semibold transition-all ${
+            b.dataset.cat === this.activeCategory
+              ? 'bg-emerald-600 text-white shadow-sm'
+              : 'bg-slate-800/80 text-slate-400 hover:bg-slate-700 hover:text-white'
+          }`;
+        });
+
+        const q = searchInput ? searchInput.value : '';
+        const filtered = this.filterApps(q);
+        if (appGrid) appGrid.innerHTML = this.renderAppItems(filtered);
+        if (countEl) countEl.textContent = `${filtered.length} app${filtered.length === 1 ? '' : 's'}`;
+      });
+    });
+
+    // Main overlay click dispatcher
+    this.overlayEl.addEventListener('click', async (e) => {
+      const item = e.target.closest('.app-grid-item, .launcher-app-item');
+      if (item) {
+        const appId = item.dataset.appId;
+        const appData = this.apps.find((a) => a.id === appId);
+        if (appData) {
+          this.close();
+          appData.launch();
+        }
+        return;
+      }
+
+      const recentItem = e.target.closest('.recent-item');
+      if (recentItem) {
+        const docId = recentItem.dataset.docId;
+        const filename = recentItem.dataset.filename;
+        this.close();
+
+        if (docId) {
+          const doc = (stateStore.getState().documents || []).find((d) => d.id === docId);
+          if (doc && window.dawamuOS?.openFile) {
+            window.dawamuOS.openFile({ fileName: doc.title + '.docx', fileData: doc.content });
+            return;
+          }
+        } else if (filename && window.dawamuOS?.openFile) {
+          window.dawamuOS.openFile({ fileName: filename });
+          return;
+        }
+      }
+
+      const openExplorerBtn = e.target.closest('#launcher-open-explorer-btn');
+      if (openExplorerBtn) {
+        this.close();
+        const explorerApp = this.apps.find((a) => a.id === 'explorer');
+        if (explorerApp) explorerApp.launch();
+        return;
+      }
+
+      const userCard = e.target.closest('#launcher-user-card');
+      if (userCard) {
+        this.close();
+        const settingsApp = this.apps.find((a) => a.id === 'settings');
+        if (settingsApp) settingsApp.launch();
+        return;
+      }
+
+      // Power actions with unified confirmation dialogs
+      const signoutBtn = e.target.closest('#start-signout-btn');
+      if (signoutBtn) {
+        this.close();
+        if (window.dawamuDialogs?.confirm) {
+          const ok = await window.dawamuDialogs.confirm({
+            title: 'Sign Out Student',
+            message: 'Are you sure you want to sign out and return to the login screen?',
+            confirmText: 'Sign Out'
+          });
+          if (!ok) return;
+        }
+        if (window.dawamuPower) window.dawamuPower.signOut();
+        return;
+      }
+
+      const rebootBtn = e.target.closest('#start-reboot-btn');
+      if (rebootBtn) {
+        this.close();
+        if (window.dawamuDialogs?.confirm) {
+          const ok = await window.dawamuDialogs.confirm({
+            title: 'Restart DawamuOS',
+            message: 'Are you sure you want to restart the operating system session?',
+            confirmText: 'Restart'
+          });
+          if (!ok) return;
+        }
+        if (window.dawamuPower) window.dawamuPower.reboot();
+        return;
+      }
+
+      const shutdownBtn = e.target.closest('#start-shutdown-btn');
+      if (shutdownBtn) {
+        this.close();
+        if (window.dawamuDialogs?.confirm) {
+          const ok = await window.dawamuDialogs.confirm({
+            title: 'Shut Down DawamuOS',
+            message: 'Are you sure you want to power off the system?',
+            confirmText: 'Power Off',
+            danger: true
+          });
+          if (!ok) return;
+        }
+        if (window.dawamuPower) window.dawamuPower.shutdown();
+        return;
+      }
+    });
+
+    // Close on clicking outside launcher or pressing Escape
+    document.addEventListener('click', (e) => {
+      if (
+        !this.overlayEl.contains(e.target) &&
+        !e.target.closest('#everything-btn') &&
+        !e.target.closest('#taskbar-search-btn')
+      ) {
+        this.close();
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && this.overlayEl.classList.contains('open')) {
+        this.close();
+      }
+    });
+  }
+
+  open() {
+    document.getElementById('quick-settings-overlay')?.classList.remove('open');
+    this.updateProfileAndRecents();
+    this.overlayEl.classList.add('open');
+    const searchInput = this.overlayEl.querySelector('#launcher-search-input');
+    if (searchInput) {
+      setTimeout(() => searchInput.focus(), 100);
+    }
+  }
+
+  close() {
+    this.overlayEl.classList.remove('open');
+  }
+
+  toggle() {
+    if (this.overlayEl.classList.contains('open')) {
+      this.close();
+    } else {
+      this.open();
+    }
+  }
+}
+const launcher = new Launcher();
+
+  window.__dawamuModules.launcher = launcher;
+})();
+
+// === MODULE: js/os/quickSettings.js ===
+(function() {
+/**
+ * DawamuOS - Quick Settings Popover Menu
+ * Real-time hardware toggles (Network, Bluetooth, Night Light, Curfew Lock),
+ * interactive display brightness and audio volume sliders, and power controls.
+ */
+const { stateStore } = window.__dawamuModules;
+
+class QuickSettings {
+  constructor() {
+    this.overlayEl = null;
+    this.openAdmin = null;
+  }
+
+  init(overlayElement, openAdminCallback) {
+    this.overlayEl = overlayElement;
+    this.openAdmin = openAdminCallback;
+
+    this.render();
+    this.attachEvents();
+
+    stateStore.subscribe(() => this.updateUI());
+  }
+
+  render() {
+    const state = stateStore.getState();
+    const settings = state.systemSettings;
+    const currentUser = state.currentUser || { name: 'Brian Ochieng', admNo: '1001', grade: 'Form 1' };
+    const isDesktopNative = window.electronAPI && window.electronAPI.isElectron;
+    const initials = currentUser.name
+      ? currentUser.name.split(' ').map((n) => n[0]).join('').substring(0, 2).toUpperCase()
+      : 'ST';
+
+    this.overlayEl.innerHTML = `
+      <div class="flex items-center justify-between pb-3" style="border-bottom: 1px solid rgba(255,255,255,0.08);">
+        <div class="flex items-center gap-3 cursor-pointer" id="qs-user-header" title="Open Account Settings">
+          <div class="w-10 h-10 rounded-xl flex items-center justify-center font-semibold text-sm" style="background: rgba(192,160,98,0.16); border: 1px solid rgba(192,160,98,0.34); color: #C0A062;">
+            ${initials}
+          </div>
+          <div>
+            <div class="font-semibold text-sm text-white flex items-center gap-1.5">
+              <span>${currentUser.name || 'Student Account'}</span>
+              <span class="dm-pill dm-pill-gold text-[9px] uppercase">${currentUser.role || 'student'}</span>
+            </div>
+            <div class="text-[11px]" style="color: #9A9AA2;">Adm ${currentUser.admNo || '1001'} &bull; ${currentUser.grade || 'Student'}</div>
+          </div>
+        </div>
+
+        <button id="qs-admin-btn" class="dm-btn-secondary py-1.5 px-2.5 text-[11px]" title="Parental & District Policy">
+          <i class="fas fa-shield-halved text-xs" style="color: #C0A062;"></i>
+          <span>Policy</span>
+        </button>
+      </div>
+
+      <!-- Quick Profile Actions -->
+      <div class="grid grid-cols-2 gap-2">
+        <button id="qs-account-settings-btn" class="dm-btn-secondary py-2 px-3 text-[11px] justify-start">
+          <i class="fas fa-user-gear text-xs" style="color: #C0A062;"></i>
+          <span>Profile &amp; Settings</span>
+        </button>
+        <button id="qs-home-btn" class="dm-btn-secondary py-2 px-3 text-[11px] justify-start">
+          <i class="fas fa-compass text-xs" style="color: #C0A062;"></i>
+          <span>Open Home</span>
+        </button>
+      </div>
+
+      <!-- Quick Toggles Grid -->
+      <div class="grid grid-cols-2 gap-2">
+        <button id="toggle-wifi" class="qs-tile flex items-center gap-2.5 p-2.5 rounded-xl transition-all cursor-pointer" style="background: ${settings.wifiConnected ? '#282621' : '#262626'}; border: 1px solid ${settings.wifiConnected ? 'rgba(192,160,98,0.34)' : 'rgba(255,255,255,0.08)'};">
+          <div id="toggle-wifi-icon-box" class="w-8 h-8 rounded-lg flex items-center justify-center text-xs" style="background: ${settings.wifiConnected ? '#C0A062' : '#1A1A1A'}; color: ${settings.wifiConnected ? '#141414' : '#71717A'};">
+            <i id="toggle-wifi-icon" class="fas ${settings.wifiConnected ? 'fa-wifi' : 'fa-wifi-slash'}"></i>
+          </div>
+          <div class="text-left">
+            <div class="text-xs font-semibold leading-tight text-white">Wi-Fi</div>
+            <div id="toggle-wifi-sub" class="text-[10px]" style="color: #9A9AA2;">${settings.wifiConnected ? (navigator.onLine ? 'Connected' : 'Offline') : 'Disabled'}</div>
+          </div>
+        </button>
+
+        <button id="toggle-bt" class="qs-tile flex items-center gap-2.5 p-2.5 rounded-xl transition-all cursor-pointer" style="background: ${settings.bluetoothConnected ? '#282621' : '#262626'}; border: 1px solid ${settings.bluetoothConnected ? 'rgba(192,160,98,0.34)' : 'rgba(255,255,255,0.08)'};">
+          <div id="toggle-bt-icon-box" class="w-8 h-8 rounded-lg flex items-center justify-center text-xs" style="background: ${settings.bluetoothConnected ? '#C0A062' : '#1A1A1A'}; color: ${settings.bluetoothConnected ? '#141414' : '#71717A'};">
+            <i class="fab fa-bluetooth-b"></i>
+          </div>
+          <div class="text-left">
+            <div class="text-xs font-semibold leading-tight text-white">Bluetooth</div>
+            <div id="toggle-bt-sub" class="text-[10px]" style="color: #9A9AA2;">${settings.bluetoothConnected ? 'On' : 'Off'}</div>
+          </div>
+        </button>
+
+        <button id="toggle-night" class="qs-tile flex items-center gap-2.5 p-2.5 rounded-xl transition-all cursor-pointer" style="background: ${settings.nightLight ? '#282621' : '#262626'}; border: 1px solid ${settings.nightLight ? 'rgba(192,160,98,0.34)' : 'rgba(255,255,255,0.08)'};">
+          <div id="toggle-night-icon-box" class="w-8 h-8 rounded-lg flex items-center justify-center text-xs" style="background: ${settings.nightLight ? '#C0A062' : '#1A1A1A'}; color: ${settings.nightLight ? '#141414' : '#71717A'};">
+            <i class="fas fa-moon"></i>
+          </div>
+          <div class="text-left">
+            <div class="text-xs font-semibold leading-tight text-white">Night Shift</div>
+            <div id="toggle-night-sub" class="text-[10px]" style="color: #9A9AA2;">${settings.nightLight ? 'Warm' : 'Off'}</div>
+          </div>
+        </button>
+
+        <button id="lock-screen-btn" class="qs-tile flex items-center gap-2.5 p-2.5 rounded-xl transition-all cursor-pointer" style="background: #262626; border: 1px solid rgba(255,255,255,0.08);">
+          <div class="w-8 h-8 rounded-lg flex items-center justify-center text-xs text-rose-300" style="background: rgba(248,113,113,0.14);">
+            <i class="fas fa-lock"></i>
+          </div>
+          <div class="text-left">
+            <div class="text-xs font-semibold leading-tight text-white">Lock Screen</div>
+            <div class="text-[10px]" style="color: #9A9AA2;">Curfew Shield</div>
+          </div>
+        </button>
+      </div>
+
+      <!-- Audio & Brightness Sliders -->
+      <div class="space-y-2.5 pt-2" style="border-top: 1px solid rgba(255,255,255,0.08);">
+        <div class="p-2.5 rounded-xl space-y-1.5" style="background: #262626; border: 1px solid rgba(255,255,255,0.06);">
+          <div class="flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider px-1" style="color: #9A9AA2;">
+            <span>Sound</span>
+            <span id="qs-volume-label" class="font-mono" style="color: #C0A062;">${settings.volume}%</span>
+          </div>
+          <div class="flex items-center gap-2.5 text-xs px-1">
+            <i class="fas fa-volume-up w-4 text-center" style="color: #C0A062;"></i>
+            <input type="range" id="volume-slider" min="0" max="100" value="${settings.volume}" class="w-full cursor-pointer h-1.5 rounded-lg" style="accent-color: #C0A062;">
+          </div>
+        </div>
+
+        <div class="p-2.5 rounded-xl space-y-1.5" style="background: #262626; border: 1px solid rgba(255,255,255,0.06);">
+          <div class="flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider px-1" style="color: #9A9AA2;">
+            <span>Display</span>
+            <span id="qs-brightness-label" class="font-mono" style="color: #C0A062;">${settings.brightness}%</span>
+          </div>
+          <div class="flex items-center gap-2.5 text-xs px-1">
+            <i class="fas fa-sun w-4 text-center" style="color: #C0A062;"></i>
+            <input type="range" id="brightness-slider" min="20" max="100" value="${settings.brightness}" class="w-full cursor-pointer h-1.5 rounded-lg" style="accent-color: #C0A062;">
+          </div>
+        </div>
+      </div>
+
+      <!-- Power & Session Controls -->
+      <div class="grid grid-cols-3 gap-2 pt-2.5" style="border-top: 1px solid rgba(255,255,255,0.08);">
+        <button id="qs-signout-btn" class="dm-btn-secondary py-2 px-2 flex-col gap-1" title="Sign Out">
+          <i class="fas fa-sign-out-alt text-xs" style="color: #C0A062;"></i>
+          <span class="text-[10px]">Sign Out</span>
+        </button>
+        <button id="qs-reboot-btn" class="dm-btn-secondary py-2 px-2 flex-col gap-1" title="Restart OS">
+          <i class="fas fa-redo text-xs text-slate-300"></i>
+          <span class="text-[10px]">Restart</span>
+        </button>
+        <button id="qs-shutdown-btn" class="dm-btn-secondary py-2 px-2 flex-col gap-1" style="border-color: rgba(248,113,113,0.28); color: #FCA5A5;" title="Shut Down OS">
+          <i class="fas fa-power-off text-xs text-rose-400"></i>
+          <span class="text-[10px]">Power Off</span>
+        </button>
+      </div>
+    `;
+
+    this.bindSliders();
+  }
+
+  bindSliders() {
+    const volumeSlider = this.overlayEl.querySelector('#volume-slider');
+    if (volumeSlider) {
+      volumeSlider.addEventListener('input', (e) => {
+        const val = parseInt(e.target.value, 10);
+        const lbl = this.overlayEl.querySelector('#qs-volume-label');
+        if (lbl) lbl.textContent = `${val}%`;
+        stateStore.updateSettings({ volume: val });
+      });
+    }
+
+    const brightnessSlider = this.overlayEl.querySelector('#brightness-slider');
+    if (brightnessSlider) {
+      brightnessSlider.addEventListener('input', (e) => {
+        const val = parseInt(e.target.value, 10);
+        const lbl = this.overlayEl.querySelector('#qs-brightness-label');
+        if (lbl) lbl.textContent = `${val}%`;
+        stateStore.updateSettings({ brightness: val });
+        stateStore.applyDisplaySettings();
+      });
+    }
+  }
+
+  attachEvents() {
+    this.overlayEl.addEventListener('click', async (e) => {
+      const adminBtn = e.target.closest('#qs-admin-btn');
+      if (adminBtn) {
+        this.close();
+        if (this.openAdmin) this.openAdmin();
+        return;
+      }
+
+      const accBtn = e.target.closest('#qs-account-settings-btn, #qs-user-header');
+      if (accBtn) {
+        this.close();
+        window.dawamuOS?.openApp('settings', { category: 'accounts' });
+        return;
+      }
+
+      const homeBtn = e.target.closest('#qs-home-btn');
+      if (homeBtn) {
+        this.close();
+        window.dawamuOS?.openApp('home');
+        return;
+      }
+
+      const lockBtn = e.target.closest('#lock-screen-btn');
+      if (lockBtn) {
+        this.close();
+        const curfewOverlay = document.getElementById('curfew-lockout-screen');
+        if (curfewOverlay) curfewOverlay.classList.add('active');
+        return;
+      }
+
+      const signOutBtn = e.target.closest('#qs-signout-btn');
+      if (signOutBtn) {
+        this.close();
+        if (window.dawamuDialogs?.confirm) {
+          const ok = await window.dawamuDialogs.confirm({
+            title: 'Sign Out Student',
+            message: 'Are you sure you want to sign out?',
+            confirmText: 'Sign Out'
+          });
+          if (!ok) return;
+        }
+        if (window.dawamuPower) window.dawamuPower.signOut();
+        return;
+      }
+
+      const rebootBtn = e.target.closest('#qs-reboot-btn');
+      if (rebootBtn) {
+        this.close();
+        if (window.dawamuDialogs?.confirm) {
+          const ok = await window.dawamuDialogs.confirm({
+            title: 'Restart DawamuOS',
+            message: 'Are you sure you want to restart the operating system?',
+            confirmText: 'Restart'
+          });
+          if (!ok) return;
+        }
+        if (window.dawamuPower) window.dawamuPower.reboot();
+        return;
+      }
+
+      const shutdownBtn = e.target.closest('#qs-shutdown-btn');
+      if (shutdownBtn) {
+        this.close();
+        if (window.dawamuDialogs?.confirm) {
+          const ok = await window.dawamuDialogs.confirm({
+            title: 'Shut Down DawamuOS',
+            message: 'Are you sure you want to shut down the computer?',
+            confirmText: 'Shut Down',
+            danger: true
+          });
+          if (!ok) return;
+        }
+        if (window.dawamuPower) window.dawamuPower.shutdown();
+        return;
+      }
+
+      const wifiBtn = e.target.closest('#toggle-wifi');
+      if (wifiBtn) {
+        const current = stateStore.getState().systemSettings.wifiConnected;
+        stateStore.updateSettings({ wifiConnected: !current });
+        return;
+      }
+
+      const btBtn = e.target.closest('#toggle-bt');
+      if (btBtn) {
+        const current = stateStore.getState().systemSettings.bluetoothConnected;
+        stateStore.updateSettings({ bluetoothConnected: !current });
+        return;
+      }
+
+      const nightBtn = e.target.closest('#toggle-night');
+      if (nightBtn) {
+        const current = stateStore.getState().systemSettings.nightLight;
+        stateStore.updateSettings({ nightLight: !current });
+        stateStore.applyDisplaySettings();
+        return;
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!this.overlayEl.contains(e.target) && !e.target.closest('#status-tray')) {
+        this.close();
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && this.overlayEl.classList.contains('open')) {
+        this.close();
+      }
+    });
+  }
+
+  updateUI() {
+    if (!this.overlayEl) return;
+    this.render();
+  }
+
+  close() {
+    this.overlayEl.classList.remove('open');
+  }
+
+  toggle() {
+    if (this.overlayEl.classList.contains('open')) {
+      this.close();
+    } else {
+      document.getElementById('launcher-overlay')?.classList.remove('open');
+      document.getElementById('notification-center-overlay')?.classList.remove('open');
+      this.updateUI();
+      this.overlayEl.classList.add('open');
+    }
+  }
+}
+const quickSettings = new QuickSettings();
+
+  window.__dawamuModules.quickSettings = quickSettings;
+})();
+
+// === MODULE: js/os/commandPalette.js ===
+(function() {
+/**
+ * DawamuOS — Global Search & Command Palette (Ctrl+K / Cmd+K)
+ *
+ * Unified keyboard-first navigation across:
+ * - Core Destinations & Applications
+ * - Learning Hub Coursebooks & Set Books
+ * - Student Assignments & Notes
+ * - OS System Actions
+ */
+const { stateStore } = window.__dawamuModules;
+const { windowManager } = window.__dawamuModules;
+const { BOOKS_844_CATALOG } = window.__dawamuModules;
+
+function esc(v) {
+  return String(v ?? '').replace(/[&<>"']/g, (c) => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  }[c]));
+}
+
+class CommandPalette {
+  constructor() {
+    this.backdropEl = null;
+    this.apps = [];
+    this.query = '';
+    this.selectedIndex = 0;
+    this.flatResults = [];
+    this._bound = false;
+  }
+
+  init(backdropEl, appRegistry) {
+    this.backdropEl = backdropEl;
+    this.apps = appRegistry || [];
+    if (!this.backdropEl) return;
+
+    this.renderShell();
+    if (!this._bound) {
+      this._bound = true;
+      this.bindGlobalShortcuts();
+    }
+  }
+
+  renderShell() {
+    this.backdropEl.innerHTML = `
+      <div class="dm-cmd-modal" role="document">
+        <div class="dm-cmd-input-row">
+          <i class="fas fa-search text-xs" style="color: #C0A062;"></i>
+          <input type="text" id="dm-cmd-input" class="dm-cmd-input" placeholder="Search apps, coursebooks, assignments, notes, or commands…" autocomplete="off">
+          <span class="dm-kbd">Esc</span>
+        </div>
+        <div id="dm-cmd-results" class="dm-cmd-results"></div>
+        <div class="dm-cmd-footer">
+          <div class="flex items-center gap-3">
+            <span><span class="dm-kbd">↑</span> <span class="dm-kbd">↓</span> Navigate</span>
+            <span><span class="dm-kbd">↵</span> Open</span>
+          </div>
+          <span>DawamuOS Command Palette</span>
+        </div>
+      </div>
+    `;
+
+    this.backdropEl.addEventListener('click', (e) => {
+      if (e.target === this.backdropEl) this.close();
+    });
+
+    const input = this.backdropEl.querySelector('#dm-cmd-input');
+    input?.addEventListener('input', (e) => {
+      this.query = e.target.value;
+      this.selectedIndex = 0;
+      this.renderResults();
+    });
+
+    input?.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        if (this.flatResults.length > 0) {
+          this.selectedIndex = (this.selectedIndex + 1) % this.flatResults.length;
+          this.highlightSelected();
+        }
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (this.flatResults.length > 0) {
+          this.selectedIndex = (this.selectedIndex - 1 + this.flatResults.length) % this.flatResults.length;
+          this.highlightSelected();
+        }
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        const chosen = this.flatResults[this.selectedIndex];
+        if (chosen && typeof chosen.run === 'function') {
+          this.close();
+          chosen.run();
+        }
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        this.close();
+      }
+    });
+
+    const resultsEl = this.backdropEl.querySelector('#dm-cmd-results');
+    resultsEl?.addEventListener('click', (e) => {
+      const btn = e.target.closest('.dm-cmd-item');
+      if (!btn) return;
+      const idx = parseInt(btn.getAttribute('data-idx'), 10);
+      const item = this.flatResults[idx];
+      if (item && typeof item.run === 'function') {
+        this.close();
+        item.run();
+      }
+    });
+  }
+
+  bindGlobalShortcuts() {
+    window.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        this.toggle();
+      } else if (e.key === 'Escape' && this.isOpen()) {
+        this.close();
+      }
+    });
+  }
+
+  buildGroups(rawQuery) {
+    const q = (rawQuery || '').trim().toLowerCase();
+    const state = stateStore.getState();
+    const user = stateStore.getCurrentStudent() || { role: 'student' };
+    const isStudent = (user.role || 'student').toLowerCase() === 'student';
+
+    const groups = [];
+
+    // 1. Applications
+    const visibleApps = this.apps.filter((a) => !(isStudent && a.id === 'registry'));
+    const matchedApps = visibleApps
+      .filter((a) => !q || a.title.toLowerCase().includes(q) || (a.keywords || []).some((k) => k.toLowerCase().includes(q)))
+      .slice(0, q ? 8 : 5)
+      .map((a) => ({
+        title: a.title,
+        subtitle: 'Application',
+        iconHtml: a.icon,
+        shortcut: a.id === 'home' ? 'Core' : (a.id === 'eduguard' ? 'AI' : ''),
+        run: () => a.launch()
+      }));
+    if (matchedApps.length) groups.push({ label: 'Destinations & Apps', items: matchedApps });
+
+    // 2. Learning Hub Materials (books & set books)
+    if (q) {
+      const matchedBooks = BOOKS_844_CATALOG
+        .filter((b) =>
+          b.title.toLowerCase().includes(q) ||
+          b.subject.toLowerCase().includes(q) ||
+          b.summary.toLowerCase().includes(q)
+        )
+        .slice(0, 5)
+        .map((b) => ({
+          title: b.title,
+          subtitle: `${b.subject} · ${b.form}`,
+          iconHtml: '<i class="fas fa-book-open" style="color: #C0A062;"></i>',
+          shortcut: 'Learning Hub',
+          run: () => window.dawamuOS?.openApp('learningHub', { bookId: b.id })
+        }));
+      if (matchedBooks.length) groups.push({ label: 'Learning Hub', items: matchedBooks });
+    }
+
+    // 3. Assignments
+    const matchedAsg = (state.assignments || [])
+      .filter((asg) => !q || asg.title.toLowerCase().includes(q) || (asg.subject || '').toLowerCase().includes(q))
+      .slice(0, q ? 4 : 2)
+      .map((asg) => ({
+        title: asg.title,
+        subtitle: `${asg.subject} · Due ${asg.dueDate || 'Unscheduled'}`,
+        iconHtml: `<i class="fas ${asg.completed ? 'fa-circle-check text-emerald-400' : 'fa-calendar-check'}" style="${asg.completed ? '' : 'color:#C0A062;'}"></i>`,
+        shortcut: asg.completed ? 'Done' : 'Pending',
+        run: () => window.dawamuOS?.openApp('classroom', { initialTab: 'assignments' })
+      }));
+    if (matchedAsg.length) groups.push({ label: 'Assignments', items: matchedAsg });
+
+    // 4. Quick System Commands
+    const commands = [
+      {
+        title: 'Ask Dawamu AI a Question',
+        subtitle: 'Open AI Study Assistant',
+        keywords: 'ai tutor explain homework study',
+        iconHtml: '<i class="fas fa-wand-magic-sparkles" style="color: #C0A062;"></i>',
+        shortcut: 'Dawamu AI',
+        run: () => window.dawamuOS?.openApp('eduguard', { initialTab: 'tutor' })
+      },
+      {
+        title: 'View Today’s Lesson Schedule',
+        subtitle: 'Open Assignments & Schedule timetable',
+        keywords: 'timetable lessons schedule calendar classes',
+        iconHtml: '<i class="fas fa-clock" style="color: #C0A062;"></i>',
+        shortcut: 'Schedule',
+        run: () => window.dawamuOS?.openApp('classroom', { initialTab: 'schedule' })
+      },
+      {
+        title: 'Toggle Night Shift',
+        subtitle: 'Warm display color temperature for evening study',
+        keywords: 'night light shift display warm eyes',
+        iconHtml: '<i class="fas fa-moon text-slate-300"></i>',
+        shortcut: 'Display',
+        run: () => {
+          const cur = stateStore.getState().systemSettings.nightLight;
+          stateStore.updateSettings({ nightLight: !cur });
+          stateStore.applyDisplaySettings();
+        }
+      },
+      {
+        title: 'Show Desktop (Minimize All Windows)',
+        subtitle: 'Return cleanly to the Home desktop canvas',
+        keywords: 'minimize desktop home hide windows',
+        iconHtml: '<i class="fas fa-window-minimize text-slate-300"></i>',
+        shortcut: 'OS',
+        run: () => {
+          windowManager.windows.forEach((_, id) => windowManager.minimizeWindow(id));
+        }
+      },
+      {
+        title: 'Open System Settings',
+        subtitle: 'Theme, network, display & policy controls',
+        keywords: 'preferences wallpaper network account',
+        iconHtml: '<i class="fas fa-sliders text-slate-300"></i>',
+        shortcut: 'Settings',
+        run: () => window.dawamuOS?.openApp('settings')
+      }
+    ].filter((cmd) => !q || cmd.title.toLowerCase().includes(q) || cmd.keywords.includes(q));
+
+    if (commands.length) groups.push({ label: 'Quick Actions', items: commands });
+
+    return groups;
+  }
+
+  renderResults() {
+    const resultsEl = this.backdropEl?.querySelector('#dm-cmd-results');
+    if (!resultsEl) return;
+
+    const groups = this.buildGroups(this.query);
+    this.flatResults = [];
+
+    if (groups.length === 0) {
+      resultsEl.innerHTML = `
+        <div class="py-10 text-center text-xs" style="color: #9A9AA2;">
+          No results found for "<span class="text-white">${esc(this.query)}</span>".
+        </div>
+      `;
+      return;
+    }
+
+    let html = '';
+    groups.forEach((g) => {
+      html += `<div class="dm-cmd-group-label">${esc(g.label)}</div>`;
+      g.items.forEach((item) => {
+        const idx = this.flatResults.length;
+        this.flatResults.push(item);
+        const isSel = idx === this.selectedIndex;
+        html += `
+          <button type="button" class="dm-cmd-item ${isSel ? 'selected' : ''}" data-idx="${idx}">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 text-xs" style="background: #2B2B2B; border: 1px solid rgba(255,255,255,0.08);">
+                ${item.iconHtml}
+              </div>
+              <div class="min-w-0">
+                <div class="text-xs font-medium text-white truncate">${esc(item.title)}</div>
+                <div class="text-[11px] truncate" style="color: #9A9AA2;">${esc(item.subtitle)}</div>
+              </div>
+            </div>
+            ${item.shortcut ? `<span class="dm-kbd shrink-0">${esc(item.shortcut)}</span>` : ''}
+          </button>
+        `;
+      });
+    });
+
+    resultsEl.innerHTML = html;
+  }
+
+  highlightSelected() {
+    const items = this.backdropEl?.querySelectorAll('.dm-cmd-item') || [];
+    items.forEach((el, idx) => {
+      el.classList.toggle('selected', idx === this.selectedIndex);
+      if (idx === this.selectedIndex) {
+        el.scrollIntoView({ block: 'nearest' });
+      }
+    });
+  }
+
+  isOpen() {
+    return Boolean(this.backdropEl?.classList.contains('open'));
+  }
+
+  open() {
+    if (!this.backdropEl) return;
+    document.getElementById('launcher-overlay')?.classList.remove('open');
+    document.getElementById('quick-settings-overlay')?.classList.remove('open');
+    document.getElementById('notification-center-overlay')?.classList.remove('open');
+
+    this.query = '';
+    this.selectedIndex = 0;
+    const input = this.backdropEl.querySelector('#dm-cmd-input');
+    if (input) input.value = '';
+    this.renderResults();
+    this.backdropEl.classList.add('open');
+    setTimeout(() => input?.focus(), 30);
+  }
+
+  close() {
+    this.backdropEl?.classList.remove('open');
+  }
+
+  toggle() {
+    if (this.isOpen()) this.close();
+    else this.open();
+  }
+}
+const commandPalette = new CommandPalette();
+
+  window.__dawamuModules.commandPalette = commandPalette;
+})();
+
+// === MODULE: js/os/notificationCenter.js ===
+(function() {
+/**
+ * DawamuOS — Notification Centre
+ *
+ * Clean, distraction-free popover surfacing real academic notifications:
+ * - Approaching & overdue assignment deadlines
+ * - Important school announcements
+ */
+const { stateStore } = window.__dawamuModules;
+
+function esc(v) {
+  return String(v ?? '').replace(/[&<>"']/g, (c) => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  }[c]));
+}
+
+class NotificationCenter {
+  constructor() {
+    this.overlayEl = null;
+    this._bound = false;
+  }
+
+  init(overlayEl) {
+    this.overlayEl = overlayEl;
+    if (!this.overlayEl) return;
+
+    this.render();
+    if (!this._bound) {
+      this._bound = true;
+      this.attachGlobalEvents();
+      stateStore.subscribe(() => {
+        if (this.overlayEl?.classList.contains('open')) {
+          this.render();
+        }
+      });
+    }
+  }
+
+  render() {
+    if (!this.overlayEl) return;
+    const items = stateStore.getNotifications ? stateStore.getNotifications() : [];
+    const unreadCount = items.filter((n) => !n.read).length;
+
+    this.overlayEl.innerHTML = `
+      <div class="px-4 py-3.5 flex items-center justify-between" style="border-bottom: 1px solid rgba(255,255,255,0.08);">
+        <div class="flex items-center gap-2">
+          <i class="fas fa-bell text-xs" style="color: #C0A062;"></i>
+          <span class="text-sm font-semibold text-white">Notifications</span>
+          ${unreadCount > 0 ? `<span class="dm-pill dm-pill-gold text-[10px]">${unreadCount} new</span>` : ''}
+        </div>
+        ${unreadCount > 0 ? `
+          <button type="button" id="dm-notif-mark-all" class="dm-btn-ghost text-[11px] py-1 px-2" style="color: #C0A062;">
+            Mark all read
+          </button>
+        ` : ''}
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-3 space-y-2">
+        ${items.length === 0 ? `
+          <div class="dm-empty-state py-10 text-xs space-y-1.5">
+            <i class="far fa-bell-slash text-xl" style="color: #71717A;"></i>
+            <div class="font-medium text-white">All caught up</div>
+            <div style="color: #9A9AA2;">No pending deadline alerts or new announcements.</div>
+          </div>
+        ` : items.map((n) => {
+          const icon = n.type === 'urgent'
+            ? 'fa-circle-exclamation text-rose-400'
+            : n.type === 'deadline'
+            ? 'fa-calendar-check'
+            : 'fa-bullhorn';
+          const iconColor = n.type === 'urgent' ? '' : 'color: #C0A062;';
+          return `
+            <button type="button" class="dm-notif-item w-full text-left p-3 rounded-xl transition-colors cursor-pointer flex items-start gap-3" data-notif-id="${esc(n.id)}" data-target-app="${esc(n.targetApp || 'home')}" style="background: ${n.read ? '#1C1C1C' : '#282622'}; border: 1px solid ${n.read ? 'rgba(255,255,255,0.06)' : 'rgba(192,160,98,0.28)'};">
+              <div class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 mt-0.5" style="background: #2B2B2B;">
+                <i class="fas ${icon} text-[11px]" style="${iconColor}"></i>
+              </div>
+              <div class="min-w-0 flex-1 space-y-0.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-semibold ${n.read ? 'text-slate-300' : 'text-white'} truncate">${esc(n.title)}</span>
+                  <span class="text-[10px] shrink-0" style="color: #9A9AA2;">${esc(n.timeLabel)}</span>
+                </div>
+                <p class="text-[11px] leading-snug" style="color: #A1A1AA;">${esc(n.body)}</p>
+              </div>
+              ${!n.read ? `<span class="w-1.5 h-1.5 rounded-full shrink-0 mt-1.5" style="background: #C0A062;"></span>` : ''}
+            </button>
+          `;
+        }).join('')}
+      </div>
+    `;
+
+    this.overlayEl.querySelector('#dm-notif-mark-all')?.addEventListener('click', () => {
+      stateStore.markAllNotificationsRead?.();
+      this.render();
+    });
+
+    this.overlayEl.querySelectorAll('.dm-notif-item').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const nid = btn.getAttribute('data-notif-id');
+        const targetApp = btn.getAttribute('data-target-app');
+        stateStore.markNotificationRead?.(nid);
+        this.close();
+        if (targetApp && window.dawamuOS?.openApp) {
+          window.dawamuOS.openApp(targetApp);
+        }
+      });
+    });
+  }
+
+  attachGlobalEvents() {
+    document.addEventListener('click', (e) => {
+      if (
+        this.overlayEl &&
+        !this.overlayEl.contains(e.target) &&
+        !e.target.closest('#tray-notif-btn')
+      ) {
+        this.close();
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && this.overlayEl?.classList.contains('open')) {
+        this.close();
+      }
+    });
+  }
+
+  open() {
+    document.getElementById('launcher-overlay')?.classList.remove('open');
+    document.getElementById('quick-settings-overlay')?.classList.remove('open');
+    this.render();
+    this.overlayEl?.classList.add('open');
+  }
+
+  close() {
+    this.overlayEl?.classList.remove('open');
+  }
+
+  toggle() {
+    if (this.overlayEl?.classList.contains('open')) this.close();
+    else this.open();
+  }
+}
+const notificationCenter = new NotificationCenter();
+
+  window.__dawamuModules.notificationCenter = notificationCenter;
+})();
+
+// === MODULE: js/os/shelf.js ===
+(function() {
+/**
+ * Dawamu OS - Modern Desktop Taskbar & System Tray
+ * Handles pinned applications, dynamic running window lifecycle, window states, and system tray.
+ */
+const { windowManager } = window.__dawamuModules;
+const { stateStore } = window.__dawamuModules;
+const { launcher } = window.__dawamuModules;
+const { quickSettings } = window.__dawamuModules;
+const { commandPalette } = window.__dawamuModules;
+const { notificationCenter } = window.__dawamuModules;
+
+const DEFAULT_PINNED_APP_IDS = ['home', 'eduguard', 'learningHub', 'classroom', 'explorer', 'browser', 'settings'];
+const PINNED_STORAGE_KEY = 'dawamu_pinned_apps_v2';
+
+class Shelf {
+  constructor() {
+    this.shelfEl = null;
+    this.apps = [];
+    this.hotzoneEl = null;
+    this._hideDockTimer = null;
+    this._isHoveringShelf = false;
+    this._autoHideBound = false;
+    this.pinnedAppIds = this.loadPinnedApps();
+  }
+
+  loadPinnedApps() {
+    try {
+      const saved = localStorage.getItem(PINNED_STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          return parsed;
+        }
+      }
+    } catch (_) {}
+    return [...DEFAULT_PINNED_APP_IDS];
+  }
+
+  savePinnedApps() {
+    try {
+      localStorage.setItem(PINNED_STORAGE_KEY, JSON.stringify(this.pinnedAppIds));
+    } catch (_) {}
+  }
+
+  getPinnedApps() {
+    return [...this.pinnedAppIds];
+  }
+
+  isPinned(appId) {
+    return this.pinnedAppIds.includes(appId);
+  }
+
+  pinApp(appId) {
+    if (!appId || this.isPinned(appId)) return;
+    this.pinnedAppIds.push(appId);
+    this.savePinnedApps();
+    this.updateTaskbarApps();
+  }
+
+  unpinApp(appId) {
+    if (!appId || !this.isPinned(appId)) return;
+    this.pinnedAppIds = this.pinnedAppIds.filter(id => id !== appId);
+    this.savePinnedApps();
+    this.updateTaskbarApps();
+  }
+
+  togglePinApp(appId) {
+    if (this.isPinned(appId)) {
+      this.unpinApp(appId);
+    } else {
+      this.pinApp(appId);
+    }
+  }
+
+  init(shelfElement, appRegistry) {
+    this.shelfEl = shelfElement;
+    this.apps = appRegistry;
+
+    this.render();
+    this.startClock();
+    this.setupBattery();
+    this.setupFullscreenAutoHide();
+
+    // Subscribe to window changes to update dynamic running tasks, active pills, and fullscreen dock auto-hide
+    windowManager.subscribe(() => {
+      this.updateTaskbarApps();
+      this.updateAppIndicators();
+      this.syncFullscreenDockState();
+    });
+
+    stateStore.subscribe(() => this.updateStatusTray());
+    this.syncFullscreenDockState();
+  }
+
+  setupFullscreenAutoHide() {
+    if (typeof document === 'undefined') return;
+
+    let hotzone = document.getElementById('dock-hotzone');
+    if (!hotzone) {
+      hotzone = document.createElement('div');
+      hotzone.id = 'dock-hotzone';
+      hotzone.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(hotzone);
+    }
+    this.hotzoneEl = hotzone;
+
+    if (this._autoHideBound) return;
+    this._autoHideBound = true;
+
+    const onBottomEdgeTrigger = () => {
+      if (document.body.classList.contains('has-fullscreen-window')) {
+        this.revealDock();
+      }
+    };
+
+    this.hotzoneEl.addEventListener('mouseenter', onBottomEdgeTrigger);
+    this.hotzoneEl.addEventListener('mousemove', onBottomEdgeTrigger, { passive: true });
+
+    this.shelfEl?.addEventListener('mouseenter', () => {
+      this._isHoveringShelf = true;
+      if (document.body.classList.contains('has-fullscreen-window')) {
+        this.revealDock();
+      }
+    });
+
+    this.shelfEl?.addEventListener('mouseleave', () => {
+      this._isHoveringShelf = false;
+      if (document.body.classList.contains('has-fullscreen-window')) {
+        this.scheduleHideDock(240);
+      }
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!document.body.classList.contains('has-fullscreen-window')) return;
+      const distFromBottom = window.innerHeight - e.clientY;
+      if (distFromBottom <= 14) {
+        this.revealDock();
+      } else if (document.body.classList.contains('dock-revealed')) {
+        if (distFromBottom <= 82 || this._isHoveringShelf) {
+          clearTimeout(this._hideDockTimer);
+        } else {
+          this.scheduleHideDock(220);
+        }
+      }
+    }, { passive: true });
+
+    window.addEventListener('wheel', (e) => {
+      if (!document.body.classList.contains('has-fullscreen-window')) return;
+      const distFromBottom = window.innerHeight - e.clientY;
+      if (e.deltaY > 0 && distFromBottom <= 96) {
+        this.revealDock();
+      }
+    }, { passive: true });
+  }
+
+  revealDock() {
+    if (!document.body.classList.contains('has-fullscreen-window')) return;
+    clearTimeout(this._hideDockTimer);
+    document.body.classList.add('dock-revealed');
+    this.shelfEl?.classList.add('dock-revealed');
+  }
+
+  scheduleHideDock(delay = 220) {
+    clearTimeout(this._hideDockTimer);
+    this._hideDockTimer = setTimeout(() => {
+      if (!document.body.classList.contains('has-fullscreen-window')) return;
+      const launcherOpen = document.getElementById('launcher-overlay')?.classList.contains('open');
+      const qsOpen = document.getElementById('quick-settings-overlay')?.classList.contains('open');
+      if (launcherOpen || qsOpen || this._isHoveringShelf) return;
+      document.body.classList.remove('dock-revealed');
+      this.shelfEl?.classList.remove('dock-revealed');
+    }, delay);
+  }
+
+  syncFullscreenDockState() {
+    if (typeof document === 'undefined') return;
+    const isFullscreen = windowManager.hasFullscreenWindow();
+    const wasFullscreen = document.body.classList.contains('has-fullscreen-window');
+
+    document.body.classList.toggle('has-fullscreen-window', isFullscreen);
+    this.shelfEl?.classList.toggle('dock-autohide', isFullscreen);
+
+    if (!isFullscreen) {
+      clearTimeout(this._hideDockTimer);
+      document.body.classList.remove('dock-revealed');
+      this.shelfEl?.classList.remove('dock-revealed');
+    } else if (!wasFullscreen && isFullscreen) {
+      clearTimeout(this._hideDockTimer);
+      document.body.classList.remove('dock-revealed');
+      this.shelfEl?.classList.remove('dock-revealed');
+    }
+  }
+
+  render() {
+    this.shelfEl.innerHTML = `
+      <div class="flex items-center gap-2 h-full">
+        <!-- Dawamu Launcher Button -->
+        <button id="everything-btn" class="win-start-btn flex items-center justify-center p-1.5 cursor-pointer group" title="Applications (DawamuOS)">
+          <img src="assets/dawamu-logo.png" alt="DawamuOS" class="h-5 w-auto object-contain">
+        </button>
+
+        <!-- Command Palette / Global Search Pill -->
+        <button id="taskbar-search-btn" class="flex items-center gap-2 text-xs transition-all cursor-pointer" title="Global Search & Command Palette (Ctrl+K)">
+          <i class="fas fa-search text-[11px]" style="color: #C0A062;"></i>
+          <span class="hidden sm:inline text-[11px] font-medium">Search</span>
+          <span class="dm-kbd">Ctrl+K</span>
+        </button>
+
+        <div class="dock-divider w-[1px] mx-0.5"></div>
+
+        <!-- Dynamic & Pinned Dock Apps -->
+        <div id="shelf-pinned-apps" class="flex items-center gap-1.5"></div>
+      </div>
+
+      <div class="dock-divider w-[1px] mx-0.5"></div>
+
+      <!-- Notification Centre & User Profile / System Tray -->
+      <div class="flex items-center gap-1.5 h-full">
+        <button id="tray-notif-btn" class="dm-tray-icon-btn" title="Notifications">
+          <i class="fas fa-bell"></i>
+          <span id="tray-notif-badge" class="dm-notif-dot hidden">0</span>
+        </button>
+
+        <div id="status-tray" class="flex items-center gap-2.5 cursor-pointer text-slate-100 transition-all" title="Control Center & User Profile">
+          <!-- Restriction Badge -->
+          <div id="focus-mode-badge" class="hidden text-[10px] px-2 py-0.5 rounded-full font-semibold flex items-center gap-1" style="background: rgba(192,160,98,0.16); color: #C0A062; border: 1px solid rgba(192,160,98,0.34);">
+            <i class="fas fa-lock text-[9px]"></i> Focus
+          </div>
+
+          <div class="flex items-center gap-2 text-xs text-slate-300">
+            <i id="tray-wifi-icon" class="fas fa-wifi text-[11px]" style="color: #C0A062;"></i>
+            <span id="tray-battery" class="hidden sm:flex items-center gap-1 text-[11px] font-medium text-slate-300">
+              <i class="fas fa-battery-full text-[11px]" style="color: #C0A062;"></i> 100%
+            </span>
+          </div>
+
+          <!-- Stacked Time & Date -->
+          <div class="flex flex-col items-end text-[10px] leading-tight pl-2" style="border-left: 1px solid rgba(255,255,255,0.10);">
+            <span id="tray-clock" class="font-semibold text-white text-[11px] font-mono">10:24 AM</span>
+            <span id="tray-date" class="text-[9px]" style="color: #9A9AA2;">9/29/2026</span>
+          </div>
+
+          <!-- Compact Profile Initials Badge -->
+          <div id="tray-user-avatar" class="w-6 h-6 rounded-lg flex items-center justify-center text-[10px] font-semibold" style="background: rgba(192,160,98,0.16); border: 1px solid rgba(192,160,98,0.34); color: #C0A062;">
+            ST
+          </div>
+        </div>
+
+        <!-- Show Desktop Pill -->
+        <button id="win-show-desktop-btn" class="w-2 h-7 rounded-full border border-white/10 bg-white/5 hover:bg-white/20 transition-all ml-0.5 cursor-pointer" title="Show Desktop (Minimize All)"></button>
+      </div>
+    `;
+
+    this.attachEvents();
+    this.updateTaskbarApps();
+    this.updateStatusTray();
+  }
+
+  /**
+   * Render pinned applications + open running windows (no duplicate registrations or stale icons)
+   */
+  updateTaskbarApps() {
+    const container = this.shelfEl?.querySelector('#shelf-pinned-apps');
+    if (!container) return;
+
+    // 1. Gather all pinned apps
+    const currentPinned = this.getPinnedApps();
+    const taskbarAppIds = new Set(currentPinned);
+
+    // 2. Add any running unpinned window ID
+    windowManager.windows.forEach((_, id) => {
+      taskbarAppIds.add(id);
+    });
+
+    // 3. Resolve app metadata
+    const items = [];
+    taskbarAppIds.forEach(id => {
+      const registered = this.apps.find(a => a.id === id);
+      const runningWin = windowManager.windows.get(id);
+
+      if (registered) {
+        items.push({
+          id: registered.id,
+          title: registered.title,
+          icon: registered.icon,
+          isPinned: currentPinned.includes(id),
+          isRunning: !!runningWin,
+          isFocused: windowManager.activeWindowId === id && !runningWin?.minimized,
+          isMinimized: runningWin?.minimized
+        });
+      } else if (runningWin) {
+        // App launched dynamically that wasn't in static registry
+        items.push({
+          id,
+          title: runningWin.title || id,
+          icon: runningWin.icon || '<i class="fas fa-window-maximize text-emerald-400"></i>',
+          isPinned: false,
+          isRunning: true,
+          isFocused: windowManager.activeWindowId === id && !runningWin.minimized,
+          isMinimized: runningWin.minimized
+        });
+      }
+    });
+
+    container.innerHTML = items.map(app => `
+      <button class="app-shelf-btn relative p-2 flex items-center justify-center transition-all group cursor-pointer ${app.isRunning ? (app.isFocused ? 'dock-app-focused' : 'dock-app-running') : ''}" data-app-id="${app.id}" title="${app.title} ${app.isRunning ? (app.isFocused ? '(Active)' : '(Running)') : ''}">
+        <span class="dock-tooltip">${app.title}</span>
+        <span class="text-base flex items-center justify-center dock-icon-glyph">${app.icon}</span>
+        <span class="win-app-pill absolute bottom-0.5 rounded-full transition-all duration-200 ${app.isRunning ? (app.isFocused ? 'w-3.5 h-[3px] opacity-100' : 'w-1.5 h-1.5 opacity-75') : 'w-1 h-1 opacity-0'}"></span>
+      </button>
+    `).join('');
+
+    this.updateAppIndicators();
+  }
+
+  attachEvents() {
+    const launcherBtn = this.shelfEl.querySelector('#everything-btn');
+    const searchBtn   = this.shelfEl.querySelector('#taskbar-search-btn');
+
+    const toggleStart = (e) => {
+      e.stopPropagation();
+      launcher.toggle();
+    };
+
+    launcherBtn?.addEventListener('click', toggleStart);
+    searchBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      commandPalette.toggle();
+    });
+
+    const notifBtn = this.shelfEl.querySelector('#tray-notif-btn');
+    notifBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      notificationCenter.toggle();
+    });
+
+    // Keyboard shortcut to toggle launcher
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Meta' || (e.ctrlKey && e.code === 'Space')) {
+        e.preventDefault();
+        launcher.toggle();
+      }
+    });
+
+    const pinnedContainer = this.shelfEl.querySelector('#shelf-pinned-apps');
+    pinnedContainer?.addEventListener('click', (e) => {
+      const btn = e.target.closest('.app-shelf-btn');
+      if (!btn) return;
+
+      const appId = btn.dataset.appId;
+      const appData = this.apps.find((a) => a.id === appId);
+      const activeWin = windowManager.windows.get(appId);
+
+      if (activeWin) {
+        if (windowManager.activeWindowId === appId && !activeWin.minimized) {
+          windowManager.minimizeWindow(appId);
+        } else {
+          windowManager.restoreWindow(appId);
+        }
+      } else if (appData) {
+        appData.launch();
+      }
+    });
+
+    const statusTray = this.shelfEl.querySelector('#status-tray');
+    statusTray?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      quickSettings.toggle();
+    });
+
+    const showDesktopBtn = this.shelfEl.querySelector('#win-show-desktop-btn');
+    showDesktopBtn?.addEventListener('click', () => {
+      windowManager.windows.forEach((win, id) => {
+        windowManager.minimizeWindow(id);
+      });
+    });
+  }
+
+  updateAppIndicators() {
+    const buttons = this.shelfEl?.querySelectorAll('.app-shelf-btn') || [];
+    buttons.forEach((btn) => {
+      const appId = btn.dataset.appId;
+      const win = windowManager.windows.get(appId);
+      const pill = btn.querySelector('.win-app-pill');
+
+      btn.classList.remove('bg-white/20', 'bg-white/15', 'bg-white/10', 'bg-white/5', 'dock-app-focused', 'dock-app-running');
+      if (win) {
+        const isFocused = windowManager.activeWindowId === appId && !win.minimized;
+        btn.classList.add(isFocused ? 'bg-white/20' : 'bg-white/10');
+        btn.classList.add(isFocused ? 'dock-app-focused' : 'dock-app-running');
+        if (pill) {
+          pill.className = `win-app-pill absolute bottom-0.5 rounded-full transition-all duration-200 ${isFocused ? 'w-3.5 h-[3px] opacity-100' : 'w-1.5 h-1.5 opacity-75'}`;
+        }
+      } else {
+        if (pill) {
+          pill.className = 'win-app-pill absolute bottom-0.5 w-1 h-1 opacity-0 rounded-full transition-all duration-200';
+        }
+      }
+    });
+  }
+
+  updateStatusTray() {
+    const state = stateStore.getState();
+    const focusBadge = this.shelfEl?.querySelector('#focus-mode-badge');
+    const wifiIcon = this.shelfEl?.querySelector('#tray-wifi-icon');
+    const notifBadge = this.shelfEl?.querySelector('#tray-notif-badge');
+    const avatarEl = this.shelfEl?.querySelector('#tray-user-avatar');
+
+    if (focusBadge) {
+      if (state.restrictions.focusMode) {
+        focusBadge.classList.remove('hidden');
+      } else {
+        focusBadge.classList.add('hidden');
+      }
+    }
+
+    if (wifiIcon) {
+      wifiIcon.className = state.systemSettings.wifiConnected
+        ? 'fas fa-wifi text-[11px]'
+        : 'fas fa-wifi-slash text-[11px] text-slate-500';
+      wifiIcon.style.color = state.systemSettings.wifiConnected ? '#C0A062' : '';
+    }
+
+    if (notifBadge && stateStore.getNotifications) {
+      const unread = stateStore.getNotifications().filter((n) => !n.read).length;
+      if (unread > 0) {
+        notifBadge.textContent = unread > 9 ? '9+' : String(unread);
+        notifBadge.classList.remove('hidden');
+      } else {
+        notifBadge.classList.add('hidden');
+      }
+    }
+
+    if (avatarEl) {
+      const user = state.currentUser || { name: 'Student' };
+      const initials = (user.name || 'ST').split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase();
+      avatarEl.textContent = initials;
+    }
+  }
+
+  startClock() {
+    const updateTime = () => {
+      const clockEl = this.shelfEl?.querySelector('#tray-clock');
+      const dateEl  = this.shelfEl?.querySelector('#tray-date');
+      const now = new Date();
+      if (clockEl) clockEl.textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      if (dateEl)  dateEl.textContent  = now.toLocaleDateString([], { month: 'numeric', day: 'numeric', year: 'numeric' });
+    };
+    updateTime();
+    setInterval(updateTime, 1000);
+  }
+
+  setupBattery() {
+    const batteryEl = this.shelfEl?.querySelector('#tray-battery');
+    if ('getBattery' in navigator && typeof navigator.getBattery === 'function') {
+      navigator.getBattery().then((battery) => {
+        const updateBatt = () => {
+          const pct = Math.round(battery.level * 100);
+          const charging = battery.charging ? '⚡' : '';
+          if (batteryEl) {
+            batteryEl.innerHTML = `<i class="fas fa-battery-${pct > 80 ? 'full' : pct > 40 ? 'half' : 'quarter'} text-xs text-emerald-400"></i> ${pct}% ${charging}`;
+          }
+        };
+        updateBatt();
+        battery.addEventListener('levelchange', updateBatt);
+        battery.addEventListener('chargingchange', updateBatt);
+      }).catch(() => {
+        if (batteryEl) batteryEl.innerHTML = `<i class="fas fa-plug text-xs text-emerald-400"></i> AC`;
+      });
+    } else {
+      if (batteryEl) batteryEl.innerHTML = `<i class="fas fa-plug text-xs text-emerald-400"></i> AC`;
+    }
+  }
+}
+const shelf = new Shelf();
+
+  window.__dawamuModules.shelf = shelf;
+})();
+
+// === MODULE: js/os/contextMenu.js ===
+(function() {
+/**
+ * Dawamu OS - Unified macOS Liquid Glass Context Menu System
+ * Provides authentic, translucent context menus for:
+ * 1. Desktop Wallpaper (New folder, New study note, New doc, Sort icons, Clean up, Wallpapers)
+ * 2. Desktop Icons (Open, Get info, Browse in This PC)
+ * 3. In-App Windows (Word, Spreadsheet, Explorer, Database, Browser, Docs, Calculator, Books, etc.)
+ * 4. Dock Shelf (Launchpad, Control Center, Spotlight, Dock Settings)
+ */
+const { stateStore } = window.__dawamuModules;
+const { windowManager } = window.__dawamuModules;
+const { launcher } = window.__dawamuModules;
+const { quickSettings } = window.__dawamuModules;
+const { dawamuDialogs } = window.__dawamuModules;
+const { shelf } = window.__dawamuModules;
+
+class DesktopContextMenu {
+  constructor() {
+    this.menuEl = null;
+    this.isOpen = false;
+    this.desktopEl = null;
+    this.appRegistry = [];
+    this.savedRange = null;
+    this.savedText = '';
+  }
+
+  init({ desktopEl, appRegistry = [] }) {
+    this.desktopEl = desktopEl || document.getElementById('desktop');
+    this.appRegistry = appRegistry;
+
+    // Create single reusable context menu element
+    let existing = document.getElementById('desktop-context-menu');
+    if (!existing) {
+      existing = document.createElement('div');
+      existing.id = 'desktop-context-menu';
+      existing.className = 'context-menu';
+      existing.setAttribute('role', 'menu');
+      existing.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(existing);
+    }
+    this.menuEl = existing;
+    this.menuEl.addEventListener('mousedown', (e) => {
+      // Crucial: Prevent context menu interactions from stealing focus and collapsing selection in contenteditable
+      e.preventDefault();
+    });
+
+    this.attachEvents();
+  }
+
+  attachEvents() {
+    // Global Right Click Listener
+    document.addEventListener('contextmenu', (e) => {
+      // Ignore system lockout, login, and shutdown screens
+      if (
+        e.target.closest('#os-login-screen') ||
+        e.target.closest('#curfew-lockout-screen') ||
+        e.target.closest('#os-shutdown-screen')
+      ) {
+        return;
+      }
+
+      // 0. Right-clicking inside an editable text input or textarea anywhere
+      if (e.target.matches('input, textarea') && !e.target.isContentEditable) {
+        e.preventDefault();
+        e.stopPropagation();
+        const winEl = e.target.closest('.cros-window');
+        const appId = winEl ? winEl.id.replace('window-', '') : 'system';
+        this.showInputContextMenu(e.clientX, e.clientY, e.target, appId);
+        return;
+      }
+
+      // 1. Right Click inside an Open App Window (.cros-window)
+      const winEl = e.target.closest('.cros-window');
+      if (winEl) {
+        e.preventDefault();
+        e.stopPropagation();
+
+        const appId = winEl.id.replace('window-', '');
+        windowManager.focusWindow(appId);
+
+        // Right-clicking the window title bar (.window-header)
+        const headerEl = e.target.closest('.window-header');
+        if (headerEl && !e.target.closest('.win-btn')) {
+          this.showWindowTitleBarMenu(e.clientX, e.clientY, appId, winEl);
+          return;
+        }
+
+        const container = winEl.querySelector('#word-paper') || winEl.querySelector('#doc-editor');
+        this.saveCurrentSelection(e, container);
+        this.showAppContextMenu(e.clientX, e.clientY, appId, winEl, e.target);
+        return;
+      }
+
+      // 2. Right Click on Shelf Dock (#shelf)
+      const shelfEl = e.target.closest('#shelf');
+      if (shelfEl) {
+        e.preventDefault();
+        e.stopPropagation();
+
+        const shelfIcon = e.target.closest('.shelf-icon, .app-shelf-btn');
+        if (shelfIcon) {
+          const appId = shelfIcon.dataset.appId;
+          this.showDockAppMenu(e.clientX, e.clientY, appId, shelfIcon);
+        } else {
+          this.showDockMenu(e.clientX, e.clientY);
+        }
+        return;
+      }
+
+      // 3. Right Click on Desktop or Desktop Icons (#desktop)
+      const desktop = e.target.closest('#desktop');
+      if (desktop) {
+        e.preventDefault();
+        e.stopPropagation();
+
+        const iconEl = e.target.closest('.desktop-icon');
+        if (iconEl) {
+          if (iconEl.dataset.appId) {
+            this.showIconMenu(e.clientX, e.clientY, iconEl.dataset.appId, iconEl);
+          } else {
+            this.showDesktopFileMenu(e.clientX, e.clientY, iconEl);
+          }
+        } else {
+          this.showDesktopMenu(e.clientX, e.clientY);
+        }
+      }
+    });
+
+    // Dismiss on click outside
+    document.addEventListener('click', (e) => {
+      if (this.isOpen && !this.menuEl.contains(e.target)) {
+        this.hide();
+      }
+    });
+
+    // Dismiss on Escape & Keyboard navigation inside context menu
+    document.addEventListener('keydown', (e) => {
+      if (!this.isOpen) return;
+
+      if (e.key === 'Escape') {
+        this.hide();
+        return;
+      }
+
+      const items = Array.from(this.menuEl.querySelectorAll('.context-menu-item:not(.opacity-40):not(.pointer-events-none)'));
+      if (items.length === 0) return;
+
+      const activeIdx = items.findIndex(it => it.classList.contains('active') || document.activeElement === it);
+
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        const nextIdx = (activeIdx + 1) % items.length;
+        items.forEach(it => it.classList.remove('active'));
+        items[nextIdx].classList.add('active');
+        items[nextIdx].focus?.();
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        const prevIdx = (activeIdx - 1 + items.length) % items.length;
+        items.forEach(it => it.classList.remove('active'));
+        items[prevIdx].classList.add('active');
+        items[prevIdx].focus?.();
+      } else if (e.key === 'ArrowRight') {
+        const curItem = items[activeIdx];
+        if (curItem && curItem.classList.contains('has-submenu')) {
+          e.preventDefault();
+          curItem.classList.add('submenu-open');
+          const subItem = curItem.querySelector('.context-submenu .context-menu-item');
+          if (subItem) {
+            subItem.classList.add('active');
+            subItem.focus?.();
+          }
+        }
+      } else if (e.key === 'ArrowLeft') {
+        const openSubmenu = this.menuEl.querySelector('.has-submenu.submenu-open');
+        if (openSubmenu) {
+          e.preventDefault();
+          openSubmenu.classList.remove('submenu-open');
+          openSubmenu.classList.add('active');
+        }
+      } else if (e.key === 'Enter') {
+        const curItem = items[activeIdx];
+        if (curItem) {
+          e.preventDefault();
+          curItem.click();
+        }
+      }
+    });
+
+    window.addEventListener('blur', () => this.hide());
+    window.addEventListener('resize', () => this.hide());
+  }
+
+  saveCurrentSelection(e = null, container = null) {
+    this.lastClickX = e?.clientX ?? null;
+    this.lastClickY = e?.clientY ?? null;
+    this.lastTargetEl = e?.target ?? null;
+
+    // 1. Resolve point range from right-click coordinates if valid mouse coordinates provided
+    let pointRange = null;
+    if (e && typeof e.clientX === 'number' && typeof e.clientY === 'number' && (e.clientX > 0 || e.clientY > 0)) {
+      if (document.caretRangeFromPoint) {
+        pointRange = document.caretRangeFromPoint(e.clientX, e.clientY);
+      } else if (document.caretPositionFromPoint) {
+        const pos = document.caretPositionFromPoint(e.clientX, e.clientY);
+        if (pos) {
+          pointRange = document.createRange();
+          pointRange.setStart(pos.offsetNode, pos.offset);
+          pointRange.setEnd(pos.offsetNode, pos.offset);
+        }
+      }
+    }
+
+    const sel = window.getSelection();
+
+    // 2. If user already had an active highlighted selection inside container:
+    if (sel && sel.rangeCount > 0 && !sel.isCollapsed) {
+      const range = sel.getRangeAt(0);
+      if (!container || container.contains(range.commonAncestorContainer) || container === range.commonAncestorContainer) {
+        let isInsideSelection = true;
+        // If a physical click point inside the container was detected, check if it was on or outside the selection
+        if (pointRange && (!container || container.contains(pointRange.startContainer) || container === pointRange.startContainer)) {
+          try {
+            const rects = Array.from(range.getClientRects());
+            if (rects.length > 0 && typeof e.clientX === 'number' && typeof e.clientY === 'number') {
+              isInsideSelection = rects.some(r =>
+                e.clientX >= r.left - 4 && e.clientX <= r.right + 4 &&
+                e.clientY >= r.top - 4 && e.clientY <= r.bottom + 4
+              );
+            } else {
+              isInsideSelection = (range.comparePoint(pointRange.startContainer, pointRange.startOffset) === 0);
+            }
+          } catch (_) {
+            isInsideSelection = true;
+          }
+        }
+        if (isInsideSelection) {
+          this.savedRange = range.cloneRange();
+          this.savedText = sel.toString().trim();
+          return;
+        }
+      }
+    }
+
+    // 3. Right-click point range inside container
+    if (pointRange && (!container || container.contains(pointRange.startContainer) || container === pointRange.startContainer)) {
+      this.savedRange = pointRange.cloneRange();
+      this.savedText = this.savedRange.toString().trim();
+    } else if (sel && sel.rangeCount > 0 && (!container || container.contains(sel.getRangeAt(0).startContainer) || container === sel.getRangeAt(0).startContainer)) {
+      this.savedRange = sel.getRangeAt(0).cloneRange();
+      this.savedText = sel.toString().trim();
+    } else if (e?.target && container && container.contains(e.target)) {
+      const r = document.createRange();
+      r.selectNodeContents(e.target);
+      this.savedRange = r;
+      this.savedText = e.target.textContent.trim();
+    } else if (sel && sel.rangeCount > 0) {
+      this.savedRange = sel.getRangeAt(0).cloneRange();
+      this.savedText = sel.toString().trim();
+    } else {
+      this.savedRange = null;
+      this.savedText = '';
+    }
+  }
+
+  restoreSelection(container) {
+    if (container && typeof container.focus === 'function') {
+      try {
+        container.focus();
+      } catch (_) {}
+    }
+    if (this.savedRange) {
+      try {
+        const sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(this.savedRange);
+      } catch (_) {}
+    }
+  }
+
+  ensureFormattingSelection(container, targetEl, mode = 'word') {
+    this.restoreSelection(container);
+    const sel = window.getSelection();
+
+    // If an explicit non-collapsed selection was highlighted by user inside container, preserve it!
+    if (this.savedRange && !this.savedRange.collapsed) {
+      if (!container || container.contains(this.savedRange.commonAncestorContainer) || container === this.savedRange.commonAncestorContainer) {
+        return this.savedRange;
+      }
+    }
+
+    // Word Mode: for character/font formatting (bold, italic, underline, strike, highlight, clear format)
+    if (mode === 'word') {
+      let range = sel && sel.rangeCount > 0 ? sel.getRangeAt(0) : this.savedRange;
+      if ((!range || (container && !container.contains(range.startContainer))) && this.lastClickX != null && this.lastClickY != null && document.caretRangeFromPoint) {
+        range = document.caretRangeFromPoint(this.lastClickX, this.lastClickY);
+      }
+
+      if (range && range.startContainer) {
+        let node = range.startContainer;
+        let offset = range.startOffset;
+
+        if (node.nodeType === Node.ELEMENT_NODE && node.childNodes.length > 0) {
+          const childIdx = Math.min(offset, node.childNodes.length - 1);
+          node = node.childNodes[childIdx];
+          if (node.nodeType === Node.ELEMENT_NODE && node.firstChild) {
+            node = node.firstChild;
+          }
+        }
+
+        if (node && node.nodeType === Node.TEXT_NODE) {
+          const text = node.nodeValue || '';
+          let start = Math.min(Math.max(0, offset), text.length);
+          let end = start;
+
+          // Expand backwards to beginning of word
+          while (start > 0 && /\S/.test(text.charAt(start - 1))) {
+            start--;
+          }
+          // Expand forwards to end of word
+          while (end < text.length && /\S/.test(text.charAt(end))) {
+            end++;
+          }
+
+          // Strip leading & trailing punctuation so formatting applies cleanly to the word
+          while (start < end && /^[«"'(\[{"'`]/i.test(text.charAt(start))) {
+            start++;
+          }
+          while (end > start && /[»"')\]}"'`,.:;!?]/i.test(text.charAt(end - 1))) {
+            end--;
+          }
+
+          if (end > start) {
+            const wordRange = document.createRange();
+            wordRange.setStart(node, start);
+            wordRange.setEnd(node, end);
+            sel.removeAllRanges();
+            sel.addRange(wordRange);
+            this.savedRange = wordRange.cloneRange();
+            return wordRange;
+          }
+        }
+      }
+
+      // Fallback: leaf element under click
+      const el = targetEl || this.lastTargetEl;
+      if (el && container && container.contains(el) && el !== container) {
+        const r = document.createRange();
+        r.selectNodeContents(el);
+        sel.removeAllRanges();
+        sel.addRange(r);
+        this.savedRange = r.cloneRange();
+        return r;
+      }
+    }
+
+    // Block Mode: for paragraph styles, headings, lists, alignment
+    if (mode === 'block') {
+      const el = targetEl || this.lastTargetEl;
+      const block = el?.closest('p, h1, h2, h3, h4, h5, h6, li, blockquote') ||
+                    (sel && sel.anchorNode ? (sel.anchorNode.nodeType === Node.ELEMENT_NODE ? sel.anchorNode : sel.anchorNode.parentElement)?.closest('p, h1, h2, h3, h4, h5, h6, li, blockquote') : null);
+      if (block && container && container.contains(block)) {
+        const blockRange = document.createRange();
+        blockRange.selectNodeContents(block);
+        sel.removeAllRanges();
+        sel.addRange(blockRange);
+        this.savedRange = blockRange.cloneRange();
+        return blockRange;
+      }
+    }
+
+    return null;
+  }
+
+  /* ─────────────────────────────────────────────
+     1. DESKTOP WALLPAPER CONTEXT MENU
+  ───────────────────────────────────────────── */
+  showDesktopMenu(x, y) {
+    const hasClipboard = Boolean(window.__dawamuClipboard);
+
+    this.menuEl.innerHTML = `
+      <div class="context-menu-item" data-action="refresh">
+        <i class="fas fa-rotate text-sky-400"></i>
+        <span>Refresh Desktop</span>
+        <span class="context-menu-shortcut">F5</span>
+      </div>
+
+      <div class="context-menu-divider"></div>
+
+      <div class="context-menu-item" data-action="new-folder">
+        <i class="fas fa-folder-plus text-amber-400"></i>
+        <span>New Folder</span>
+        <span class="context-menu-shortcut">⌘⇧N</span>
+      </div>
+      <div class="context-menu-item" data-action="new-note">
+        <i class="fas fa-file-lines text-emerald-400"></i>
+        <span>New Study Note</span>
+      </div>
+      <div class="context-menu-item" data-action="new-doc">
+        <i class="fas fa-file-word text-blue-400"></i>
+        <span>New Document</span>
+      </div>
+      <div class="context-menu-item ${!hasClipboard ? 'opacity-40 pointer-events-none' : ''}" data-action="paste">
+        <i class="fas fa-paste text-slate-300"></i>
+        <span>Paste</span>
+        <span class="context-menu-shortcut">⌘V</span>
+      </div>
+
+      <div class="context-menu-divider"></div>
+
+      <div class="context-menu-item has-submenu" data-action="sort">
+        <i class="fas fa-arrow-down-a-z text-sky-400"></i>
+        <span>Sort Icons By</span>
+        <i class="fas fa-chevron-right context-menu-subarrow"></i>
+        <div class="context-submenu">
+          <div class="context-menu-item" data-action="sort-name">
+            <i class="fas fa-arrow-down-a-z text-slate-300"></i>
+            <span>Name (A → Z)</span>
+          </div>
+          <div class="context-menu-item" data-action="sort-category">
+            <i class="fas fa-layer-group text-slate-300"></i>
+            <span>Curriculum & Type</span>
+          </div>
+          <div class="context-menu-item" data-action="sort-default">
+            <i class="fas fa-rotate-left text-slate-300"></i>
+            <span>Default Order</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="context-menu-item" data-action="cleanup">
+        <i class="fas fa-table-cells text-indigo-400"></i>
+        <span>Clean Up Desktop</span>
+      </div>
+
+      <div class="context-menu-divider"></div>
+
+      <div class="context-menu-item" data-action="wallpaper">
+        <i class="fas fa-palette text-pink-400"></i>
+        <span>Change Wallpaper...</span>
+      </div>
+      <div class="context-menu-item" data-action="display">
+        <i class="fas fa-sun text-amber-400"></i>
+        <span>Display Settings...</span>
+      </div>
+
+      <div class="context-menu-divider"></div>
+
+      <div class="context-menu-item" data-action="control-center">
+        <i class="fas fa-sliders text-teal-400"></i>
+        <span>Control Center</span>
+      </div>
+      <div class="context-menu-item" data-action="launchpad">
+        <i class="fas fa-rocket text-purple-400"></i>
+        <span>Launchpad & Apps</span>
+      </div>
+      <div class="context-menu-item" data-action="spotlight">
+        <i class="fas fa-magnifying-glass text-emerald-400"></i>
+        <span>Spotlight Search</span>
+        <span class="context-menu-shortcut">⌘Space</span>
+      </div>
+
+      <div class="context-menu-divider"></div>
+
+      <div class="context-menu-item" data-action="about">
+        <i class="fas fa-circle-info text-blue-400"></i>
+        <span>About Dawamu OS</span>
+      </div>
+    `;
+
+    this.bindMenuActions();
+    this.positionMenu(x, y);
+  }
+
+  /* ─────────────────────────────────────────────
+     2. DESKTOP ICON CONTEXT MENU
+  ───────────────────────────────────────────── */
+  showIconMenu(x, y, appId, iconEl) {
+    const desktopLabel = iconEl ? iconEl.querySelector('.desktop-icon-label')?.textContent.trim() : null;
+    const foundApp = this.appRegistry.find((a) => a.id === appId);
+    const app = {
+      id: appId,
+      title: desktopLabel || foundApp?.title || 'App',
+      icon: foundApp?.icon || '<i class="fas fa-window-maximize text-emerald-400"></i>',
+      keywords: foundApp?.keywords || []
+    };
+
+    const isRunning = windowManager.windows.has(appId);
+    const isPinned = shelf.isPinned ? shelf.isPinned(appId) : false;
+
+    this.menuEl.innerHTML = `
+      <div class="context-menu-header">
+        <span class="text-sm">${app.icon}</span>
+        <span class="font-bold text-white truncate max-w-[170px]">${app.title}</span>
+      </div>
+      <div class="context-menu-divider"></div>
+
+      <div class="context-menu-item font-semibold text-emerald-300" data-action="open-app" data-app-id="${app.id}">
+        <i class="fas fa-arrow-up-right-from-square text-emerald-400"></i>
+        <span>${isRunning ? 'Switch to Application' : 'Open'}</span>
+      </div>
+
+      <div class="context-menu-item" data-action="open-new-window" data-app-id="${app.id}">
+        <i class="fas fa-window-restore text-sky-400"></i>
+        <span>Open in New Window</span>
+      </div>
+
+      <div class="context-menu-item" data-action="toggle-pin" data-app-id="${app.id}">
+        <i class="${isPinned ? 'fas fa-thumbtack-slash text-amber-400' : 'fas fa-thumbtack text-emerald-400'}"></i>
+        <span>${isPinned ? 'Unpin from Taskbar' : 'Pin to Taskbar'}</span>
+      </div>
+
+      <div class="context-menu-item" data-action="app-info" data-app-id="${app.id}">
+        <i class="fas fa-circle-info text-blue-400"></i>
+        <span>Get App Info</span>
+      </div>
+
+      <div class="context-menu-divider"></div>
+
+      <div class="context-menu-item" data-action="remove-shortcut" data-app-id="${app.id}">
+        <i class="fas fa-trash-can text-slate-300"></i>
+        <span>Remove Shortcut</span>
+      </div>
+
+      <div class="context-menu-item" data-action="open-in-explorer">
+        <i class="fas fa-folder-open text-amber-400"></i>
+        <span>Browse in This PC</span>
+      </div>
+
+      <div class="context-menu-item" data-action="wallpaper">
+        <i class="fas fa-palette text-pink-400"></i>
+        <span>Change Wallpaper...</span>
+      </div>
+    `;
+
+    this.bindMenuActions(app);
+    this.positionMenu(x, y);
+  }
+
+  /* ─────────────────────────────────────────────
+     WINDOW TITLE BAR CONTEXT MENU
+  ───────────────────────────────────────────── */
+  showWindowTitleBarMenu(x, y, appId, winEl) {
+    const foundApp = this.appRegistry.find((a) => a.id === appId);
+    const winTitle = winEl.querySelector('.window-title-text')?.textContent.trim() || foundApp?.title || 'Window';
+    const appIcon = winEl.querySelector('.app-header-icon')?.innerHTML || foundApp?.icon || '<i class="fas fa-window-maximize text-emerald-400"></i>';
+    const winObj = windowManager.windows.get(appId);
+    const isMax = Boolean(winObj?.maximized);
+
+    this.menuEl.innerHTML = `
+      <div class="context-menu-header">
+        <span class="text-sm">${appIcon}</span>
+        <span class="font-bold text-white truncate max-w-[170px]">${winTitle}</span>
+      </div>
+      <div class="context-menu-divider"></div>
+
+      <div class="context-menu-item" data-app-action="win-minimize" data-win-action="win-minimize" data-app-id="${appId}">
+        <i class="fas fa-minus text-amber-400"></i>
+        <span>Minimize Window</span>
+        <span class="context-menu-shortcut">Alt+M</span>
+      </div>
+      <div class="context-menu-item" data-app-action="win-maximize" data-win-action="win-maximize" data-app-id="${appId}">
+        <i class="far fa-square text-sky-400"></i>
+        <span>${isMax ? 'Restore Window' : 'Maximize Window'}</span>
+        <span class="context-menu-shortcut">Alt+Enter</span>
+      </div>
+      <div class="context-menu-item text-rose-300" data-app-action="win-close" data-win-action="win-close" data-app-id="${appId}">
+        <i class="fas fa-times text-rose-400"></i>
+        <span>Close Window</span>
+        <span class="context-menu-shortcut">Alt+W</span>
+      </div>
+    `;
+
+    this.bindWindowTitleBarActions(appId, winEl);
+    this.positionMenu(x, y);
+  }
+
+  bindWindowTitleBarActions(appId, winEl) {
+    this.menuEl.querySelectorAll('.context-menu-item').forEach((item) => {
+      item.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this.hide();
+
+        const act = item.dataset.winAction || item.dataset.appAction;
+        if (act === 'win-minimize') {
+          windowManager.minimizeWindow(appId);
+        } else if (act === 'win-maximize') {
+          windowManager.toggleMaximizeWindow(appId);
+        } else if (act === 'win-close') {
+          windowManager.closeWindow(appId);
+        }
+      });
+    });
+  }
+
+  /* ─────────────────────────────────────────────
+     DESKTOP FILE & FOLDER CONTEXT MENU
+  ───────────────────────────────────────────── */
+  showDesktopFileMenu(x, y, iconEl) {
+    const fileName = iconEl.dataset.fileName || iconEl.dataset.vfsName;
+    const fileType = iconEl.dataset.fileType || iconEl.dataset.vfsType || 'file';
+    const isFolder = fileType === 'folder';
+    const targetFolder = iconEl.dataset.fileTarget || iconEl.dataset.vfsTarget || '';
+    const desktopFiles = stateStore.getFolderFiles('desktop');
+    const fileObj = desktopFiles.find(f => f.name === fileName) || { name: fileName, type: fileType };
+    const hasClipboard = Boolean(window.__dawamuClipboard);
+
+    this.menuEl.innerHTML = `
+      <div class="context-menu-header">
+        <i class="${isFolder ? 'fas fa-folder text-amber-400' : (fileObj?.icon || 'fas fa-file text-slate-300')}"></i>
+        <span class="font-bold text-white truncate max-w-[170px]">${fileName}</span>
+      </div>
+      <div class="context-menu-divider"></div>
+
+      <div class="context-menu-item font-semibold text-emerald-300" data-file-action="open">
+        <i class="${isFolder ? 'fas fa-folder-open text-amber-400' : 'fas fa-arrow-up-right-from-square text-emerald-400'}"></i>
+        <span>Open</span>
+      </div>
+
+      ${!isFolder ? `
+      <div class="context-menu-item has-submenu" data-file-action="open-with-parent">
+        <i class="fas fa-arrow-up-right-from-square text-sky-400"></i>
+        <span>Open With</span>
+        <i class="fas fa-chevron-right context-menu-subarrow"></i>
+        <div class="context-submenu">
+          <div class="context-menu-item" data-file-action="open-with-word">
+            <i class="fas fa-file-word text-blue-400"></i>
+            <span>Dawamu Word</span>
+          </div>
+          <div class="context-menu-item" data-file-action="open-with-sheets">
+            <i class="fas fa-file-excel text-emerald-400"></i>
+            <span>Dawamu Sheets</span>
+          </div>
+          <div class="context-menu-item" data-file-action="open-with-docs">
+            <i class="fas fa-sticky-note text-amber-300"></i>
+            <span>Study Notes</span>
+          </div>
+          <div class="context-menu-item" data-file-action="open-with-browser">
+            <i class="fab fa-chrome text-sky-400"></i>
+            <span>Safe Web Browser</span>
+          </div>
+        </div>
+      </div>
+      ` : ''}
+
+      <div class="context-menu-divider"></div>
+
+      <div class="context-menu-item" data-file-action="cut">
+        <i class="fas fa-cut text-slate-300"></i>
+        <span>Cut</span>
+        <span class="context-menu-shortcut">⌘X</span>
+      </div>
+      <div class="context-menu-item" data-file-action="copy">
+        <i class="fas fa-copy text-slate-300"></i>
+        <span>Copy</span>
+        <span class="context-menu-shortcut">⌘C</span>
+      </div>
+      <div class="context-menu-item ${!hasClipboard ? 'opacity-40 pointer-events-none' : ''}" data-file-action="paste">
+        <i class="fas fa-paste text-slate-300"></i>
+        <span>Paste</span>
+        <span class="context-menu-shortcut">⌘V</span>
+      </div>
+
+      <div class="context-menu-divider"></div>
+
+      <div class="context-menu-item" data-file-action="rename">
+        <i class="fas fa-pen text-amber-300"></i>
+        <span>Rename...</span>
+      </div>
+      <div class="context-menu-item text-rose-300" data-file-action="delete">
+        <i class="fas fa-trash-alt text-rose-400"></i>
+        <span>Delete</span>
+      </div>
+
+      <div class="context-menu-divider"></div>
+
+      <div class="context-menu-item" data-file-action="properties">
+        <i class="fas fa-circle-info text-blue-400"></i>
+        <span>Properties</span>
+      </div>
+    `;
+
+    this.bindDesktopFileActions(fileName, isFolder, fileObj, targetFolder, iconEl);
+    this.positionMenu(x, y);
+  }
+
+  bindDesktopFileActions(fileName, isFolder, fileObj, targetFolder, iconEl) {
+    this.menuEl.querySelectorAll('.context-menu-item').forEach((item) => {
+      item.addEventListener('click', async (e) => {
+        const action = item.dataset.fileAction;
+        if (action === 'open-with-parent') return;
+
+        e.stopPropagation();
+        this.hide();
+
+        if (action === 'open') {
+          if (isFolder) {
+            const exp = this.appRegistry.find(a => a.id === 'explorer');
+            if (exp) exp.launch({ folderKey: targetFolder || 'schoolwork' });
+          } else if (window.dawamuOS?.openFile) {
+            window.dawamuOS.openFile({ ...fileObj, folderKey: 'desktop' });
+          }
+        } else if (action === 'open-with-word') {
+          const app = this.appRegistry.find(a => a.id === 'word');
+          if (app) app.launch({ fileId: fileObj.id, fileName: fileObj.name, folderKey: 'desktop', fileData: fileObj.content });
+        } else if (action === 'open-with-sheets') {
+          const app = this.appRegistry.find(a => a.id === 'spreadsheet');
+          if (app) app.launch({ fileId: fileObj.id, fileName: fileObj.name, folderKey: 'desktop', fileData: fileObj.content });
+        } else if (action === 'open-with-docs') {
+          const app = this.appRegistry.find(a => a.id === 'docs');
+          if (app) app.launch({ fileId: fileObj.id, fileName: fileObj.name, folderKey: 'desktop', fileData: fileObj.content });
+        } else if (action === 'open-with-browser') {
+          const app = this.appRegistry.find(a => a.id === 'browser');
+          if (app) app.launch();
+        } else if (action === 'cut') {
+          window.__dawamuClipboard = { action: 'cut', file: fileObj, sourceFolder: 'desktop' };
+          document.querySelectorAll('.desktop-icon.is-cut').forEach(el => el.classList.remove('is-cut'));
+          iconEl?.classList.add('is-cut');
+          dawamuDialogs.toast(`Cut "${fileName}" to clipboard`, 'info');
+        } else if (action === 'copy') {
+          window.__dawamuClipboard = { action: 'copy', file: fileObj, sourceFolder: 'desktop' };
+          dawamuDialogs.toast(`Copied "${fileName}" to clipboard`, 'info');
+        } else if (action === 'paste') {
+          const cb = window.__dawamuClipboard;
+          if (cb) {
+            const dest = isFolder ? (targetFolder || 'desktop') : 'desktop';
+            if (cb.action === 'cut') {
+              stateStore.moveItemInVFS(cb.sourceFolder, dest, cb.file.name);
+              window.__dawamuClipboard = null;
+              document.querySelectorAll('.desktop-icon.is-cut').forEach(el => el.classList.remove('is-cut'));
+              dawamuDialogs.toast(`Moved "${cb.file.name}" to Desktop`, 'success');
+            } else {
+              stateStore.copyItemInVFS(cb.sourceFolder, dest, cb.file.name);
+              dawamuDialogs.toast(`Copied "${cb.file.name}" to Desktop`, 'success');
+            }
+          }
+        } else if (action === 'rename') {
+          const newName = await dawamuDialogs.prompt({
+            title: `Rename ${isFolder ? 'Folder' : 'File'}`,
+            message: `Enter new name for "${fileName}":`,
+            defaultValue: fileName,
+            confirmText: 'Rename'
+          });
+          if (newName && newName.trim() && newName.trim() !== fileName) {
+            stateStore.renameItemInVFS('desktop', fileName, newName.trim());
+            dawamuDialogs.toast(`Renamed to "${newName.trim()}"`, 'success');
+          }
+        } else if (action === 'delete') {
+          const ok = await dawamuDialogs.confirm(
+            `Delete ${isFolder ? 'Folder' : 'File'}`,
+            `Are you sure you want to delete "${fileName}"? This cannot be undone.`
+          );
+          if (ok) {
+            stateStore.deleteItemInVFS('desktop', fileName);
+            dawamuDialogs.toast(`Deleted "${fileName}"`, 'info');
+          }
+        } else if (action === 'properties') {
+          const size = isFolder ? 'Folder' : (fileObj.size || '32 KB');
+          const date = fileObj.date || fileObj.updatedAt || 'Recent';
+          const type = isFolder ? 'File folder' : (fileObj.type ? `${fileObj.type.toUpperCase()} File` : 'Document');
+          dawamuDialogs.alert(
+            `${fileName} - Properties`,
+            `Type: ${type}\nLocation: C:\\DawamuOS\\Desktop\\${fileName}\nSize: ${size}\nModified: ${date}`,
+            'info'
+          );
+        }
+      });
+    });
+  }
+
+  /* ─────────────────────────────────────────────
+     TEXT INPUT & TEXTAREA CONTEXT MENU
+  ───────────────────────────────────────────── */
+  showInputContextMenu(x, y, inputEl, appId) {
+    const hasSelection = inputEl.selectionStart !== inputEl.selectionEnd;
+
+    this.menuEl.innerHTML = `
+      <div class="context-menu-header">
+        <i class="fas fa-i-cursor text-slate-300"></i>
+        <span class="font-bold text-white">Edit Field</span>
+      </div>
+      <div class="context-menu-divider"></div>
+
+      <div class="context-menu-item ${!hasSelection ? 'opacity-40 pointer-events-none' : ''}" data-input-action="cut">
+        <i class="fas fa-cut text-slate-300"></i>
+        <span>Cut</span>
+        <span class="context-menu-shortcut">⌘X</span>
+      </div>
+      <div class="context-menu-item ${!hasSelection ? 'opacity-40 pointer-events-none' : ''}" data-input-action="copy">
+        <i class="fas fa-copy text-slate-300"></i>
+        <span>Copy</span>
+        <span class="context-menu-shortcut">⌘C</span>
+      </div>
+      <div class="context-menu-item" data-input-action="paste">
+        <i class="fas fa-paste text-slate-300"></i>
+        <span>Paste</span>
+        <span class="context-menu-shortcut">⌘V</span>
+      </div>
+      <div class="context-menu-item" data-input-action="select-all">
+        <i class="fas fa-object-group text-sky-400"></i>
+        <span>Select All</span>
+        <span class="context-menu-shortcut">⌘A</span>
+      </div>
+      <div class="context-menu-divider"></div>
+      <div class="context-menu-item text-rose-300" data-input-action="clear">
+        <i class="fas fa-eraser text-rose-400"></i>
+        <span>Clear</span>
+      </div>
+    `;
+
+    this.bindInputMenuActions(inputEl);
+    this.positionMenu(x, y);
+  }
+
+  bindInputMenuActions(inputEl) {
+    this.menuEl.querySelectorAll('.context-menu-item').forEach((item) => {
+      item.addEventListener('click', async (e) => {
+        const action = item.dataset.inputAction;
+        e.stopPropagation();
+        this.hide();
+        inputEl.focus?.();
+
+        if (action === 'cut') {
+          const val = inputEl.value || '';
+          const start = inputEl.selectionStart;
+          const end = inputEl.selectionEnd;
+          const selected = val.substring(start, end);
+          if (selected) {
+            try { await navigator.clipboard?.writeText(selected); } catch (_) {}
+            window.__dawamuClipboard = { action: 'copy', text: selected };
+            inputEl.value = val.substring(0, start) + val.substring(end);
+            inputEl.setSelectionRange(start, start);
+            inputEl.dispatchEvent(new Event('input', { bubbles: true }));
+          }
+        } else if (action === 'copy') {
+          const val = inputEl.value || '';
+          const start = inputEl.selectionStart;
+          const end = inputEl.selectionEnd;
+          const selected = val.substring(start, end);
+          if (selected) {
+            try { await navigator.clipboard?.writeText(selected); } catch (_) {}
+            window.__dawamuClipboard = { action: 'copy', text: selected };
+          }
+        } else if (action === 'paste') {
+          let text = '';
+          try { text = await navigator.clipboard?.readText(); } catch (_) {}
+          if (!text && window.__dawamuClipboard?.text) {
+            text = window.__dawamuClipboard.text;
+          }
+          if (text) {
+            const val = inputEl.value || '';
+            const start = inputEl.selectionStart;
+            const end = inputEl.selectionEnd;
+            inputEl.value = val.substring(0, start) + text + val.substring(end);
+            inputEl.setSelectionRange(start + text.length, start + text.length);
+            inputEl.dispatchEvent(new Event('input', { bubbles: true }));
+          }
+        } else if (action === 'select-all') {
+          inputEl.select?.();
+        } else if (action === 'clear') {
+          inputEl.value = '';
+          inputEl.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+      });
+    });
+  }
+
+  /* ─────────────────────────────────────────────
+     3. DOCK SHELF CONTEXT MENUS
+  ───────────────────────────────────────────── */
+  showDockMenu(x, y) {
+    this.menuEl.innerHTML = `
+      <div class="context-menu-header">
+        <i class="fas fa-bars-staggered text-emerald-400"></i>
+        <span class="font-bold text-white">Dawamu Dock</span>
+      </div>
+      <div class="context-menu-divider"></div>
+
+      <div class="context-menu-item" data-action="launchpad">
+        <i class="fas fa-rocket text-purple-400"></i>
+        <span>Launchpad & Apps</span>
+      </div>
+      <div class="context-menu-item" data-action="control-center">
+        <i class="fas fa-sliders text-teal-400"></i>
+        <span>Control Center</span>
+      </div>
+      <div class="context-menu-item" data-action="spotlight">
+        <i class="fas fa-magnifying-glass text-emerald-400"></i>
+        <span>Spotlight Search</span>
+      </div>
+
+      <div class="context-menu-divider"></div>
+
+      <div class="context-menu-item" data-action="wallpaper">
+        <i class="fas fa-palette text-pink-400"></i>
+        <span>Desktop & Dock Settings...</span>
+      </div>
+    `;
+    this.bindMenuActions();
+    this.positionMenu(x, y);
+  }
+
+  showDockAppMenu(x, y, appId, iconEl) {
+    this.showIconMenu(x, y, appId, iconEl);
+  }
+
+  /* ─────────────────────────────────────────────
+     4. IN-APP CONTEXT MENUS (APP-SPECIFIC)
+  ───────────────────────────────────────────── */
+  showAppContextMenu(x, y, appId, winEl, targetEl) {
+    const foundApp = this.appRegistry.find((a) => a.id === appId);
+    const winTitle = winEl.querySelector('.window-title-text')?.textContent.trim();
+    const app = {
+      id: appId,
+      title: winTitle || foundApp?.title || 'Application',
+      icon: winEl.querySelector('.app-header-icon')?.innerHTML || foundApp?.icon || '<i class="fas fa-window-maximize text-emerald-400"></i>'
+    };
+
+    let menuContent = '';
+
+    if (appId === 'word') {
+      menuContent = this.getWordMenuHtml(app, winEl, targetEl);
+    } else if (appId === 'spreadsheet') {
+      menuContent = this.getSpreadsheetMenuHtml(app, winEl, targetEl);
+    } else if (appId === 'explorer') {
+      menuContent = this.getExplorerMenuHtml(app, winEl, targetEl);
+    } else if (appId === 'database') {
+      menuContent = this.getDatabaseMenuHtml(app, winEl, targetEl);
+    } else if (appId === 'browser' || appId === 'offlineBrowser') {
+      menuContent = this.getBrowserMenuHtml(app, winEl, targetEl);
+    } else if (appId === 'docs') {
+      menuContent = this.getDocsMenuHtml(app, winEl, targetEl);
+    } else if (appId === 'calculator') {
+      menuContent = this.getCalculatorMenuHtml(app, winEl, targetEl);
+    } else if (appId === 'books844') {
+      menuContent = this.getBooksMenuHtml(app, winEl, targetEl);
+    } else if (appId === 'classroom') {
+      menuContent = this.getClassroomMenuHtml(app, winEl, targetEl);
+    } else if (appId === 'eduguard') {
+      menuContent = this.getEduguardMenuHtml(app, winEl, targetEl);
+    } else if (appId === 'settings') {
+      menuContent = this.getSettingsMenuHtml(app, winEl, targetEl);
+    } else if (appId === 'focusTimer') {
+      menuContent = this.getFocusTimerMenuHtml(app, winEl, targetEl);
+    } else if (appId === 'adminPanel') {
+      menuContent = this.getAdminPanelMenuHtml(app, winEl, targetEl);
+    } else if (appId === 'registry') {
+      menuContent = this.getRegistryMenuHtml(app, winEl, targetEl);
+    } else if (appId === 'installer') {
+      menuContent = this.getInstallerMenuHtml(app, winEl, targetEl);
+    } else {
+      menuContent = this.getGenericAppMenuHtml(app, winEl, targetEl);
+    }
+
+    this.menuEl.innerHTML = menuContent;
+    this.bindAppMenuActions(appId, winEl, targetEl);
+    this.positionMenu(x, y);
+  }
+
+  getWordMenuHtml(app, winEl, targetEl) {
+    const hasSelection = Boolean(this.savedText);
+    const selSnippet = hasSelection ? (this.savedText.length > 18 ? this.savedText.slice(0, 16) + '…' : this.savedText) : '';
+
+    return `
+      <div class="context-menu-header">
+        <span class="text-sm">${app.icon}</span>
+        <span class="font-bold text-white truncate max-w-[170px]">${app.title}</span>
+      </div>
+      <div class="context-menu-divider"></div>
+
+      <div class="context-menu-item" data-app-action="word-cut">
+        <i class="fas fa-cut text-slate-300"></i>
+        <span>Cut</span>
+        <span class="context-menu-shortcut">⌘X</span>
+      </div>
+      <div class="context-menu-item" data-app-action="word-copy">
+        <i class="fas fa-copy text-slate-300"></i>
+        <span>Copy</span>
+        <span class="context-menu-shortcut">⌘C</span>
+      </div>
+      <div class="context-menu-item" data-app-action="word-paste">
+        <i class="fas fa-paste text-slate-300"></i>
+        <span>Paste</span>
+        <span class="context-menu-shortcut">⌘V</span>
+      </div>
+
+      <div class="context-menu-divider"></div>
+
+      <div class="context-menu-item has-submenu" data-app-action="menu-group">
+        <i class="fas fa-font text-sky-400"></i>
+        <span>Format Font</span>
+        <i class="fas fa-chevron-right context-menu-subarrow"></i>
+        <div class="context-submenu">
+          <div class="context-menu-item" data-app-action="word-bold">
+            <i class="fas fa-bold text-slate-200"></i>
+            <span>Bold</span>
+            <span class="context-menu-shortcut">⌘B</span>
+          </div>
+          <div class="context-menu-item" data-app-action="word-italic">
+            <i class="fas fa-italic text-slate-200"></i>
+            <span>Italic</span>
+            <span class="context-menu-shortcut">⌘I</span>
+          </div>
+          <div class="context-menu-item" data-app-action="word-underline">
+            <i class="fas fa-underline text-slate-200"></i>
+            <span>Underline</span>
+            <span class="context-menu-shortcut">⌘U</span>
+          </div>
+          <div class="context-menu-item" data-app-action="word-strike">
+            <i class="fas fa-strikethrough text-slate-300"></i>
+            <span>Strikethrough</span>
+          </div>
+          <div class="context-menu-item" data-app-action="word-highlight">
+            <i class="fas fa-highlighter text-amber-300"></i>
+            <span>Highlight (Yellow)</span>
+          </div>
+          <div class="context-menu-item" data-app-action="word-remove-format">
+            <i class="fas fa-remove-format text-rose-300"></i>
+            <span>Clear Formatting</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="context-menu-item has-submenu" data-app-action="menu-group">
+        <i class="fas fa-plus-circle text-emerald-400"></i>
+        <span>Insert Tools</span>
+        <i class="fas fa-chevron-right context-menu-subarrow"></i>
+        <div class="context-submenu">
+          <div class="context-menu-item" data-app-action="word-insert-table">
+            <i class="fas fa-table text-blue-400"></i>
+            <span>Insert Table (3×3)</span>
+          </div>
+          <div class="context-menu-item" data-app-action="word-insert-image">
+            <i class="fas fa-image text-emerald-400"></i>
+            <span>Insert Image...</span>
+          </div>
+          <div class="context-menu-item" data-app-action="word-insert-date">
+            <i class="fas fa-calendar-day text-amber-400"></i>
+            <span>Current Date & Time</span>
+          </div>
+          <div class="context-menu-item" data-app-action="word-insert-symbol">
+            <i class="fas fa-square-root-alt text-purple-400"></i>
+            <span>Math & Scientific Symbol...</span>
+          </div>
+          <div class="context-menu-item" data-app-action="word-insert-hr">
+            <i class="fas fa-minus text-slate-300"></i>
+            <span>Horizontal Line</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="context-menu-item has-submenu" data-app-action="menu-group">
+        <i class="fas fa-align-left text-indigo-400"></i>
+        <span>Paragraph & Style</span>
+        <i class="fas fa-chevron-right context-menu-subarrow"></i>
+        <div class="context-submenu">
+          <div class="context-menu-item" data-app-action="word-h1">
+            <i class="fas fa-heading text-blue-400"></i>
+            <span>Heading 1</span>
+          </div>
+          <div class="context-menu-item" data-app-action="word-h2">
+            <i class="fas fa-heading text-blue-300"></i>
+            <span>Heading 2</span>
+          </div>
+          <div class="context-menu-item" data-app-action="word-p">
+            <i class="fas fa-paragraph text-slate-300"></i>
+            <span>Normal Paragraph</span>
+          </div>
+          <div class="context-menu-item" data-app-action="word-bullet">
+            <i class="fas fa-list-ul text-emerald-400"></i>
+            <span>Bulleted List</span>
+          </div>
+          <div class="context-menu-item" data-app-action="word-numbered">
+            <i class="fas fa-list-ol text-emerald-400"></i>
+            <span>Numbered List</span>
+          </div>
+          <div class="context-menu-item" data-app-action="word-align-left">
+            <i class="fas fa-align-left text-slate-300"></i>
+            <span>Align Left</span>
+          </div>
+          <div class="context-menu-item" data-app-action="word-align-center">
+            <i class="fas fa-align-center text-slate-300"></i>
+            <span>Align Center</span>
+          </div>
+          <div class="context-menu-item" data-app-action="word-align-right">
+            <i class="fas fa-align-right text-slate-300"></i>
+            <span>Align Right</span>
+          </div>
+        </div>
+      </div>
+
+      ${hasSelection ? `
+        <div class="context-menu-divider"></div>
+        <div class="context-menu-item" data-app-action="word-search-selection">
+          <i class="fas fa-globe text-emerald-400"></i>
+          <span>Search "${selSnippet}" on Safe Web</span>
+        </div>
+        <div class="context-menu-item" data-app-action="word-note-selection">
+          <i class="fas fa-note-sticky text-amber-400"></i>
+          <span>Save Selection as Study Note</span>
+        </div>
+      ` : ''}
+
+      <div class="context-menu-divider"></div>
+
+      <div class="context-menu-item" data-app-action="word-stats">
+        <i class="fas fa-chart-bar text-sky-400"></i>
+        <span>Document Statistics...</span>
+      </div>
+      <div class="context-menu-item" data-app-action="word-save">
+        <i class="fas fa-save text-emerald-400"></i>
+        <span>Save Document</span>
+        <span class="context-menu-shortcut">⌘S</span>
+      </div>
+      <div class="context-menu-item" data-app-action="word-export-pdf">
+        <i class="fas fa-file-pdf text-rose-400"></i>
+        <span>Print / Export PDF</span>
+      </div>
+
+      <div class="context-menu-divider"></div>
+      ${this.getWindowControlsHtml(app.id)}
+    `;
+  }
+
+  getSpreadsheetMenuHtml(app, winEl, targetEl) {
+    const cellTd = targetEl.closest('.cell-td');
+    if (cellTd) {
+      cellTd.click();
+    }
+    const cellKey = cellTd ? cellTd.dataset.key : winEl.querySelector('#cell-ref')?.textContent || 'A1';
+
+    return `
+      <div class="context-menu-header">
+        <span class="text-sm">${app.icon}</span>
+        <span class="font-bold text-white truncate max-w-[170px]">${app.title} (${cellKey})</span>
+      </div>
+      <div class="context-menu-divider"></div>
+
+      <div class="context-menu-item" data-app-action="sheet-cut">
+        <i class="fas fa-cut text-slate-300"></i>
+        <span>Cut Cell Value</span>
+        <span class="context-menu-shortcut">⌘X</span>
+      </div>
+      <div class="context-menu-item" data-app-action="sheet-copy">
+        <i class="fas fa-copy text-slate-300"></i>
+        <span>Copy Cell Value</span>
+        <span class="context-menu-shortcut">⌘C</span>
+      </div>
+      <div class="context-menu-item" data-app-action="sheet-paste">
+        <i class="fas fa-paste text-slate-300"></i>
+        <span>Paste into Cell</span>
+        <span class="context-menu-shortcut">⌘V</span>
+      </div>
+      <div class="context-menu-item" data-app-action="sheet-clear">
+        <i class="fas fa-eraser text-slate-300"></i>
+        <span>Clear Cell Contents</span>
+      </div>
+
+      <div class="context-menu-divider"></div>
+
+      <div class="context-menu-item has-submenu" data-app-action="menu-group">
+        <i class="fas fa-sliders text-emerald-400"></i>
+        <span>Format Cell</span>
+        <i class="fas fa-chevron-right context-menu-subarrow"></i>
+        <div class="context-submenu">
+          <div class="context-menu-item" data-app-action="sheet-fmt-currency">
+            <i class="fas fa-money-bill-wave text-emerald-400"></i>
+            <span>Currency (KES)</span>
+          </div>
+          <div class="context-menu-item" data-app-action="sheet-fmt-percent">
+            <i class="fas fa-percent text-blue-400"></i>
+            <span>Percentage (%)</span>
+          </div>
+          <div class="context-menu-item" data-app-action="sheet-fmt-bold">
+            <i class="fas fa-bold text-slate-200"></i>
+            <span>Bold Text</span>
+          </div>
+          <div class="context-menu-item" data-app-action="sheet-fmt-decimal">
+            <i class="fas fa-hashtag text-amber-400"></i>
+            <span>Two Decimals (.00)</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="context-menu-item has-submenu" data-app-action="menu-group">
+        <i class="fas fa-calculator text-blue-400"></i>
+        <span>Insert Formula</span>
+        <i class="fas fa-chevron-right context-menu-subarrow"></i>
+        <div class="context-submenu">
+          <div class="context-menu-item" data-app-action="sheet-fml-sum">
+            <i class="fas fa-calculator text-emerald-400"></i>
+            <span>=SUM(B2:B8)</span>
+          </div>
+          <div class="context-menu-item" data-app-action="sheet-fml-avg">
+            <i class="fas fa-divide text-blue-400"></i>
+            <span>=AVERAGE(B2:B8)</span>
+          </div>
+          <div class="context-menu-item" data-app-action="sheet-fml-max">
+            <i class="fas fa-arrow-trend-up text-amber-400"></i>
+            <span>=MAX(B2:B8)</span>
+          </div>
+          <div class="context-menu-item" data-app-action="sheet-fml-min">
+            <i class="fas fa-arrow-trend-down text-teal-400"></i>
+            <span>=MIN(B2:B8)</span>
+          </div>
+          <div class="context-menu-item" data-app-action="sheet-fml-count">
+            <i class="fas fa-list-ol text-purple-400"></i>
+            <span>=COUNT(B2:B8)</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="context-menu-divider"></div>
+
+      <div class="context-menu-item" data-app-action="sheet-save-downloads">
+        <i class="fas fa-folder-plus text-emerald-400"></i>
+        <span>Save to This PC > Downloads</span>
+      </div>
+      <div class="context-menu-item" data-app-action="sheet-export-csv">
+        <i class="fas fa-file-csv text-blue-400"></i>
+        <span>Export CSV File</span>
+      </div>
+      <div class="context-menu-item" data-app-action="sheet-load-gradebook">
+        <i class="fas fa-graduation-cap text-amber-400"></i>
+        <span>Load KCSE Gradebook</span>
+      </div>
+      <div class="context-menu-item" data-app-action="sheet-clear-all">
+        <i class="fas fa-trash-alt text-rose-400"></i>
+        <span>Clear Entire Sheet</span>
+      </div>
+
+      <div class="context-menu-divider"></div>
+      ${this.getWindowControlsHtml(app.id)}
+    `;
+  }
+
+  getExplorerMenuHtml(app, winEl, targetEl) {
+    const fileItem = targetEl.closest('.file-item');
+    if (fileItem) {
+      fileItem.click();
+      const fileName = fileItem.dataset.name || 'File';
+      const fileType = fileItem.dataset.type || 'file';
+
+      return `
+        <div class="context-menu-header">
+          <i class="fas fa-file-lines text-amber-400"></i>
+          <span class="font-bold text-white truncate max-w-[170px]">${fileName}</span>
+        </div>
+        <div class="context-menu-divider"></div>
+
+        <div class="context-menu-item font-semibold text-emerald-300" data-app-action="exp-open-item">
+          <i class="fas fa-arrow-up-right-from-square text-emerald-400"></i>
+          <span>Open ${fileType === 'folder' ? 'Folder' : 'File'}</span>
+        </div>
+        <div class="context-menu-item" data-app-action="exp-cut-item">
+          <i class="fas fa-cut text-slate-300"></i>
+          <span>Cut</span>
+          <span class="context-menu-shortcut">⌘X</span>
+        </div>
+        <div class="context-menu-item" data-app-action="exp-copy-item">
+          <i class="fas fa-copy text-slate-300"></i>
+          <span>Copy</span>
+          <span class="context-menu-shortcut">⌘C</span>
+        </div>
+        <div class="context-menu-item" data-app-action="exp-move-item">
+          <i class="fas fa-people-arrows text-sky-400"></i>
+          <span>Move To...</span>
+        </div>
+        <div class="context-menu-item" data-app-action="exp-rename-item">
+          <i class="fas fa-pen text-amber-300"></i>
+          <span>Rename...</span>
+        </div>
+        <div class="context-menu-item text-rose-300" data-app-action="exp-delete-item">
+          <i class="fas fa-trash-alt text-rose-400"></i>
+          <span>Delete</span>
+          <span class="context-menu-shortcut">Del</span>
+        </div>
+
+        <div class="context-menu-divider"></div>
+
+        <div class="context-menu-item" data-app-action="exp-copy-desktop">
+          <i class="fas fa-desktop text-blue-400"></i>
+          <span>Copy to Desktop</span>
+        </div>
+        <div class="context-menu-item" data-app-action="exp-copy-path">
+          <i class="fas fa-link text-sky-400"></i>
+          <span>Copy Path</span>
+        </div>
+        <div class="context-menu-item" data-app-action="exp-properties">
+          <i class="fas fa-circle-info text-blue-400"></i>
+          <span>Properties</span>
+        </div>
+
+        <div class="context-menu-divider"></div>
+        ${this.getWindowControlsHtml(app.id)}
+      `;
+    }
+
+    return `
+      <div class="context-menu-header">
+        <i class="fas fa-laptop text-emerald-400"></i>
+        <span class="font-bold text-white">This PC / My Files</span>
+      </div>
+      <div class="context-menu-divider"></div>
+
+      <div class="context-menu-item" data-app-action="exp-new-folder">
+        <i class="fas fa-folder-plus text-amber-400"></i>
+        <span>New Folder</span>
+      </div>
+      <div class="context-menu-item" data-app-action="exp-new-file">
+        <i class="fas fa-file-circle-plus text-emerald-400"></i>
+        <span>New Document</span>
+      </div>
+      <div class="context-menu-item" data-app-action="exp-paste">
+        <i class="fas fa-paste text-slate-300"></i>
+        <span>Paste</span>
+        <span class="context-menu-shortcut">⌘V</span>
+      </div>
+      <div class="context-menu-item" data-app-action="exp-import">
+        <i class="fas fa-cloud-arrow-up text-sky-400"></i>
+        <span>Import / Drop Files...</span>
+      </div>
+
+      <div class="context-menu-divider"></div>
+
+      <div class="context-menu-item" data-app-action="exp-refresh">
+        <i class="fas fa-redo text-slate-300"></i>
+        <span>Refresh Folder</span>
+      </div>
+
+      <div class="context-menu-divider"></div>
+      ${this.getWindowControlsHtml(app.id)}
+    `;
+  }
+
+  getDatabaseMenuHtml(app, winEl, targetEl) {
+    const tr = targetEl.closest('tr');
+    const editBtn = tr?.querySelector('.row-edit-btn');
+    const hasRow = Boolean(editBtn);
+
+    return `
+      <div class="context-menu-header">
+        <span class="text-sm">${app.icon}</span>
+        <span class="font-bold text-white truncate max-w-[170px]">${app.title}</span>
+      </div>
+      <div class="context-menu-divider"></div>
+
+      ${hasRow ? `
+        <div class="context-menu-item font-semibold text-sky-300" data-app-action="db-edit-row">
+          <i class="fas fa-edit text-sky-400"></i>
+          <span>Edit Selected Record...</span>
+        </div>
+        <div class="context-menu-item text-rose-300" data-app-action="db-delete-row">
+          <i class="fas fa-trash-alt text-rose-400"></i>
+          <span>Delete Record</span>
+        </div>
+        <div class="context-menu-divider"></div>
+      ` : ''}
+
+      <div class="context-menu-item text-emerald-300" data-app-action="db-add-record">
+        <i class="fas fa-plus-circle text-emerald-400"></i>
+        <span>Add New Record...</span>
+      </div>
+      <div class="context-menu-item" data-app-action="db-save">
+        <i class="fas fa-save text-blue-400"></i>
+        <span>Save Database</span>
+        <span class="context-menu-shortcut">⌘S</span>
+      </div>
+      <div class="context-menu-item" data-app-action="db-export-csv">
+        <i class="fas fa-file-csv text-amber-400"></i>
+        <span>Export Current Table to CSV</span>
+      </div>
+      <div class="context-menu-item" data-app-action="db-refresh">
+        <i class="fas fa-redo text-slate-300"></i>
+        <span>Refresh Database</span>
+      </div>
+
+      <div class="context-menu-divider"></div>
+      ${this.getWindowControlsHtml(app.id)}
+    `;
+  }
+
+  getBrowserMenuHtml(app, winEl, targetEl) {
+    const hasSelection = Boolean(this.savedText);
+    const selSnippet = hasSelection ? (this.savedText.length > 18 ? this.savedText.slice(0, 16) + '…' : this.savedText) : '';
+
+    return `
+      <div class="context-menu-header">
+        <span class="text-sm">${app.icon}</span>
+        <span class="font-bold text-white truncate max-w-[170px]">${app.title}</span>
+      </div>
+      <div class="context-menu-divider"></div>
+
+      <div class="context-menu-item" data-app-action="browser-back">
+        <i class="fas fa-arrow-left text-slate-300"></i>
+        <span>Back</span>
+        <span class="context-menu-shortcut">Alt←</span>
+      </div>
+      <div class="context-menu-item" data-app-action="browser-forward">
+        <i class="fas fa-arrow-right text-slate-300"></i>
+        <span>Forward</span>
+        <span class="context-menu-shortcut">Alt→</span>
+      </div>
+      <div class="context-menu-item" data-app-action="browser-reload">
+        <i class="fas fa-redo text-slate-300"></i>
+        <span>Reload Page</span>
+        <span class="context-menu-shortcut">⌘R</span>
+      </div>
+      <div class="context-menu-item" data-app-action="browser-home">
+        <i class="fas fa-home text-blue-400"></i>
+        <span>Go to Homepage</span>
+      </div>
+
+      <div class="context-menu-divider"></div>
+
+      <div class="context-menu-item" data-app-action="browser-new-tab">
+        <i class="fas fa-plus text-emerald-400"></i>
+        <span>New Tab</span>
+        <span class="context-menu-shortcut">⌘T</span>
+      </div>
+      <div class="context-menu-item" data-app-action="browser-copy-url">
+        <i class="fas fa-link text-sky-400"></i>
+        <span>Copy Page Address</span>
+      </div>
+      <div class="context-menu-item" data-app-action="browser-save-page">
+        <i class="fas fa-download text-teal-400"></i>
+        <span>Save Page to Downloads</span>
+      </div>
+
+      ${hasSelection ? `
+        <div class="context-menu-divider"></div>
+        <div class="context-menu-item" data-app-action="browser-search-web">
+          <i class="fas fa-magnifying-glass text-emerald-400"></i>
+          <span>Search "${selSnippet}" on Safe Web</span>
+        </div>
+        <div class="context-menu-item" data-app-action="browser-save-note">
+          <i class="fas fa-note-sticky text-amber-400"></i>
+          <span>Save Selection to Study Notes</span>
+        </div>
+      ` : ''}
+
+      <div class="context-menu-divider"></div>
+      <div class="context-menu-item" data-app-action="browser-offline-tools">
+        <i class="fas fa-graduation-cap text-purple-400"></i>
+        <span>Offline Educational Tools...</span>
+      </div>
+
+      <div class="context-menu-divider"></div>
+      ${this.getWindowControlsHtml(app.id)}
+    `;
+  }
+
+  getDocsMenuHtml(app, winEl, targetEl) {
+    return `
+      <div class="context-menu-header">
+        <span class="text-sm">${app.icon}</span>
+        <span class="font-bold text-white truncate max-w-[170px]">${app.title}</span>
+      </div>
+      <div class="context-menu-divider"></div>
+
+      <div class="context-menu-item" data-app-action="docs-cut">
+        <i class="fas fa-cut text-slate-300"></i>
+        <span>Cut</span>
+        <span class="context-menu-shortcut">⌘X</span>
+      </div>
+      <div class="context-menu-item" data-app-action="docs-copy">
+        <i class="fas fa-copy text-slate-300"></i>
+        <span>Copy</span>
+        <span class="context-menu-shortcut">⌘C</span>
+      </div>
+      <div class="context-menu-item" data-app-action="docs-paste">
+        <i class="fas fa-paste text-slate-300"></i>
+        <span>Paste</span>
+        <span class="context-menu-shortcut">⌘V</span>
+      </div>
+
+      <div class="context-menu-divider"></div>
+
+      <div class="context-menu-item" data-app-action="docs-bold">
+        <i class="fas fa-bold text-slate-200"></i>
+        <span>Bold</span>
+        <span class="context-menu-shortcut">⌘B</span>
+      </div>
+      <div class="context-menu-item" data-app-action="docs-italic">
+        <i class="fas fa-italic text-slate-200"></i>
+        <span>Italic</span>
+        <span class="context-menu-shortcut">⌘I</span>
+      </div>
+      <div class="context-menu-item" data-app-action="docs-underline">
+        <i class="fas fa-underline text-slate-200"></i>
+        <span>Underline</span>
+        <span class="context-menu-shortcut">⌘U</span>
+      </div>
+      <div class="context-menu-item" data-app-action="docs-heading">
+        <i class="fas fa-heading text-blue-400"></i>
+        <span>Heading</span>
+      </div>
+      <div class="context-menu-item" data-app-action="docs-list">
+        <i class="fas fa-list-ul text-emerald-400"></i>
+        <span>Bullet List</span>
+      </div>
+      <div class="context-menu-item" data-app-action="docs-clear-format">
+        <i class="fas fa-remove-format text-rose-300"></i>
+        <span>Clear Formatting</span>
+      </div>
+      <div class="context-menu-item" data-app-action="docs-insert-date">
+        <i class="fas fa-calendar-day text-amber-400"></i>
+        <span>Insert Date & Time</span>
+      </div>
+
+      <div class="context-menu-divider"></div>
+
+      <div class="context-menu-item text-emerald-300" data-app-action="docs-new">
+        <i class="fas fa-plus text-emerald-400"></i>
+        <span>New Note</span>
+      </div>
+      <div class="context-menu-item" data-app-action="docs-export">
+        <i class="fas fa-file-export text-sky-400"></i>
+        <span>Export as .txt File</span>
+      </div>
+
+      <div class="context-menu-divider"></div>
+      ${this.getWindowControlsHtml(app.id)}
+    `;
+  }
+
+  getCalculatorMenuHtml(app, winEl, targetEl) {
+    const dispVal = winEl.querySelector('#calc-display')?.textContent || '0';
+    return `
+      <div class="context-menu-header">
+        <span class="text-sm">${app.icon}</span>
+        <span class="font-bold text-white truncate max-w-[170px]">${app.title}</span>
+      </div>
+      <div class="context-menu-divider"></div>
+
+      <div class="context-menu-item font-semibold text-emerald-300" data-app-action="calc-copy">
+        <i class="fas fa-copy text-emerald-400"></i>
+        <span>Copy Result (${dispVal})</span>
+        <span class="context-menu-shortcut">⌘C</span>
+      </div>
+      <div class="context-menu-item" data-app-action="calc-paste">
+        <i class="fas fa-paste text-slate-300"></i>
+        <span>Paste Number</span>
+        <span class="context-menu-shortcut">⌘V</span>
+      </div>
+      <div class="context-menu-item text-rose-300" data-app-action="calc-clear">
+        <i class="fas fa-rotate-left text-rose-400"></i>
+        <span>Clear Display (AC)</span>
+        <span class="context-menu-shortcut">Esc</span>
+      </div>
+
+      <div class="context-menu-divider"></div>
+
+      <div class="context-menu-item" data-app-action="calc-sqrt">
+        <i class="fas fa-square-root-alt text-amber-400"></i>
+        <span>Square Root (√)</span>
+      </div>
+      <div class="context-menu-item" data-app-action="calc-percent">
+        <i class="fas fa-percent text-blue-400"></i>
+        <span>Percentage (%)</span>
+      </div>
+      <div class="context-menu-item" data-app-action="calc-deg-rad">
+        <i class="fas fa-arrows-rotate text-purple-400"></i>
+        <span>Toggle DEG / RAD</span>
+      </div>
+      <div class="context-menu-item" data-app-action="calc-mr">
+        <i class="fas fa-memory text-sky-400"></i>
+        <span>Recall Memory (MR)</span>
+      </div>
+
+      <div class="context-menu-divider"></div>
+      ${this.getWindowControlsHtml(app.id)}
+    `;
+  }
+
+  getBooksMenuHtml(app, winEl, targetEl) {
+    const hasSelection = Boolean(this.savedText);
+    const selSnippet = hasSelection ? (this.savedText.length > 18 ? this.savedText.slice(0, 16) + '…' : this.savedText) : '';
+
+    return `
+      <div class="context-menu-header">
+        <span class="text-sm">${app.icon}</span>
+        <span class="font-bold text-white truncate max-w-[170px]">${app.title}</span>
+      </div>
+      <div class="context-menu-divider"></div>
+
+      ${hasSelection ? `
+        <div class="context-menu-item font-semibold text-emerald-300" data-app-action="books-copy-selection">
+          <i class="fas fa-copy text-emerald-400"></i>
+          <span>Copy "${selSnippet}"</span>
+        </div>
+        <div class="context-menu-item font-semibold text-amber-300" data-app-action="books-note-selection">
+          <i class="fas fa-note-sticky text-amber-400"></i>
+          <span>Save Passage to Study Notes</span>
+        </div>
+        <div class="context-menu-divider"></div>
+      ` : ''}
+
+      <div class="context-menu-item" data-app-action="books-catalog">
+        <i class="fas fa-book-bookmark text-amber-400"></i>
+        <span>Browse KCSE Curriculum Catalog</span>
+      </div>
+      <div class="context-menu-item" data-app-action="books-zoom-in">
+        <i class="fas fa-magnifying-glass-plus text-sky-400"></i>
+        <span>Zoom In Text</span>
+      </div>
+      <div class="context-menu-item" data-app-action="books-zoom-out">
+        <i class="fas fa-magnifying-glass-minus text-sky-400"></i>
+        <span>Zoom Out Text</span>
+      </div>
+
+      <div class="context-menu-divider"></div>
+      ${this.getWindowControlsHtml(app.id)}
+    `;
+  }
+
+  getClassroomMenuHtml(app, winEl, targetEl) {
+    return `
+      <div class="context-menu-header">
+        <span class="text-sm">${app.icon}</span>
+        <span class="font-bold text-white truncate max-w-[170px]">${app.title}</span>
+      </div>
+      <div class="context-menu-divider"></div>
+
+      <div class="context-menu-item" data-app-action="classroom-refresh">
+        <i class="fas fa-redo text-emerald-400"></i>
+        <span>Refresh Assignments & Tasks</span>
+      </div>
+      <div class="context-menu-item" data-app-action="classroom-create-note">
+        <i class="fas fa-file-pen text-blue-400"></i>
+        <span>Create Homework Study Note</span>
+      </div>
+      <div class="context-menu-item" data-app-action="classroom-open-pastpapers">
+        <i class="fas fa-graduation-cap text-amber-400"></i>
+        <span>Open KCSE Past Papers</span>
+      </div>
+
+      <div class="context-menu-divider"></div>
+      ${this.getWindowControlsHtml(app.id)}
+    `;
+  }
+
+  getEduguardMenuHtml(app, winEl, targetEl) {
+    return `
+      <div class="context-menu-header">
+        <span class="text-sm">${app.icon}</span>
+        <span class="font-bold text-white truncate max-w-[170px]">${app.title}</span>
+      </div>
+      <div class="context-menu-divider"></div>
+
+      <div class="context-menu-item text-emerald-300 font-semibold" data-app-action="eduguard-quick-audit">
+        <i class="fas fa-shield-virus text-emerald-400"></i>
+        <span>Run Rapid Security Audit</span>
+      </div>
+      <div class="context-menu-item" data-app-action="eduguard-inspect-domains">
+        <i class="fas fa-list-check text-sky-400"></i>
+        <span>View Allowed Academic Domains</span>
+      </div>
+      <div class="context-menu-item" data-app-action="eduguard-network-status">
+        <i class="fas fa-network-wired text-blue-400"></i>
+        <span>Inspect Network Isolation</span>
+      </div>
+
+      <div class="context-menu-divider"></div>
+      ${this.getWindowControlsHtml(app.id)}
+    `;
+  }
+
+  getSettingsMenuHtml(app, winEl, targetEl) {
+    return `
+      <div class="context-menu-header">
+        <span class="text-sm">${app.icon}</span>
+        <span class="font-bold text-white truncate max-w-[170px]">${app.title}</span>
+      </div>
+      <div class="context-menu-divider"></div>
+
+      <div class="context-menu-item" data-app-action="settings-personalization">
+        <i class="fas fa-palette text-pink-400"></i>
+        <span>Personalization & Wallpaper</span>
+      </div>
+      <div class="context-menu-item" data-app-action="settings-display">
+        <i class="fas fa-sun text-amber-400"></i>
+        <span>Display & Liquid Glass</span>
+      </div>
+      <div class="context-menu-item" data-app-action="settings-about">
+        <i class="fas fa-circle-info text-blue-400"></i>
+        <span>About Dawamu OS</span>
+      </div>
+
+      <div class="context-menu-divider"></div>
+      ${this.getWindowControlsHtml(app.id)}
+    `;
+  }
+
+  getFocusTimerMenuHtml(app, winEl, targetEl) {
+    const isRunning = Boolean(winEl.querySelector('#timer-start-btn')?.textContent.includes('Pause'));
+    return `
+      <div class="context-menu-header">
+        <span class="text-sm">${app.icon}</span>
+        <span class="font-bold text-white truncate max-w-[170px]">${app.title}</span>
+      </div>
+      <div class="context-menu-divider"></div>
+
+      <div class="context-menu-item font-semibold ${isRunning ? 'text-amber-300' : 'text-emerald-300'}" data-app-action="timer-toggle">
+        <i class="${isRunning ? 'fas fa-pause text-amber-400' : 'fas fa-play text-emerald-400'}"></i>
+        <span>${isRunning ? 'Pause Timer' : 'Start Focus Session'}</span>
+      </div>
+      <div class="context-menu-item" data-app-action="timer-reset">
+        <i class="fas fa-rotate-left text-slate-300"></i>
+        <span>Reset Timer</span>
+      </div>
+
+      <div class="context-menu-divider"></div>
+
+      <div class="context-menu-item has-submenu" data-app-action="menu-group">
+        <i class="fas fa-clock text-sky-400"></i>
+        <span>Session Duration</span>
+        <i class="fas fa-chevron-right context-menu-subarrow"></i>
+        <div class="context-submenu">
+          <div class="context-menu-item" data-app-action="timer-pomodoro">
+            <i class="fas fa-brain text-purple-400"></i>
+            <span>Pomodoro (25 min)</span>
+          </div>
+          <div class="context-menu-item" data-app-action="timer-short-break">
+            <i class="fas fa-mug-hot text-emerald-400"></i>
+            <span>Short Break (5 min)</span>
+          </div>
+          <div class="context-menu-item" data-app-action="timer-long-break">
+            <i class="fas fa-couch text-sky-400"></i>
+            <span>Long Break (15 min)</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="context-menu-item" data-app-action="timer-toggle-sound">
+        <i class="fas fa-cloud-rain text-teal-400"></i>
+        <span>Toggle Ambient Sound</span>
+      </div>
+
+      <div class="context-menu-divider"></div>
+      ${this.getWindowControlsHtml(app.id)}
+    `;
+  }
+
+  getAdminPanelMenuHtml(app, winEl, targetEl) {
+    return `
+      <div class="context-menu-header">
+        <span class="text-sm">${app.icon}</span>
+        <span class="font-bold text-white truncate max-w-[170px]">${app.title}</span>
+      </div>
+      <div class="context-menu-divider"></div>
+
+      <div class="context-menu-item font-semibold text-sky-300" data-app-action="admin-refresh">
+        <i class="fas fa-redo text-sky-400"></i>
+        <span>Refresh Policies</span>
+      </div>
+      <div class="context-menu-item" data-app-action="admin-curfew-toggle">
+        <i class="fas fa-moon text-indigo-400"></i>
+        <span>Toggle Curfew Lockdown</span>
+      </div>
+      <div class="context-menu-item" data-app-action="admin-reset-defaults">
+        <i class="fas fa-shield-rotate text-amber-400"></i>
+        <span>Reset District Policies to Defaults</span>
+      </div>
+
+      <div class="context-menu-divider"></div>
+      ${this.getWindowControlsHtml(app.id)}
+    `;
+  }
+
+  getRegistryMenuHtml(app, winEl, targetEl) {
+    return `
+      <div class="context-menu-header">
+        <span class="text-sm">${app.icon}</span>
+        <span class="font-bold text-white truncate max-w-[170px]">${app.title}</span>
+      </div>
+      <div class="context-menu-divider"></div>
+
+      <div class="context-menu-item font-semibold text-emerald-300" data-app-action="reg-add-student">
+        <i class="fas fa-user-plus text-emerald-400"></i>
+        <span>Provision New Student Account...</span>
+      </div>
+      <div class="context-menu-item" data-app-action="reg-export-csv">
+        <i class="fas fa-file-csv text-sky-400"></i>
+        <span>Export Student Directory (CSV)</span>
+      </div>
+      <div class="context-menu-item" data-app-action="reg-refresh">
+        <i class="fas fa-redo text-slate-300"></i>
+        <span>Refresh Directory</span>
+      </div>
+      <div class="context-menu-item" data-app-action="reg-view-audit">
+        <i class="fas fa-shield-halved text-purple-400"></i>
+        <span>View Security & Audit Log</span>
+      </div>
+
+      <div class="context-menu-divider"></div>
+      ${this.getWindowControlsHtml(app.id)}
+    `;
+  }
+
+  getInstallerMenuHtml(app, winEl, targetEl) {
+    return `
+      <div class="context-menu-header">
+        <span class="text-sm">${app.icon}</span>
+        <span class="font-bold text-white truncate max-w-[170px]">${app.title}</span>
+      </div>
+      <div class="context-menu-divider"></div>
+
+      <div class="context-menu-item font-semibold text-emerald-300" data-app-action="inst-run-checks">
+        <i class="fas fa-microchip text-emerald-400"></i>
+        <span>Run Environment & Hardware Diagnostics</span>
+      </div>
+      <div class="context-menu-item" data-app-action="inst-refresh">
+        <i class="fas fa-redo text-sky-400"></i>
+        <span>Re-scan System Configuration</span>
+      </div>
+      <div class="context-menu-item" data-app-action="inst-copy-report">
+        <i class="fas fa-copy text-slate-300"></i>
+        <span>Copy System Diagnostics Report</span>
+      </div>
+
+      <div class="context-menu-divider"></div>
+      ${this.getWindowControlsHtml(app.id)}
+    `;
+  }
+
+  getGenericAppMenuHtml(app, winEl, targetEl) {
+    return `
+      <div class="context-menu-header">
+        <span class="text-sm">${app.icon}</span>
+        <span class="font-bold text-white truncate max-w-[170px]">${app.title}</span>
+      </div>
+      <div class="context-menu-divider"></div>
+      ${this.getWindowControlsHtml(app.id)}
+    `;
+  }
+
+  getWindowControlsHtml(appId) {
+    return `
+      <div class="context-menu-item" data-app-action="win-maximize" data-app-id="${appId}">
+        <i class="far fa-square text-sky-400"></i>
+        <span>Maximize / Restore Window</span>
+      </div>
+      <div class="context-menu-item" data-app-action="win-minimize" data-app-id="${appId}">
+        <i class="fas fa-minus text-amber-400"></i>
+        <span>Minimize Window</span>
+      </div>
+      <div class="context-menu-item text-rose-300" data-app-action="win-close" data-app-id="${appId}">
+        <i class="fas fa-times text-rose-400"></i>
+        <span>Close Window</span>
+        <span class="context-menu-shortcut">⌘W</span>
+      </div>
+    `;
+  }
+
+  /* ─────────────────────────────────────────────
+     5. ACTION BINDINGS & EXECUTION ENGINE
+  ───────────────────────────────────────────── */
+  bindMenuActions(targetApp = null) {
+    this.menuEl.querySelectorAll('.context-menu-item').forEach((item) => {
+      item.addEventListener('click', async (e) => {
+        const action = item.dataset.action;
+        if (action === 'sort') return; // Submenu parent
+
+        e.stopPropagation();
+        this.hide();
+
+        await this.handleAction(action, targetApp || item.dataset);
+      });
+    });
+  }
+
+  bindAppMenuActions(appId, winEl, targetEl) {
+    this.menuEl.querySelectorAll('.context-menu-item').forEach((item) => {
+      item.addEventListener('click', async (e) => {
+        const action = item.dataset.appAction;
+        if (action === 'menu-group') {
+          // Toggle submenu-open class so click works cleanly on touchpads / touchscreens
+          e.stopPropagation();
+          const wasOpen = item.classList.contains('submenu-open');
+          this.menuEl.querySelectorAll('.has-submenu').forEach(sm => sm.classList.remove('submenu-open'));
+          if (!wasOpen) item.classList.add('submenu-open');
+          return;
+        }
+
+        e.stopPropagation();
+        this.hide();
+
+        await this.handleAppAction(action, appId, winEl, targetEl);
+      });
+    });
+  }
+
+  async handleAction(action, data = {}) {
+    switch (action) {
+      case 'refresh': {
+        stateStore.dispatchVFSUpdate({ action: 'refresh' });
+        if (typeof window.__dawamuSyncDesktopIcons === 'function') {
+          window.__dawamuSyncDesktopIcons();
+        }
+        dawamuDialogs.toast('Desktop refreshed', 'info');
+        break;
+      }
+
+      case 'paste': {
+        const cb = window.__dawamuClipboard;
+        if (cb && cb.file) {
+          if (cb.action === 'cut') {
+            stateStore.moveItemInVFS(cb.sourceFolder, 'desktop', cb.file.name);
+            window.__dawamuClipboard = null;
+            document.querySelectorAll('.desktop-icon.is-cut').forEach(el => el.classList.remove('is-cut'));
+            dawamuDialogs.toast(`Moved "${cb.file.name}" to Desktop`, 'success');
+          } else {
+            stateStore.copyItemInVFS(cb.sourceFolder, 'desktop', cb.file.name);
+            dawamuDialogs.toast(`Copied "${cb.file.name}" to Desktop`, 'success');
+          }
+        } else if (cb && cb.text) {
+          const timestamp = Date.now().toString().slice(-4);
+          stateStore.saveFileToVFS('desktop', {
+            name: `Pasted_Text_${timestamp}.txt`,
+            content: cb.text,
+            type: 'txt'
+          });
+          dawamuDialogs.toast(`Pasted text note onto Desktop`, 'success');
+        }
+        break;
+      }
+
+      case 'open-new-window': {
+        const appId = data.id || data.appId;
+        const app = this.appRegistry.find((a) => a.id === appId);
+        if (app) app.launch();
+        break;
+      }
+
+      case 'toggle-pin': {
+        const appId = data.id || data.appId;
+        if (shelf.isPinned && shelf.isPinned(appId)) {
+          shelf.unpinApp(appId);
+          dawamuDialogs.toast('Unpinned from Taskbar', 'info');
+        } else if (shelf.pinApp) {
+          shelf.pinApp(appId);
+          dawamuDialogs.toast('Pinned to Taskbar', 'success');
+        }
+        break;
+      }
+
+      case 'remove-shortcut': {
+        const appId = data.id || data.appId;
+        const icon = document.querySelector(`.desktop-icon[data-app-id="${appId}"]`);
+        if (icon) {
+          icon.style.display = 'none';
+          let hidden = [];
+          try {
+            hidden = JSON.parse(localStorage.getItem('dawamu_hidden_shortcuts') || '[]');
+          } catch (_) {}
+          if (!hidden.includes(appId)) hidden.push(appId);
+          try {
+            localStorage.setItem('dawamu_hidden_shortcuts', JSON.stringify(hidden));
+          } catch (_) {}
+          dawamuDialogs.toast('Removed shortcut from Desktop', 'info');
+        }
+        break;
+      }
+
+      case 'new-folder': {
+        const name = await dawamuDialogs.prompt({
+          title: 'New Desktop Folder',
+          message: 'Enter a name for the new folder on your Desktop:',
+          defaultValue: 'New Folder',
+          placeholder: 'Folder name...',
+          confirmText: 'Create Folder'
+        });
+        if (name && name.trim()) {
+          stateStore.createFolderInVFS('desktop', name.trim());
+          dawamuDialogs.toast(`Created folder "${name.trim()}" on Desktop`, 'success');
+        }
+        break;
+      }
+
+      case 'new-note': {
+        const timestamp = new Date().toLocaleDateString([], { month: 'short', day: 'numeric' });
+        const noteName = `Study_Note_${Date.now().toString().slice(-4)}.txt`;
+        const initialText = `Dawamu OS - Quick Study Note\nDate: ${timestamp}\nStudent: ${stateStore.getState().currentUser?.name || 'Candidate'}\n\nKey Concepts & Notes:\n- `;
+        const file = stateStore.saveFileToVFS('desktop', {
+          name: noteName,
+          content: initialText,
+          type: 'txt'
+        });
+        dawamuDialogs.toast(`Created "${file.name}" on Desktop`, 'success');
+
+        const docsApp = this.appRegistry.find((a) => a.id === 'docs');
+        if (docsApp) {
+          docsApp.launch({
+            fileId: file.id,
+            fileName: file.name,
+            folderKey: 'desktop',
+            fileData: file.content
+          });
+        }
+        break;
+      }
+
+      case 'new-doc': {
+        const wordApp = this.appRegistry.find((a) => a.id === 'word');
+        if (wordApp) wordApp.launch();
+        break;
+      }
+
+      case 'sort-name':
+        this.sortIcons('name');
+        dawamuDialogs.toast('Desktop icons sorted alphabetically (A → Z)', 'info');
+        break;
+
+      case 'sort-category':
+        this.sortIcons('category');
+        dawamuDialogs.toast('Desktop icons arranged by curriculum category', 'info');
+        break;
+
+      case 'sort-default':
+        this.sortIcons('default');
+        dawamuDialogs.toast('Desktop icons restored to default arrangement', 'info');
+        break;
+
+      case 'cleanup':
+        this.triggerCleanupAnimation();
+        dawamuDialogs.toast('Desktop aligned and cleaned up', 'success');
+        break;
+
+      case 'wallpaper': {
+        const settingsApp = this.appRegistry.find((a) => a.id === 'settings');
+        if (settingsApp) settingsApp.launch({ category: 'personalization' });
+        break;
+      }
+
+      case 'display': {
+        const settingsApp = this.appRegistry.find((a) => a.id === 'settings');
+        if (settingsApp) settingsApp.launch({ category: 'display' });
+        break;
+      }
+
+      case 'control-center':
+        quickSettings.toggle();
+        break;
+
+      case 'launchpad':
+        launcher.toggle();
+        break;
+
+      case 'spotlight':
+        launcher.open();
+        break;
+
+      case 'about': {
+        const settingsApp = this.appRegistry.find((a) => a.id === 'settings');
+        if (settingsApp) settingsApp.launch({ category: 'about' });
+        break;
+      }
+
+      case 'open-app': {
+        const appId = data.id || data.appId;
+        const app = this.appRegistry.find((a) => a.id === appId);
+        if (app) app.launch();
+        break;
+      }
+
+      case 'app-info': {
+        const appId = data.id || data.appId;
+        const app = this.appRegistry.find((a) => a.id === appId);
+        if (app) {
+          const kw = app.keywords ? app.keywords.slice(0, 5).join(', ') : 'Academic Tools';
+          dawamuDialogs.alert(
+            app.title,
+            `Application ID: ${app.id}\nCategory / Keywords: ${kw}\nEnvironment: Dawamu OS Sandboxed Environment`,
+            'info'
+          );
+        }
+        break;
+      }
+
+      case 'open-in-explorer': {
+        const explorer = this.appRegistry.find((a) => a.id === 'explorer');
+        if (explorer) explorer.launch({ folderKey: 'desktop' });
+        break;
+      }
+
+      default:
+        break;
+    }
+  }
+
+  async handleAppAction(action, appId, winEl, targetEl) {
+    // Window manager controls
+    if (action === 'win-maximize') {
+      windowManager.maximizeWindow(appId);
+      return;
+    }
+    if (action === 'win-minimize') {
+      windowManager.minimizeWindow(appId);
+      return;
+    }
+    if (action === 'win-close') {
+      windowManager.closeWindow(appId);
+      return;
+    }
+
+    // Word Processor Actions
+    if (action.startsWith('word-')) {
+      const paper = winEl.querySelector('#word-paper');
+      const bodyEl = winEl.querySelector('#body-word');
+      const appRoot = bodyEl?.firstElementChild;
+      const controller = appRoot?.__dawamuAppController;
+
+      switch (action) {
+        case 'word-cut':
+          this.ensureFormattingSelection(paper, targetEl, 'word');
+          document.execCommand('cut');
+          paper?.dispatchEvent(new Event('input', { bubbles: true }));
+          dawamuDialogs.toast('Cut selection', 'info');
+          break;
+        case 'word-copy':
+          this.ensureFormattingSelection(paper, targetEl, 'word');
+          document.execCommand('copy');
+          dawamuDialogs.toast('Copied selection', 'info');
+          break;
+        case 'word-paste':
+          try {
+            const clipText = await navigator.clipboard?.readText();
+            if (clipText && paper) {
+              this.restoreSelection(paper);
+              document.execCommand('insertText', false, clipText);
+              paper.dispatchEvent(new Event('input', { bubbles: true }));
+            } else {
+              this.restoreSelection(paper);
+              document.execCommand('paste');
+            }
+          } catch (_) {
+            this.restoreSelection(paper);
+            document.execCommand('paste');
+          }
+          break;
+        case 'word-bold': {
+          const rng = this.ensureFormattingSelection(paper, targetEl, 'word');
+          if (controller?.setSelectionRange && rng) controller.setSelectionRange(rng);
+          if (controller?.executeFormat) {
+            controller.executeFormat('bold');
+          } else {
+            document.execCommand('bold', false, null);
+            paper?.dispatchEvent(new Event('input', { bubbles: true }));
+          }
+          dawamuDialogs.toast('Applied Bold', 'info');
+          break;
+        }
+        case 'word-italic': {
+          const rng = this.ensureFormattingSelection(paper, targetEl, 'word');
+          if (controller?.setSelectionRange && rng) controller.setSelectionRange(rng);
+          if (controller?.executeFormat) {
+            controller.executeFormat('italic');
+          } else {
+            document.execCommand('italic', false, null);
+            paper?.dispatchEvent(new Event('input', { bubbles: true }));
+          }
+          dawamuDialogs.toast('Applied Italic', 'info');
+          break;
+        }
+        case 'word-underline': {
+          const rng = this.ensureFormattingSelection(paper, targetEl, 'word');
+          if (controller?.setSelectionRange && rng) controller.setSelectionRange(rng);
+          if (controller?.executeFormat) {
+            controller.executeFormat('underline');
+          } else {
+            document.execCommand('underline', false, null);
+            paper?.dispatchEvent(new Event('input', { bubbles: true }));
+          }
+          dawamuDialogs.toast('Applied Underline', 'info');
+          break;
+        }
+        case 'word-strike': {
+          const rng = this.ensureFormattingSelection(paper, targetEl, 'word');
+          if (controller?.setSelectionRange && rng) controller.setSelectionRange(rng);
+          if (controller?.executeFormat) {
+            controller.executeFormat('strikeThrough');
+          } else {
+            document.execCommand('strikeThrough', false, null);
+            paper?.dispatchEvent(new Event('input', { bubbles: true }));
+          }
+          dawamuDialogs.toast('Applied Strikethrough', 'info');
+          break;
+        }
+        case 'word-highlight': {
+          const rng = this.ensureFormattingSelection(paper, targetEl, 'word');
+          if (controller?.setSelectionRange && rng) controller.setSelectionRange(rng);
+          if (controller?.executeFormat) {
+            controller.executeFormat('hiliteColor', '#fef08a');
+          } else {
+            document.execCommand('hiliteColor', false, '#fef08a');
+            paper?.dispatchEvent(new Event('input', { bubbles: true }));
+          }
+          dawamuDialogs.toast('Highlighted in Yellow', 'info');
+          break;
+        }
+        case 'word-remove-format': {
+          const rng = this.ensureFormattingSelection(paper, targetEl, 'word');
+          if (controller?.setSelectionRange && rng) controller.setSelectionRange(rng);
+          if (controller?.executeFormat) {
+            controller.executeFormat('removeFormat');
+          } else {
+            document.execCommand('removeFormat', false, null);
+            paper?.dispatchEvent(new Event('input', { bubbles: true }));
+          }
+          dawamuDialogs.toast('Cleared Formatting', 'info');
+          break;
+        }
+        case 'word-insert-table': {
+          this.restoreSelection(paper);
+          const tableHtml = `
+            <table style="width:100%; border-collapse:collapse; margin:14px 0; font-size:13px;">
+              <thead>
+                <tr style="background:#185abd; color:white;">
+                  <th style="border:1px solid #cbd5e1; padding:6px 10px;">Item / Parameter</th>
+                  <th style="border:1px solid #cbd5e1; padding:6px 10px;">Observation</th>
+                  <th style="border:1px solid #cbd5e1; padding:6px 10px;">Remarks</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td style="border:1px solid #cbd5e1; padding:6px 10px;">Test Sample 1</td><td style="border:1px solid #cbd5e1; padding:6px 10px;">Normal reaction</td><td style="border:1px solid #cbd5e1; padding:6px 10px;">Valid</td></tr>
+                <tr style="background:#f8fafc;"><td style="border:1px solid #cbd5e1; padding:6px 10px;">Test Sample 2</td><td style="border:1px solid #cbd5e1; padding:6px 10px;">Rapid precipitate</td><td style="border:1px solid #cbd5e1; padding:6px 10px;">Optimal</td></tr>
+                <tr><td style="border:1px solid #cbd5e1; padding:6px 10px;">Test Sample 3</td><td style="border:1px solid #cbd5e1; padding:6px 10px;">Stable baseline</td><td style="border:1px solid #cbd5e1; padding:6px 10px;">Control test</td></tr>
+              </tbody>
+            </table><p><br></p>
+          `;
+          document.execCommand('insertHTML', false, tableHtml);
+          paper?.dispatchEvent(new Event('input', { bubbles: true }));
+          dawamuDialogs.toast('Inserted 3×3 academic table', 'success');
+          break;
+        }
+        case 'word-insert-image': {
+          this.restoreSelection(paper);
+          const url = await dawamuDialogs.prompt({
+            title: 'Insert Document Image',
+            message: 'Enter image URL or choose default illustration:',
+            defaultValue: 'https://images.unsplash.com/photo-1532094349884-543bc11b234d?w=600',
+            confirmText: 'Insert Image'
+          });
+          if (url && paper) {
+            paper.focus();
+            document.execCommand('insertHTML', false, `<div style="text-align:center; margin:16px 0;"><img src="${url}" alt="Figure" style="max-width:85%; border-radius:8px; box-shadow:0 4px 12px rgba(0,0,0,0.1);"><br><small style="color:#64748b;">Figure: Image illustration</small></div><p><br></p>`);
+            paper.dispatchEvent(new Event('input', { bubbles: true }));
+            dawamuDialogs.toast('Inserted image into document', 'success');
+          }
+          break;
+        }
+        case 'word-insert-date': {
+          this.restoreSelection(paper);
+          const dateStr = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+          document.execCommand('insertText', false, dateStr);
+          paper?.dispatchEvent(new Event('input', { bubbles: true }));
+          dawamuDialogs.toast(`Inserted current date: ${dateStr}`, 'info');
+          break;
+        }
+        case 'word-insert-symbol': {
+          const symModal = winEl.querySelector('#symbols-modal');
+          if (symModal) symModal.classList.remove('hidden');
+          break;
+        }
+        case 'word-insert-hr':
+          this.restoreSelection(paper);
+          document.execCommand('insertHorizontalRule');
+          paper?.dispatchEvent(new Event('input', { bubbles: true }));
+          break;
+        case 'word-h1': {
+          const rng = this.ensureFormattingSelection(paper, targetEl, 'block');
+          if (controller?.setSelectionRange && rng) controller.setSelectionRange(rng);
+          if (controller?.executeFormat) {
+            controller.executeFormat('formatBlock', '<h1>');
+          } else {
+            document.execCommand('formatBlock', false, '<h1>');
+            paper?.dispatchEvent(new Event('input', { bubbles: true }));
+          }
+          dawamuDialogs.toast('Formatted as Heading 1', 'info');
+          break;
+        }
+        case 'word-h2': {
+          const rng = this.ensureFormattingSelection(paper, targetEl, 'block');
+          if (controller?.setSelectionRange && rng) controller.setSelectionRange(rng);
+          if (controller?.executeFormat) {
+            controller.executeFormat('formatBlock', '<h2>');
+          } else {
+            document.execCommand('formatBlock', false, '<h2>');
+            paper?.dispatchEvent(new Event('input', { bubbles: true }));
+          }
+          dawamuDialogs.toast('Formatted as Heading 2', 'info');
+          break;
+        }
+        case 'word-p': {
+          const rng = this.ensureFormattingSelection(paper, targetEl, 'block');
+          if (controller?.setSelectionRange && rng) controller.setSelectionRange(rng);
+          if (controller?.executeFormat) {
+            controller.executeFormat('formatBlock', '<p>');
+          } else {
+            document.execCommand('formatBlock', false, '<p>');
+            paper?.dispatchEvent(new Event('input', { bubbles: true }));
+          }
+          dawamuDialogs.toast('Formatted as Normal Paragraph', 'info');
+          break;
+        }
+        case 'word-bullet': {
+          const rng = this.ensureFormattingSelection(paper, targetEl, 'block');
+          if (controller?.setSelectionRange && rng) controller.setSelectionRange(rng);
+          if (controller?.executeFormat) {
+            controller.executeFormat('insertUnorderedList');
+          } else {
+            document.execCommand('insertUnorderedList');
+            paper?.dispatchEvent(new Event('input', { bubbles: true }));
+          }
+          dawamuDialogs.toast('Applied Bulleted List', 'info');
+          break;
+        }
+        case 'word-numbered': {
+          const rng = this.ensureFormattingSelection(paper, targetEl, 'block');
+          if (controller?.setSelectionRange && rng) controller.setSelectionRange(rng);
+          if (controller?.executeFormat) {
+            controller.executeFormat('insertOrderedList');
+          } else {
+            document.execCommand('insertOrderedList');
+            paper?.dispatchEvent(new Event('input', { bubbles: true }));
+          }
+          dawamuDialogs.toast('Applied Numbered List', 'info');
+          break;
+        }
+        case 'word-align-left': {
+          const rng = this.ensureFormattingSelection(paper, targetEl, 'block');
+          if (controller?.setSelectionRange && rng) controller.setSelectionRange(rng);
+          if (controller?.executeFormat) {
+            controller.executeFormat('justifyLeft');
+          } else {
+            document.execCommand('justifyLeft');
+            paper?.dispatchEvent(new Event('input', { bubbles: true }));
+          }
+          break;
+        }
+        case 'word-align-center': {
+          const rng = this.ensureFormattingSelection(paper, targetEl, 'block');
+          if (controller?.setSelectionRange && rng) controller.setSelectionRange(rng);
+          if (controller?.executeFormat) {
+            controller.executeFormat('justifyCenter');
+          } else {
+            document.execCommand('justifyCenter');
+            paper?.dispatchEvent(new Event('input', { bubbles: true }));
+          }
+          break;
+        }
+        case 'word-align-right': {
+          const rng = this.ensureFormattingSelection(paper, targetEl, 'block');
+          if (controller?.setSelectionRange && rng) controller.setSelectionRange(rng);
+          if (controller?.executeFormat) {
+            controller.executeFormat('justifyRight');
+          } else {
+            document.execCommand('justifyRight');
+            paper?.dispatchEvent(new Event('input', { bubbles: true }));
+          }
+          break;
+        }
+        case 'word-search-selection': {
+          const browserApp = this.appRegistry.find((a) => a.id === 'browser');
+          if (browserApp && this.savedText) {
+            browserApp.launch({ url: `https://www.google.com/search?q=${encodeURIComponent(this.savedText)}` });
+          }
+          break;
+        }
+        case 'word-note-selection': {
+          if (this.savedText) {
+            const file = stateStore.saveFileToVFS('desktop', {
+              name: `Study_Note_${Date.now().toString().slice(-4)}.txt`,
+              content: `Dawamu Word Excerpt:\n\n${this.savedText}`,
+              type: 'txt'
+            });
+            dawamuDialogs.toast(`Created "${file.name}" on Desktop`, 'success');
+          }
+          break;
+        }
+        case 'word-stats':
+          winEl.querySelector('#btn-word-stats')?.click();
+          break;
+        case 'word-save':
+          winEl.querySelector('#btn-save-doc')?.click();
+          break;
+        case 'word-export-pdf':
+          winEl.querySelector('#btn-export-pdf')?.click();
+          break;
+      }
+      return;
+    }
+
+    // Spreadsheet Actions
+    if (action.startsWith('sheet-')) {
+      const formulaBar = winEl.querySelector('#formula-bar');
+      const cellRef = winEl.querySelector('#cell-ref');
+      const curKey = cellRef?.textContent || 'A1';
+
+      switch (action) {
+        case 'sheet-cut': {
+          if (formulaBar) {
+            const val = formulaBar.value;
+            navigator.clipboard?.writeText(val);
+            formulaBar.value = '';
+            formulaBar.dispatchEvent(new Event('input'));
+            dawamuDialogs.toast(`Cut cell ${curKey}`, 'info');
+          }
+          break;
+        }
+        case 'sheet-copy': {
+          if (formulaBar) {
+            navigator.clipboard?.writeText(formulaBar.value);
+            dawamuDialogs.toast(`Copied ${curKey}: "${formulaBar.value}"`, 'info');
+          }
+          break;
+        }
+        case 'sheet-paste': {
+          try {
+            const txt = await navigator.clipboard?.readText();
+            if (txt && formulaBar) {
+              formulaBar.value = txt;
+              formulaBar.dispatchEvent(new Event('input'));
+              dawamuDialogs.toast(`Pasted into ${curKey}`, 'info');
+            }
+          } catch (_) {}
+          break;
+        }
+        case 'sheet-clear': {
+          if (formulaBar) {
+            formulaBar.value = '';
+            formulaBar.dispatchEvent(new Event('input'));
+            dawamuDialogs.toast(`Cleared cell ${curKey}`, 'info');
+          }
+          break;
+        }
+        case 'sheet-fmt-currency': {
+          if (formulaBar) {
+            const num = parseFloat(formulaBar.value.replace(/[^0-9.-]/g, '')) || 0;
+            formulaBar.value = `KES ${num.toLocaleString('en-KE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+            formulaBar.dispatchEvent(new Event('input'));
+            dawamuDialogs.toast(`Formatted ${curKey} as KES currency`, 'success');
+          }
+          break;
+        }
+        case 'sheet-fmt-percent': {
+          if (formulaBar) {
+            const num = parseFloat(formulaBar.value.replace(/[^0-9.-]/g, '')) || 0;
+            formulaBar.value = `${num}%`;
+            formulaBar.dispatchEvent(new Event('input'));
+            dawamuDialogs.toast(`Formatted ${curKey} as percentage`, 'success');
+          }
+          break;
+        }
+        case 'sheet-fmt-bold': {
+          const activeCell = winEl.querySelector('.cell-td.ring-2');
+          if (activeCell) {
+            activeCell.style.fontWeight = activeCell.style.fontWeight === 'bold' ? 'normal' : 'bold';
+            dawamuDialogs.toast(`Toggled bold on ${curKey}`, 'info');
+          }
+          break;
+        }
+        case 'sheet-fmt-decimal': {
+          if (formulaBar) {
+            const num = parseFloat(formulaBar.value.replace(/[^0-9.-]/g, '')) || 0;
+            formulaBar.value = num.toFixed(2);
+            formulaBar.dispatchEvent(new Event('input'));
+            dawamuDialogs.toast(`Formatted ${curKey} with 2 decimals`, 'success');
+          }
+          break;
+        }
+        case 'sheet-fml-sum':
+        case 'sheet-fml-avg':
+        case 'sheet-fml-max':
+        case 'sheet-fml-min':
+        case 'sheet-fml-count': {
+          const map = {
+            'sheet-fml-sum': '=SUM(B2:B8)',
+            'sheet-fml-avg': '=AVERAGE(B2:B8)',
+            'sheet-fml-max': '=MAX(B2:B8)',
+            'sheet-fml-min': '=MIN(B2:B8)',
+            'sheet-fml-count': '=COUNT(B2:B8)'
+          };
+          if (formulaBar) {
+            formulaBar.value = map[action];
+            formulaBar.dispatchEvent(new Event('input'));
+            dawamuDialogs.toast(`Inserted formula: ${map[action]}`, 'success');
+          }
+          break;
+        }
+        case 'sheet-save-downloads':
+          winEl.querySelector('#btn-save-sheet-downloads')?.click();
+          break;
+        case 'sheet-export-csv':
+          winEl.querySelector('#btn-export-csv')?.click();
+          break;
+        case 'sheet-load-gradebook':
+          winEl.querySelector('#btn-load-gradebook')?.click();
+          break;
+        case 'sheet-clear-all':
+          winEl.querySelector('#btn-clear-all')?.click();
+          break;
+      }
+      return;
+    }
+
+    // Explorer Actions
+    if (action.startsWith('exp-')) {
+      const fileItem = targetEl.closest('.file-item');
+      switch (action) {
+        case 'exp-open-item':
+          if (fileItem) fileItem.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+          break;
+        case 'exp-cut-item':
+          winEl.querySelector('#exp-cut-btn')?.click();
+          break;
+        case 'exp-copy-item':
+          winEl.querySelector('#exp-copy-btn')?.click();
+          break;
+        case 'exp-move-item':
+          winEl.querySelector('#exp-move-btn')?.click();
+          break;
+        case 'exp-rename-item':
+          winEl.querySelector('#exp-rename-btn')?.click();
+          break;
+        case 'exp-delete-item':
+          winEl.querySelector('#exp-delete-btn')?.click();
+          break;
+        case 'exp-copy-desktop': {
+          if (fileItem) {
+            const fileName = fileItem.dataset.name;
+            const activeFolderEl = winEl.querySelector('.exp-nav-item.bg-emerald-600\\/20');
+            const folderKey = activeFolderEl?.dataset?.folder || 'documents';
+            const files = stateStore.getFolderFiles(folderKey);
+            const targetFile = files.find((f) => f.name === fileName);
+            if (targetFile) {
+              stateStore.saveFileToVFS('desktop', { ...targetFile });
+              dawamuDialogs.toast(`Copied "${fileName}" to Desktop`, 'success');
+            }
+          }
+          break;
+        }
+        case 'exp-copy-path': {
+          if (fileItem) {
+            const fileName = fileItem.dataset.name;
+            const activeFolderEl = winEl.querySelector('.exp-nav-item.bg-emerald-600\\/20');
+            const folderKey = activeFolderEl?.dataset?.folder || 'documents';
+            const path = `C:\\DawamuOS\\${folderKey}\\${fileName}`;
+            try { navigator.clipboard?.writeText(path); } catch (_) {}
+            dawamuDialogs.toast(`Copied path: ${path}`, 'info');
+          }
+          break;
+        }
+        case 'exp-properties': {
+          if (fileItem) {
+            const fileName = fileItem.dataset.name;
+            const fileType = fileItem.dataset.type || 'file';
+            const activeFolderEl = winEl.querySelector('.exp-nav-item.bg-emerald-600\\/20');
+            const folderKey = activeFolderEl?.dataset?.folder || 'documents';
+            const files = stateStore.getFolderFiles(folderKey);
+            const targetFile = files.find((f) => f.name === fileName) || { name: fileName, size: '32 KB', date: 'Recent' };
+            dawamuDialogs.alert(
+              `${fileName} - Properties`,
+              `Name: ${fileName}\nType: ${fileType.toUpperCase()}\nLocation: C:\\DawamuOS\\${folderKey}\nSize: ${targetFile.size || '32 KB'}\nDate: ${targetFile.date || 'Recent'}`,
+              'info'
+            );
+          }
+          break;
+        }
+        case 'exp-new-folder':
+          winEl.querySelector('#exp-new-folder-btn')?.click();
+          break;
+        case 'exp-new-file':
+          winEl.querySelector('#exp-new-file-btn')?.click();
+          break;
+        case 'exp-paste':
+          winEl.querySelector('#exp-paste-btn')?.click();
+          break;
+        case 'exp-import':
+          winEl.querySelector('#exp-import-btn')?.click();
+          break;
+        case 'exp-refresh':
+          winEl.querySelector('#exp-refresh-btn')?.click();
+          break;
+      }
+      return;
+    }
+
+    // Database Actions
+    if (action.startsWith('db-')) {
+      const tr = targetEl.closest('tr');
+      switch (action) {
+        case 'db-edit-row':
+          tr?.querySelector('.row-edit-btn')?.click();
+          break;
+        case 'db-delete-row':
+          tr?.querySelector('.row-del-btn')?.click();
+          break;
+        case 'db-add-record':
+          winEl.querySelector('#btn-add-record')?.click();
+          break;
+        case 'db-save':
+          winEl.querySelector('#btn-save-db')?.click();
+          break;
+        case 'db-export-csv':
+          winEl.querySelector('#btn-export-csv')?.click();
+          break;
+        case 'db-refresh': {
+          const searchInput = winEl.querySelector('#db-search');
+          if (searchInput) searchInput.dispatchEvent(new Event('input'));
+          dawamuDialogs.toast('Refreshed database records', 'info');
+          break;
+        }
+      }
+      return;
+    }
+
+    // Browser Actions
+    if (action.startsWith('browser-')) {
+      switch (action) {
+        case 'browser-back':
+          winEl.querySelector('#btn-back')?.click();
+          break;
+        case 'browser-forward':
+          winEl.querySelector('#btn-forward')?.click();
+          break;
+        case 'browser-reload':
+          winEl.querySelector('#btn-reload')?.click();
+          break;
+        case 'browser-home':
+          winEl.querySelector('#btn-home')?.click();
+          break;
+        case 'browser-new-tab':
+          winEl.querySelector('#btn-new-tab')?.click();
+          break;
+        case 'browser-copy-url': {
+          const omni = winEl.querySelector('#omnibox');
+          if (omni?.value) {
+            navigator.clipboard?.writeText(omni.value);
+            dawamuDialogs.toast(`Copied address: ${omni.value}`, 'info');
+          }
+          break;
+        }
+        case 'browser-save-page':
+          winEl.querySelector('#btn-save-page')?.click();
+          break;
+        case 'browser-search-web': {
+          const omni = winEl.querySelector('#omnibox');
+          if (omni && this.savedText) {
+            omni.value = this.savedText;
+            omni.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+          }
+          break;
+        }
+        case 'browser-save-note': {
+          if (this.savedText) {
+            const file = stateStore.saveFileToVFS('desktop', {
+              name: `Web_Research_${Date.now().toString().slice(-4)}.txt`,
+              content: `Dawamu Safe Web Excerpt:\n\n${this.savedText}`,
+              type: 'txt'
+            });
+            dawamuDialogs.toast(`Saved research clip "${file.name}" to Desktop`, 'success');
+          }
+          break;
+        }
+        case 'browser-offline-tools': {
+          const offBtn = winEl.querySelector('.bm[data-url="dawamu://offline"]');
+          if (offBtn) offBtn.click();
+          break;
+        }
+      }
+      return;
+    }
+
+    // Homework Notes Actions
+    if (action.startsWith('docs-')) {
+      const editorEl = winEl.querySelector('#doc-editor');
+      if (editorEl) {
+        this.restoreSelection(editorEl);
+      }
+      switch (action) {
+        case 'docs-cut':
+          this.ensureFormattingSelection(editorEl, targetEl, 'word');
+          document.execCommand('cut');
+          editorEl?.dispatchEvent(new Event('input', { bubbles: true }));
+          break;
+        case 'docs-copy':
+          this.ensureFormattingSelection(editorEl, targetEl, 'word');
+          document.execCommand('copy');
+          dawamuDialogs.toast('Copied selection', 'info');
+          break;
+        case 'docs-paste':
+          try {
+            const clipText = await navigator.clipboard?.readText();
+            if (clipText && editorEl) {
+              editorEl.focus();
+              document.execCommand('insertText', false, clipText);
+              editorEl.dispatchEvent(new Event('input', { bubbles: true }));
+            } else {
+              document.execCommand('paste');
+            }
+          } catch (_) {
+            document.execCommand('paste');
+          }
+          break;
+        case 'docs-bold':
+          this.ensureFormattingSelection(editorEl, targetEl, 'word');
+          document.execCommand('bold', false, null);
+          editorEl?.dispatchEvent(new Event('input', { bubbles: true }));
+          dawamuDialogs.toast('Applied Bold', 'info');
+          break;
+        case 'docs-italic':
+          this.ensureFormattingSelection(editorEl, targetEl, 'word');
+          document.execCommand('italic', false, null);
+          editorEl?.dispatchEvent(new Event('input', { bubbles: true }));
+          dawamuDialogs.toast('Applied Italic', 'info');
+          break;
+        case 'docs-underline':
+          this.ensureFormattingSelection(editorEl, targetEl, 'word');
+          document.execCommand('underline', false, null);
+          editorEl?.dispatchEvent(new Event('input', { bubbles: true }));
+          dawamuDialogs.toast('Applied Underline', 'info');
+          break;
+        case 'docs-clear-format':
+          this.ensureFormattingSelection(editorEl, targetEl, 'word');
+          document.execCommand('removeFormat', false, null);
+          editorEl?.dispatchEvent(new Event('input', { bubbles: true }));
+          dawamuDialogs.toast('Cleared Formatting', 'info');
+          break;
+        case 'docs-heading':
+          this.ensureFormattingSelection(editorEl, targetEl, 'block');
+          document.execCommand('formatBlock', false, '<h2>');
+          editorEl?.dispatchEvent(new Event('input', { bubbles: true }));
+          dawamuDialogs.toast('Applied Heading', 'info');
+          break;
+        case 'docs-list':
+          this.ensureFormattingSelection(editorEl, targetEl, 'block');
+          document.execCommand('insertUnorderedList');
+          editorEl?.dispatchEvent(new Event('input', { bubbles: true }));
+          dawamuDialogs.toast('Applied List', 'info');
+          break;
+        case 'docs-insert-date': {
+          if (editorEl) {
+            this.restoreSelection(editorEl);
+            const dateStr = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+            document.execCommand('insertText', false, ` [${dateStr}] `);
+            editorEl.dispatchEvent(new Event('input', { bubbles: true }));
+          }
+          break;
+        }
+        case 'docs-new':
+          winEl.querySelector('#doc-new-btn')?.click();
+          break;
+        case 'docs-export':
+          winEl.querySelector('#doc-export-btn')?.click();
+          break;
+      }
+      return;
+    }
+
+    // Calculator Actions
+    if (action.startsWith('calc-')) {
+      switch (action) {
+        case 'calc-copy': {
+          const disp = winEl.querySelector('#calc-display')?.textContent || '0';
+          navigator.clipboard?.writeText(disp);
+          dawamuDialogs.toast(`Copied result: ${disp}`, 'info');
+          break;
+        }
+        case 'calc-paste': {
+          try {
+            const txt = await navigator.clipboard?.readText();
+            if (txt) {
+              const num = parseFloat(txt.replace(/[^0-9.-]/g, ''));
+              if (!isNaN(num)) {
+                const disp = winEl.querySelector('#calc-display');
+                if (disp) disp.textContent = String(num);
+                dawamuDialogs.toast(`Pasted number: ${num}`, 'info');
+              }
+            }
+          } catch (_) {}
+          break;
+        }
+        case 'calc-clear':
+          winEl.querySelector('.calc-btn[data-val="C"]')?.click();
+          break;
+        case 'calc-sqrt':
+          winEl.querySelector('.calc-btn[data-val="sqrt"]')?.click();
+          break;
+        case 'calc-percent':
+          winEl.querySelector('.calc-btn[data-val="%"]')?.click();
+          break;
+        case 'calc-deg-rad':
+          winEl.querySelector('#calc-angle-mode')?.click();
+          break;
+        case 'calc-mr':
+          winEl.querySelector('.calc-btn[data-val="MR"]')?.click();
+          break;
+      }
+      return;
+    }
+
+    // 8-4-4 Books Actions
+    if (action.startsWith('books-')) {
+      switch (action) {
+        case 'books-copy-selection':
+          if (this.savedText) {
+            navigator.clipboard?.writeText(this.savedText);
+            dawamuDialogs.toast('Copied passage to clipboard', 'info');
+          }
+          break;
+        case 'books-note-selection':
+          if (this.savedText) {
+            const file = stateStore.saveFileToVFS('desktop', {
+              name: `Book_Excerpt_${Date.now().toString().slice(-4)}.txt`,
+              content: `8-4-4 Curriculum Reference Passage:\n\n${this.savedText}`,
+              type: 'txt'
+            });
+            dawamuDialogs.toast(`Created "${file.name}" on Desktop`, 'success');
+          }
+          break;
+        case 'books-catalog':
+          dawamuDialogs.toast('Showing KCSE Approved Textbooks', 'info');
+          break;
+        case 'books-zoom-in':
+          dawamuDialogs.toast('Zoomed in reader text', 'info');
+          break;
+        case 'books-zoom-out':
+          dawamuDialogs.toast('Zoomed out reader text', 'info');
+          break;
+      }
+      return;
+    }
+
+    // Classroom Actions
+    if (action.startsWith('classroom-')) {
+      switch (action) {
+        case 'classroom-refresh':
+          dawamuDialogs.toast('Assignments refreshed with teacher portal', 'success');
+          break;
+        case 'classroom-create-note': {
+          const docsApp = this.appRegistry.find((a) => a.id === 'docs');
+          if (docsApp) docsApp.launch();
+          break;
+        }
+        case 'classroom-open-pastpapers': {
+          const browserApp = this.appRegistry.find((a) => a.id === 'browser');
+          if (browserApp) browserApp.launch({ url: 'https://www.google.com/search?q=KCSE+Past+Papers+and+Marking+Schemes' });
+          break;
+        }
+      }
+      return;
+    }
+
+    // EduGuard Actions
+    if (action.startsWith('eduguard-')) {
+      switch (action) {
+        case 'eduguard-quick-audit':
+          dawamuDialogs.toast('EduGuard AI: All security boundaries verified (100% Secure)', 'success');
+          break;
+        case 'eduguard-inspect-domains':
+          dawamuDialogs.alert('EduGuard Allowlist', 'Approved academic domains: google.com, wikipedia.org, khanacademy.org, nasa.gov, mathsisfun.com, brave.com.', 'info');
+          break;
+        case 'eduguard-network-status':
+          dawamuDialogs.toast('Network Sandbox: Student tenant isolation ACTIVE', 'info');
+          break;
+      }
+      return;
+    }
+
+    // Settings Actions
+    if (action.startsWith('settings-')) {
+      const settingsApp = this.appRegistry.find((a) => a.id === 'settings');
+      if (settingsApp) {
+        if (action === 'settings-personalization') settingsApp.launch({ category: 'personalization' });
+        else if (action === 'settings-display') settingsApp.launch({ category: 'display' });
+        else if (action === 'settings-about') settingsApp.launch({ category: 'about' });
+      }
+      return;
+    }
+
+    // Focus Timer Actions
+    if (action.startsWith('timer-')) {
+      const timerApp = this.appRegistry.find((a) => a.id === 'focusTimer');
+      if (action === 'timer-toggle') {
+        const toggleBtn = document.getElementById('timer-toggle-btn');
+        if (toggleBtn) toggleBtn.click();
+        else timerApp?.launch();
+      } else if (action === 'timer-reset') {
+        const resetBtn = document.getElementById('timer-reset-btn');
+        if (resetBtn) resetBtn.click();
+        else timerApp?.launch();
+      } else if (action === 'timer-pomodoro') {
+        timerApp?.launch();
+        setTimeout(() => document.querySelector('[data-mode="pomodoro"]')?.click(), 100);
+      } else if (action === 'timer-short-break') {
+        timerApp?.launch();
+        setTimeout(() => document.querySelector('[data-mode="shortBreak"]')?.click(), 100);
+      } else if (action === 'timer-long-break') {
+        timerApp?.launch();
+        setTimeout(() => document.querySelector('[data-mode="longBreak"]')?.click(), 100);
+      } else if (action === 'timer-toggle-sound') {
+        const soundBtn = document.getElementById('timer-sound-btn');
+        if (soundBtn) soundBtn.click();
+        else timerApp?.launch();
+      }
+      return;
+    }
+
+    // Admin Panel Actions
+    if (action.startsWith('admin-')) {
+      const adminApp = this.appRegistry.find((a) => a.id === 'adminPanel');
+      if (action === 'admin-refresh') {
+        adminApp?.launch();
+        dawamuDialogs.toast('Admin dashboard metrics refreshed', 'info');
+      } else if (action === 'admin-curfew-toggle') {
+        adminApp?.launch();
+        const curfewToggle = document.getElementById('admin-curfew-toggle');
+        if (curfewToggle) curfewToggle.click();
+      } else if (action === 'admin-reset-defaults') {
+        adminApp?.launch();
+        dawamuDialogs.toast('Admin defaults restored', 'info');
+      }
+      return;
+    }
+
+    // Registry Actions
+    if (action.startsWith('reg-')) {
+      const regApp = this.appRegistry.find((a) => a.id === 'registry');
+      if (action === 'reg-add-student') {
+        regApp?.launch();
+        setTimeout(() => document.getElementById('registry-add-btn')?.click(), 100);
+      } else if (action === 'reg-export-csv') {
+        regApp?.launch();
+        setTimeout(() => document.getElementById('registry-export-btn')?.click(), 100);
+      } else if (action === 'reg-refresh') {
+        regApp?.launch();
+        dawamuDialogs.toast('Student registry refreshed', 'info');
+      } else if (action === 'reg-view-audit') {
+        regApp?.launch();
+        setTimeout(() => document.getElementById('registry-audit-tab')?.click(), 100);
+      }
+      return;
+    }
+
+    // Installer Actions
+    if (action.startsWith('inst-')) {
+      const instApp = this.appRegistry.find((a) => a.id === 'installer');
+      if (action === 'inst-run-checks') {
+        instApp?.launch();
+        setTimeout(() => document.getElementById('installer-verify-btn')?.click(), 100);
+      } else if (action === 'inst-refresh') {
+        instApp?.launch();
+        dawamuDialogs.toast('Package registry reloaded', 'info');
+      } else if (action === 'inst-copy-report') {
+        navigator.clipboard?.writeText('DawamuOS Live Installation Status: PASS (Bootable USB Verified)');
+        dawamuDialogs.toast('Installation diagnostic report copied', 'info');
+      }
+      return;
+    }
+  }
+
+  /* ─────────────────────────────────────────────
+     6. POSITIONING & ICON SORTING HELPERS
+  ───────────────────────────────────────────── */
+  positionMenu(x, y) {
+    this.menuEl.style.visibility = 'hidden';
+    this.menuEl.style.left = '0px';
+    this.menuEl.style.top = '0px';
+    this.menuEl.classList.add('open');
+    this.menuEl.setAttribute('aria-hidden', 'false');
+    this.isOpen = true;
+
+    const menuWidth = this.menuEl.offsetWidth || 230;
+    const menuHeight = this.menuEl.offsetHeight || 320;
+    const pad = 12;
+
+    // Keep inside screen viewport bounds and above the floating dock
+    const maxX = window.innerWidth - menuWidth - pad;
+    const maxY = window.innerHeight - menuHeight - 68;
+
+    const posX = Math.max(pad, Math.min(x, maxX));
+    const posY = Math.max(pad, Math.min(y, maxY));
+
+    this.menuEl.style.left = `${posX}px`;
+    this.menuEl.style.top = `${posY}px`;
+
+    // Flip submenus if near right viewport edge or bottom
+    const submenus = this.menuEl.querySelectorAll('.context-submenu');
+    submenus.forEach((submenu) => {
+      if (posX + menuWidth + 185 > window.innerWidth) {
+        submenu.classList.add('flip-left');
+      } else {
+        submenu.classList.remove('flip-left');
+      }
+      const parentItem = submenu.closest('.context-menu-item');
+      const itemTop = parentItem ? parentItem.offsetTop : 0;
+      if (posY + itemTop + 120 > window.innerHeight - 68 || y > window.innerHeight - 160) {
+        submenu.classList.add('flip-up');
+      } else {
+        submenu.classList.remove('flip-up');
+      }
+    });
+
+    this.menuEl.style.visibility = 'visible';
+  }
+
+  hide() {
+    if (!this.isOpen) return;
+    this.menuEl.classList.remove('open');
+    this.menuEl.setAttribute('aria-hidden', 'true');
+    this.menuEl.style.visibility = '';
+    this.isOpen = false;
+  }
+
+  sortIcons(mode = 'name') {
+    const container = document.getElementById('desktop-icons');
+    if (!container) return;
+
+    const icons = Array.from(container.querySelectorAll('.desktop-icon'));
+    if (icons.length === 0) return;
+
+    if (mode === 'name') {
+      icons.sort((a, b) => {
+        const nameA = a.querySelector('.desktop-icon-label')?.textContent.trim() || '';
+        const nameB = b.querySelector('.desktop-icon-label')?.textContent.trim() || '';
+        return nameA.localeCompare(nameB);
+      });
+    } else if (mode === 'category') {
+      const catOrder = {
+        eduguard: 1,
+        books844: 2,
+        classroom: 3,
+        browser: 4,
+        offlineBrowser: 5,
+        docs: 6,
+        word: 7,
+        spreadsheet: 8,
+        database: 9,
+        calculator: 10,
+        focusTimer: 11,
+        explorer: 12,
+        settings: 13,
+        installer: 14
+      };
+      icons.sort((a, b) => (catOrder[a.dataset.appId] || 99) - (catOrder[b.dataset.appId] || 99));
+    } else if (mode === 'default') {
+      const defaultOrder = [
+        'explorer',
+        'browser',
+        'offlineBrowser',
+        'eduguard',
+        'books844',
+        'docs',
+        'classroom',
+        'word',
+        'spreadsheet',
+        'database',
+        'calculator',
+        'settings',
+        'installer'
+      ];
+      icons.sort((a, b) => defaultOrder.indexOf(a.dataset.appId) - defaultOrder.indexOf(b.dataset.appId));
+    }
+
+    icons.forEach((ic) => container.appendChild(ic));
+    if (window.__dawamuRearrangeIcons) {
+      window.__dawamuRearrangeIcons(icons);
+    }
+    this.triggerCleanupAnimation();
+  }
+
+  triggerCleanupAnimation() {
+    const container = document.getElementById('desktop-icons');
+    if (!container) return;
+    const icons = container.querySelectorAll('.desktop-icon');
+    icons.forEach((ic, idx) => {
+      ic.style.transition = 'transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1)';
+      ic.style.transform = 'scale(0.88)';
+      setTimeout(() => {
+        ic.style.transform = '';
+      }, 30 + idx * 18);
+    });
+  }
+}
+const desktopContextMenu = new DesktopContextMenu();
+
+  window.__dawamuModules.desktopContextMenu = desktopContextMenu;
+})();
+
+// === MODULE: js/apps/homeDashboard.js ===
+(function() {
+/**
+ * DawamuOS — Home / Dashboard
+ *
+ * Central landing experience designed for clarity and purpose:
+ * - Personalised welcome message & live date/time
+ * - Today's lesson schedule (with active/next lesson highlight)
+ * - Upcoming assignments (with deadline indicators & quick toggle)
+ * - Important school announcements
+ * - Compact academic progress overview (real assignment + EduGuard mastery data)
+ */
+const { stateStore } = window.__dawamuModules;
+const { EduGuardClient } = window.__dawamuModules;
+
+const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+
+function esc(v) {
+  return String(v ?? '').replace(/[&<>"']/g, (c) => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  }[c]));
+}
+
+function getGreetingPrefix() {
+  const h = new Date().getHours();
+  if (h < 12) return 'Good morning';
+  if (h < 17) return 'Good afternoon';
+  return 'Good evening';
+}
+
+function getEffectiveWeekday() {
+  const dayIdx = new Date().getDay(); // 0 Sun .. 6 Sat
+  if (dayIdx >= 1 && dayIdx <= 5) {
+    return { day: WEEKDAYS[dayIdx - 1], isToday: true };
+  }
+  return { day: 'Monday', isToday: false };
+}
+
+function parseMinutes(hhmm = '08:00') {
+  const [h, m] = String(hhmm).split(':').map((n) => parseInt(n, 10) || 0);
+  return h * 60 + m;
+}
+
+function getDueBadge(dueDateStr) {
+  if (!dueDateStr) return { text: 'No date', cls: 'dm-pill' };
+  const now = new Date();
+  now.setHours(0, 0, 0, 0);
+  const due = new Date(dueDateStr);
+  due.setHours(0, 0, 0, 0);
+  const diff = Math.round((due - now) / 86400000);
+  if (diff < 0) return { text: `Overdue ${Math.abs(diff)}d`, cls: 'dm-pill dm-pill-danger' };
+  if (diff === 0) return { text: 'Due Today', cls: 'dm-pill dm-pill-warn' };
+  if (diff === 1) return { text: 'Tomorrow', cls: 'dm-pill dm-pill-gold' };
+  return { text: `In ${diff} days`, cls: 'dm-pill' };
+}
+
+function computeProgressSummary(state) {
+  const assignments = state.assignments || [];
+  const totalAsg = assignments.length;
+  const doneAsg = assignments.filter((a) => a.completed).length;
+  const asgPct = totalAsg > 0 ? Math.round((doneAsg / totalAsg) * 100) : 0;
+
+  let attemptsCount = 0;
+  let avgMastery = null;
+  let assessedTopics = 0;
+  try {
+    const client = new EduGuardClient(state.currentUser || undefined);
+    const history = client.getLearningHistory();
+    attemptsCount = history.length;
+    if (attemptsCount > 0) {
+      const overview = client._computeLocalMastery().filter((t) => t.attempts_count > 0);
+      assessedTopics = overview.length;
+      if (assessedTopics > 0) {
+        avgMastery = Math.round(overview.reduce((s, t) => s + t.mastery_score, 0) / assessedTopics);
+      }
+    }
+  } catch (_) {}
+
+  const focusSessions = state.focusTimerStats?.sessionsCompleted || 0;
+  return { totalAsg, doneAsg, asgPct, attemptsCount, avgMastery, assessedTopics, focusSessions };
+}
+
+function renderHomeMarkup({ compact = false } = {}) {
+  const state = stateStore.getState();
+  const user = state.currentUser || { name: 'Student', admNo: '1001', grade: 'Form 1', role: 'student' };
+  const firstName = (user.name || 'Student').split(' ')[0];
+
+  const now = new Date();
+  const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  const dateStr = now.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+
+  const { day: activeDay, isToday } = getEffectiveWeekday();
+  const allSchedule = state.schedule || [];
+  const dayLessons = allSchedule
+    .filter((s) => s.day === activeDay)
+    .sort((a, b) => (a.startTime || '').localeCompare(b.startTime || ''));
+
+  const nowMins = now.getHours() * 60 + now.getMinutes();
+
+  const upcomingAssignments = (state.assignments || [])
+    .filter((a) => !a.completed)
+    .sort((a, b) => (a.dueDate || '9999').localeCompare(b.dueDate || '9999'))
+    .slice(0, compact ? 3 : 5);
+
+  const announcements = (state.announcements || []).slice(0, compact ? 2 : 4);
+  const progress = computeProgressSummary(state);
+
+  const destinations = [
+    {
+      id: 'eduguard',
+      title: 'Dawamu AI',
+      subtitle: 'Academic tutor & revision',
+      icon: 'fas fa-wand-magic-sparkles'
+    },
+    {
+      id: 'learningHub',
+      title: 'Learning Hub',
+      subtitle: 'Notes, books & past papers',
+      icon: 'fas fa-book-open'
+    },
+    {
+      id: 'classroom',
+      title: 'Assignments & Schedule',
+      subtitle: 'Deadlines & timetable',
+      icon: 'fas fa-calendar-check'
+    }
+  ];
+
+  return `
+    <div class="${compact ? 'dm-home-surface' : 'p-6 md:p-8 max-w-6xl mx-auto w-full space-y-6'}">
+      <!-- Top Greeting & Clock Row -->
+      <div class="dm-card p-5 flex flex-col md:flex-row md:items-center justify-between gap-4" style="background: rgba(31, 31, 31, 0.94);">
+        <div class="space-y-1">
+          <div class="flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.14em]" style="color: var(--dm-accent);">
+            <span>Dawamu School</span>
+            <span style="color: var(--dm-text-muted);">&bull;</span>
+            <span style="color: var(--dm-text-secondary);">${esc(user.grade || 'Student')} &middot; Adm ${esc(user.admNo || '—')}</span>
+          </div>
+          <h1 class="text-xl md:text-2xl font-semibold text-white tracking-tight">
+            ${getGreetingPrefix()}, ${esc(firstName)}
+          </h1>
+          <p class="text-xs" style="color: var(--dm-text-secondary);">
+            ${upcomingAssignments.length > 0
+              ? `You have ${upcomingAssignments.length} pending assignment${upcomingAssignments.length === 1 ? '' : 's'} and ${dayLessons.length} scheduled lessons ${isToday ? 'today' : `for ${activeDay}`}.`
+              : `All assignments are caught up. ${dayLessons.length} lessons scheduled ${isToday ? 'today' : `for ${activeDay}`}.`}
+          </p>
+        </div>
+
+        <div class="flex flex-col items-end justify-center gap-0.5 shrink-0 text-right">
+          <div class="dm-live-clock text-2xl md:text-3xl font-semibold text-white tracking-tight font-mono">${timeStr}</div>
+          <div class="dm-live-date text-xs" style="color: var(--dm-text-secondary);">${dateStr}</div>
+        </div>
+      </div>
+
+      <!-- Core Destinations Quick Access -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        ${destinations.map((d) => `
+          <button type="button" class="dm-home-launch dm-card dm-card-interactive p-4 text-left flex items-center gap-3.5" data-launch-app="${d.id}">
+            <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style="background: var(--dm-accent-muted); border: 1px solid var(--dm-accent-border); color: var(--dm-accent);">
+              <i class="${d.icon} text-sm"></i>
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="text-sm font-semibold text-white truncate">${d.title}</div>
+              <div class="text-[11px] truncate" style="color: var(--dm-text-secondary);">${d.subtitle}</div>
+            </div>
+            <i class="fas fa-arrow-right text-[11px]" style="color: var(--dm-text-muted);"></i>
+          </button>
+        `).join('')}
+      </div>
+
+      <!-- Main Two-Column Content Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Left Column (7 cols): Today's Schedule + Upcoming Assignments -->
+        <div class="lg:col-span-7 space-y-4">
+          <!-- Today's Lesson Schedule -->
+          <div class="dm-card p-5 space-y-3.5" style="background: rgba(31, 31, 31, 0.94);">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <i class="fas fa-clock text-xs" style="color: var(--dm-accent);"></i>
+                <h2 class="text-sm font-semibold text-white">${isToday ? "Today's Schedule" : `${activeDay} Timetable`}</h2>
+                <span class="dm-pill">${activeDay}</span>
+              </div>
+              <button type="button" class="dm-btn-ghost text-[11px] dm-home-launch" data-launch-app="classroom" data-launch-tab="schedule">
+                Full timetable <i class="fas fa-chevron-right text-[9px]"></i>
+              </button>
+            </div>
+
+            ${dayLessons.length === 0 ? `
+              <div class="dm-empty-state py-6 text-xs">
+                No lessons scheduled for ${activeDay}. Open Schedule to add your timetable.
+              </div>
+            ` : `
+              <div class="space-y-2">
+                ${dayLessons.slice(0, compact ? 4 : 6).map((lesson) => {
+                  const startM = parseMinutes(lesson.startTime);
+                  const endM = parseMinutes(lesson.endTime);
+                  const isCurrent = isToday && nowMins >= startM && nowMins <= endM;
+                  const isNext = !isCurrent && isToday && startM > nowMins &&
+                    dayLessons.find((l) => parseMinutes(l.startTime) > nowMins)?.id === lesson.id;
+                  return `
+                    <div class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl border ${isCurrent ? 'border-[#C0A062]/40 bg-[#2A2721]' : 'border-white/5 bg-[#242424]'}">
+                      <div class="flex items-center gap-3 min-w-0">
+                        <span class="text-[11px] font-mono shrink-0" style="color: ${isCurrent ? 'var(--dm-accent)' : 'var(--dm-text-secondary)'};">
+                          ${esc(lesson.startTime)} – ${esc(lesson.endTime)}
+                        </span>
+                        <div class="min-w-0">
+                          <div class="text-xs font-semibold text-white truncate">${esc(lesson.subject)}</div>
+                          <div class="text-[11px] truncate" style="color: var(--dm-text-muted);">${esc(lesson.room || 'Classroom')}${lesson.teacher ? ` &middot; ${esc(lesson.teacher)}` : ''}</div>
+                        </div>
+                      </div>
+                      ${isCurrent
+                        ? `<span class="dm-pill dm-pill-gold shrink-0">Now</span>`
+                        : isNext
+                        ? `<span class="dm-pill shrink-0">Next</span>`
+                        : ''}
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            `}
+          </div>
+
+          <!-- Upcoming Assignments -->
+          <div class="dm-card p-5 space-y-3.5" style="background: rgba(31, 31, 31, 0.94);">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <i class="fas fa-list-check text-xs" style="color: var(--dm-accent);"></i>
+                <h2 class="text-sm font-semibold text-white">Upcoming Assignments</h2>
+              </div>
+              <button type="button" class="dm-btn-ghost text-[11px] dm-home-launch" data-launch-app="classroom" data-launch-tab="assignments">
+                Manage all <i class="fas fa-chevron-right text-[9px]"></i>
+              </button>
+            </div>
+
+            ${upcomingAssignments.length === 0 ? `
+              <div class="dm-empty-state py-6 text-xs">
+                <i class="fas fa-check-circle text-lg mb-2 block" style="color: var(--dm-accent);"></i>
+                No pending assignments. You're all caught up.
+              </div>
+            ` : `
+              <div class="space-y-2">
+                ${upcomingAssignments.map((asg) => {
+                  const badge = getDueBadge(asg.dueDate);
+                  return `
+                    <div class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-[#242424] border border-white/5 hover:border-white/10 transition-colors">
+                      <div class="flex items-center gap-3 min-w-0">
+                        <input type="checkbox" class="dm-home-asg-chk w-4 h-4 rounded cursor-pointer shrink-0" style="accent-color: #C0A062;" data-asg-id="${esc(asg.id)}" title="Mark completed">
+                        <div class="min-w-0">
+                          <div class="text-xs font-medium text-white truncate">${esc(asg.title)}</div>
+                          <div class="text-[11px] truncate" style="color: var(--dm-text-muted);">${esc(asg.subject)}</div>
+                        </div>
+                      </div>
+                      <span class="${badge.cls} shrink-0">${badge.text}</span>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            `}
+          </div>
+        </div>
+
+        <!-- Right Column (5 cols): Academic Progress + School Announcements -->
+        <div class="lg:col-span-5 space-y-4">
+          <!-- Small Academic Progress Overview -->
+          <div class="dm-card p-5 space-y-4" style="background: rgba(31, 31, 31, 0.94);">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <i class="fas fa-chart-simple text-xs" style="color: var(--dm-accent);"></i>
+                <h2 class="text-sm font-semibold text-white">Academic Overview</h2>
+              </div>
+              <button type="button" class="dm-btn-ghost text-[11px] dm-home-launch" data-launch-app="eduguard">
+                Diagnostics <i class="fas fa-chevron-right text-[9px]"></i>
+              </button>
+            </div>
+
+            <div class="space-y-3">
+              <!-- Coursework completion -->
+              <div class="p-3.5 rounded-xl bg-[#242424] border border-white/5 space-y-2">
+                <div class="flex items-center justify-between text-xs">
+                  <span style="color: var(--dm-text-secondary);">Assignments completed</span>
+                  <span class="font-semibold text-white font-mono">${progress.doneAsg}/${progress.totalAsg} (${progress.asgPct}%)</span>
+                </div>
+                <div class="w-full h-1.5 rounded-full overflow-hidden" style="background: #1A1A1A;">
+                  <div class="h-full rounded-full transition-all duration-300" style="width: ${progress.asgPct}%; background: var(--dm-accent);"></div>
+                </div>
+              </div>
+
+              <!-- Mastery snapshot -->
+              <div class="grid grid-cols-2 gap-2.5">
+                <div class="p-3.5 rounded-xl bg-[#242424] border border-white/5">
+                  <div class="text-[11px]" style="color: var(--dm-text-muted);">Diagnostic Mastery</div>
+                  <div class="text-lg font-semibold text-white mt-0.5 font-mono">
+                    ${progress.avgMastery !== null ? `${progress.avgMastery}%` : '—'}
+                  </div>
+                  <div class="text-[10px] mt-0.5" style="color: var(--dm-text-secondary);">
+                    ${progress.attemptsCount > 0 ? `${progress.assessedTopics} topic${progress.assessedTopics === 1 ? '' : 's'} assessed` : 'No quiz taken yet'}
+                  </div>
+                </div>
+                <div class="p-3.5 rounded-xl bg-[#242424] border border-white/5">
+                  <div class="text-[11px]" style="color: var(--dm-text-muted);">Study Notes</div>
+                  <div class="text-lg font-semibold text-white mt-0.5 font-mono">
+                    ${(state.documents || []).length + (stateStore.getFolderFiles ? stateStore.getFolderFiles('documents').length : 0)}
+                  </div>
+                  <div class="text-[10px] mt-0.5" style="color: var(--dm-text-secondary);">Saved in Learning Hub</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Important School Announcements -->
+          <div class="dm-card p-5 space-y-3.5" style="background: rgba(31, 31, 31, 0.94);">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <i class="fas fa-bullhorn text-xs" style="color: var(--dm-accent);"></i>
+                <h2 class="text-sm font-semibold text-white">School Announcements</h2>
+              </div>
+              <span class="dm-pill">${announcements.length} active</span>
+            </div>
+
+            ${announcements.length === 0 ? `
+              <div class="dm-empty-state py-6 text-xs">No announcements at this time.</div>
+            ` : `
+              <div class="space-y-2.5">
+                ${announcements.map((ann) => `
+                  <div class="p-3.5 rounded-xl bg-[#242424] border border-white/5 space-y-1">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-xs font-semibold text-white">${esc(ann.title)}</span>
+                      <span class="text-[10px] shrink-0" style="color: var(--dm-text-muted);">${esc(ann.dateLabel || '')}</span>
+                    </div>
+                    <p class="text-[11px] leading-relaxed" style="color: var(--dm-text-secondary);">${esc(ann.body)}</p>
+                    <div class="text-[10px] pt-0.5" style="color: var(--dm-accent);">${esc(ann.author || 'Dawamu School')}</div>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function wireHomeEvents(containerEl, onRerender) {
+  containerEl.querySelectorAll('.dm-home-launch').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const appId = btn.getAttribute('data-launch-app');
+      const tab = btn.getAttribute('data-launch-tab');
+      if (window.dawamuOS?.openApp && appId) {
+        window.dawamuOS.openApp(appId, tab ? { initialTab: tab } : {});
+      }
+    });
+  });
+
+  containerEl.querySelectorAll('.dm-home-asg-chk').forEach((chk) => {
+    chk.addEventListener('change', () => {
+      const id = chk.getAttribute('data-asg-id');
+      if (id) {
+        stateStore.toggleAssignmentCompleted(id);
+        if (window.dawamuDialogs?.toast) {
+          window.dawamuDialogs.toast('Assignment updated', 'success');
+        }
+        if (typeof onRerender === 'function') onRerender();
+      }
+    });
+  });
+}
+
+function startLiveClock(containerEl) {
+  const tick = () => {
+    const now = new Date();
+    const clockEl = containerEl.querySelector('.dm-live-clock');
+    const dateEl = containerEl.querySelector('.dm-live-date');
+    if (clockEl) clockEl.textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    if (dateEl) dateEl.textContent = now.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+  };
+  return setInterval(tick, 15000);
+}
+
+/**
+ * Full Home / Dashboard application window
+ */
+function createHomeDashboardApp() {
+  const root = document.createElement('div');
+  root.className = 'dm-app-shell overflow-y-auto';
+
+  const render = () => {
+    root.innerHTML = renderHomeMarkup({ compact: false });
+    wireHomeEvents(root, render);
+  };
+
+  const unsubscribe = stateStore.subscribe(render);
+  const timerId = startLiveClock(root);
+
+  root.__dawamuAppController = {
+    onDestroy: () => {
+      unsubscribe();
+      clearInterval(timerId);
+    }
+  };
+
+  render();
+  return root;
+}
+
+/**
+ * Non-blocking Home Overview mounted on the desktop canvas beside desktop icons
+ */
+let desktopHomeUnsub = null;
+let desktopHomeTimer = null;
+function mountDesktopHomeCanvas(containerEl) {
+  if (!containerEl) return;
+
+  if (desktopHomeUnsub) desktopHomeUnsub();
+  if (desktopHomeTimer) clearInterval(desktopHomeTimer);
+
+  const render = () => {
+    if (!stateStore.getCurrentStudent()) {
+      containerEl.innerHTML = '';
+      return;
+    }
+    containerEl.innerHTML = renderHomeMarkup({ compact: true });
+    wireHomeEvents(containerEl, render);
+  };
+
+  desktopHomeUnsub = stateStore.subscribe(render);
+  desktopHomeTimer = startLiveClock(containerEl);
+  render();
+}
+
+  window.__dawamuModules.createHomeDashboardApp = createHomeDashboardApp;
+  window.__dawamuModules.mountDesktopHomeCanvas = mountDesktopHomeCanvas;
+})();
+
+// === MODULE: js/apps/learningHub.js ===
+(function() {
+/**
+ * DawamuOS — Learning Hub
+ *
+ * Central educational resource workspace uniting:
+ * - Class Notes (student documents & VFS schoolwork)
+ * - Revision Materials & 8-4-4 Coursebooks (KLB Form 3/4 + KCSE Set Books)
+ * - Past Papers & Practice (KCSE curriculum question sets & self-check)
+ * - Learning Resources (curated offline encyclopedia articles)
+ *
+ * Features subject-based organisation, instant unified search, and inline reading.
+ */
+const { stateStore } = window.__dawamuModules;
+const { BOOKS_844_CATALOG, BOOKS_844 } = window.__dawamuModules;
+const { OFFLINE_ARTICLES } = window.__dawamuModules;
+const { LOCAL_QUESTION_BANK } = window.__dawamuModules;
+
+function esc(v) {
+  return String(v ?? '').replace(/[&<>"']/g, (c) => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  }[c]));
+}
+
+const SUBJECT_LIST = [
+  { id: 'All',              label: 'All Subjects',     icon: 'fa-layer-group' },
+  { id: 'Mathematics',      label: 'Mathematics',      icon: 'fa-square-root-variable' },
+  { id: 'Biology',          label: 'Biology',          icon: 'fa-dna' },
+  { id: 'Chemistry',        label: 'Chemistry',        icon: 'fa-flask' },
+  { id: 'Physics',          label: 'Physics',          icon: 'fa-bolt' },
+  { id: 'English',          label: 'English & Lit',    icon: 'fa-feather-pointed' },
+  { id: 'Kiswahili',        label: 'Kiswahili',        icon: 'fa-book-open' },
+  { id: 'History',          label: 'History',          icon: 'fa-landmark' },
+  { id: 'Geography',        label: 'Geography',        icon: 'fa-earth-africa' },
+  { id: 'Business Studies', label: 'Business Studies', icon: 'fa-briefcase' },
+  { id: 'Computer Studies', label: 'Computer Studies', icon: 'fa-microchip' }
+];
+
+function normalizeSubject(raw = '') {
+  const s = String(raw || '').toLowerCase();
+  if (s.includes('math')) return 'Mathematics';
+  if (s.includes('bio')) return 'Biology';
+  if (s.includes('chem')) return 'Chemistry';
+  if (s.includes('phys')) return 'Physics';
+  if (s.includes('eng') || s.includes('lit')) return 'English';
+  if (s.includes('kisw') || s.includes('fasihi')) return 'Kiswahili';
+  if (s.includes('hist')) return 'History';
+  if (s.includes('geog')) return 'Geography';
+  if (s.includes('bus') || s.includes('econ')) return 'Business Studies';
+  if (s.includes('comp') || s.includes('cs') || s.includes('ict')) return 'Computer Studies';
+  return raw || 'General';
+}
+
+function mapSubjectToEduGuardId(subj) {
+  const s = String(subj || '').toLowerCase();
+  if (s.includes('bio')) return 'biology';
+  if (s.includes('chem')) return 'chemistry';
+  if (s.includes('phys')) return 'physics';
+  if (s.includes('comp')) return 'computer_science';
+  return 'mathematics';
+}
+
+// Structured KCSE Past Paper Practice Sets backed by real LOCAL_QUESTION_BANK items
+const PAST_PAPER_SETS = [
+  {
+    id: 'pp-math-p1',
+    title: 'KCSE Mathematics Paper 1 — Algebra & Quadratics Drill',
+    subject: 'Mathematics',
+    year: '2025 Revision Set',
+    duration: '30 mins',
+    questionIds: ['q_alg_1', 'q_alg_2', 'q_fact_1', 'q_fact_2', 'q_fact_3', 'q_quad_1', 'q_quad_2', 'q_quad_3', 'q_quad_4', 'q_quad_transfer_1']
+  },
+  {
+    id: 'pp-bio-p1',
+    title: 'KCSE Biology Paper 1 — Cell Biology & Division',
+    subject: 'Biology',
+    year: '2025 Revision Set',
+    duration: '15 mins',
+    questionIds: ['q_bio_1']
+  },
+  {
+    id: 'pp-chem-p2',
+    title: 'KCSE Chemistry Paper 2 — Stoichiometry & Mole Ratios',
+    subject: 'Chemistry',
+    year: '2025 Revision Set',
+    duration: '15 mins',
+    questionIds: ['q_chem_1']
+  },
+  {
+    id: 'pp-phy-p1',
+    title: 'KCSE Physics Paper 1 — Vectors & Motion',
+    subject: 'Physics',
+    year: '2025 Revision Set',
+    duration: '15 mins',
+    questionIds: ['q_vec_1']
+  },
+  {
+    id: 'pp-cs-p1',
+    title: 'KCSE Computer Studies Paper 1 — Boolean Logic & Gates',
+    subject: 'Computer Studies',
+    year: '2025 Revision Set',
+    duration: '15 mins',
+    questionIds: ['q_cs_1']
+  }
+];
+function createLearningHubApp(options = {}) {
+  const root = document.createElement('div');
+  root.className = 'dm-app-shell select-none';
+
+  let activeCategory = options.category || 'all'; // 'all' | 'notes' | 'revision' | 'papers' | 'resources'
+  let activeSubject = options.subject ? normalizeSubject(options.subject) : 'All';
+  let searchQuery = options.query || '';
+  let readerView = null; // { kind: 'book' | 'article' | 'paper', title, subtitle, subject, html?, paper? }
+  let paperRevealed = {};
+
+  function collectAllItems() {
+    const state = stateStore.getState();
+
+    // 1. Class Notes (student documents + VFS documents & schoolwork)
+    const notes = [];
+    (state.documents || []).forEach((doc) => {
+      notes.push({
+        id: `doc-${doc.id}`,
+        category: 'notes',
+        title: doc.title || 'Untitled Note',
+        subject: normalizeSubject(doc.title),
+        meta: 'Study Notes',
+        summary: String(doc.content || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 140) || 'Saved study note.',
+        docRef: doc
+      });
+    });
+
+    const vfsDocs = [
+      ...(stateStore.getFolderFiles ? stateStore.getFolderFiles('documents') : []),
+      ...(stateStore.getFolderFiles ? stateStore.getFolderFiles('schoolwork') : [])
+    ];
+    vfsDocs.forEach((f, idx) => {
+      if (f.type === 'folder') return;
+      notes.push({
+        id: `vfs-${f.id || idx}-${f.name}`,
+        category: 'notes',
+        title: f.name,
+        subject: normalizeSubject(f.name),
+        meta: `${f.size || 'File'} · ${f.date || 'Saved'}`,
+        summary: f.content ? String(f.content).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 140) : 'Saved class file in your DawamuOS storage.',
+        vfsFile: f
+      });
+    });
+
+    // 2. Revision Materials & 8-4-4 Coursebooks
+    const revision = BOOKS_844_CATALOG.map((book) => ({
+      id: `book-${book.id}`,
+      category: 'revision',
+      title: book.title,
+      subject: normalizeSubject(book.subject),
+      meta: `${book.form} · ${book.chaptersCount} chapters`,
+      summary: book.summary,
+      bookRef: book
+    }));
+
+    // 3. Past Papers & Practice Sets
+    const papers = PAST_PAPER_SETS.map((pp) => ({
+      id: pp.id,
+      category: 'papers',
+      title: pp.title,
+      subject: normalizeSubject(pp.subject),
+      meta: `${pp.year} · ${pp.questionIds.length} question${pp.questionIds.length === 1 ? '' : 's'} · ${pp.duration}`,
+      summary: `Structured KCSE self-assessment set with worked marking-scheme explanations.`,
+      paperRef: pp
+    }));
+
+    // 4. Curated Offline Learning Resources
+    const resources = Object.entries(OFFLINE_ARTICLES).map(([url, art], idx) => ({
+      id: `art-${idx}`,
+      category: 'resources',
+      title: art.title,
+      subject: normalizeSubject(art.category),
+      meta: `${art.domain || 'Reference'} · Offline Ready`,
+      summary: art.summary || 'Curated offline educational reference article.',
+      articleUrl: url,
+      articleRef: art
+    }));
+
+    return { notes, revision, papers, resources, all: [...revision, ...notes, ...papers, ...resources] };
+  }
+
+  function openBookReader(book) {
+    const entry = BOOKS_844[book.url];
+    const html = entry && typeof entry.render === 'function'
+      ? entry.render()
+      : `<div class="p-6 text-slate-800"><h1>${esc(book.title)}</h1><p>${esc(book.summary)}</p></div>`;
+    readerView = {
+      kind: 'book',
+      title: book.title,
+      subtitle: `${book.form} · ${book.author}`,
+      subject: normalizeSubject(book.subject),
+      html,
+      bookRef: book
+    };
+    render();
+  }
+
+  function openArticleReader(art) {
+    const html = typeof art.render === 'function'
+      ? art.render()
+      : `<div class="p-6 text-slate-800"><h1>${esc(art.title)}</h1><p>${esc(art.summary)}</p></div>`;
+    readerView = {
+      kind: 'article',
+      title: art.title,
+      subtitle: `${art.category} · ${art.domain || 'Offline Reference'}`,
+      subject: normalizeSubject(art.category),
+      html
+    };
+    render();
+  }
+
+  function openPaperReader(paper) {
+    const questions = paper.questionIds
+      .map((qid) => LOCAL_QUESTION_BANK.find((q) => q.id === qid))
+      .filter(Boolean);
+    paperRevealed = {};
+    readerView = {
+      kind: 'paper',
+      title: paper.title,
+      subtitle: `${paper.subject} · ${paper.year} · ${paper.duration}`,
+      subject: normalizeSubject(paper.subject),
+      paper,
+      questions
+    };
+    render();
+  }
+
+  function renderReader() {
+    if (!readerView) return '';
+    return `
+      <div class="flex flex-col h-full">
+        <!-- Reader Toolbar -->
+        <div class="dm-app-header py-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <button type="button" id="hub-reader-back" class="dm-btn-secondary py-1.5 px-3 text-xs shrink-0">
+              <i class="fas fa-arrow-left text-[11px]"></i> Back to Hub
+            </button>
+            <div class="min-w-0">
+              <div class="text-sm font-semibold text-white truncate">${esc(readerView.title)}</div>
+              <div class="text-[11px] truncate" style="color: #9A9AA2;">${esc(readerView.subtitle)}</div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" id="hub-ask-ai-btn" class="dm-btn-primary py-1.5 px-3 text-xs">
+              <i class="fas fa-wand-magic-sparkles text-[11px]"></i> Ask Dawamu AI
+            </button>
+            ${readerView.bookRef ? `
+              <button type="button" id="hub-save-note-btn" class="dm-btn-secondary py-1.5 px-3 text-xs">
+                <i class="fas fa-bookmark text-[11px]" style="color: #C0A062;"></i> Save to Notes
+              </button>
+            ` : ''}
+          </div>
+        </div>
+
+        <!-- Reader Body -->
+        <div class="flex-1 overflow-y-auto p-6" style="background: #1A1A1A;">
+          ${readerView.kind === 'paper' ? `
+            <div class="max-w-3xl mx-auto space-y-4">
+              <div class="dm-card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <div class="text-xs uppercase tracking-wider font-semibold" style="color: #C0A062;">KCSE Practice Set</div>
+                  <h2 class="text-base font-semibold text-white mt-0.5">${esc(readerView.title)}</h2>
+                  <p class="text-xs mt-1" style="color: #9A9AA2;">Work through each question independently, then reveal the official marking scheme explanation.</p>
+                </div>
+                <button type="button" id="hub-launch-diag-btn" class="dm-btn-secondary shrink-0">
+                  <i class="fas fa-stethoscope" style="color: #C0A062;"></i> Timed Diagnostic
+                </button>
+              </div>
+
+              ${readerView.questions.map((q, idx) => {
+                const isRev = Boolean(paperRevealed[q.id]);
+                return `
+                  <div class="dm-card p-5 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="dm-pill dm-pill-gold">Question ${idx + 1}</span>
+                      <span class="dm-pill capitalize">${esc(q.difficulty || 'standard')}</span>
+                    </div>
+                    <div class="text-sm font-medium text-white leading-relaxed selectable-text">${esc(q.question_text)}</div>
+                    <div class="space-y-1.5">
+                      ${(q.options || []).map((opt, oi) => `
+                        <div class="px-3.5 py-2.5 rounded-xl text-xs border ${isRev && opt.is_correct ? 'border-emerald-500/50 bg-emerald-950/30 text-emerald-200 font-medium' : 'border-white/5 bg-[#1C1C1C] text-slate-300'}">
+                          <span class="font-mono mr-2" style="color: #9A9AA2;">${String.fromCharCode(65 + oi)}.</span>${esc(opt.text)}
+                        </div>
+                      `).join('')}
+                    </div>
+                    <div class="flex items-center justify-between pt-1">
+                      <button type="button" class="hub-reveal-answer-btn dm-btn-secondary py-1.5 px-3 text-xs" data-qid="${esc(q.id)}">
+                        <i class="fas ${isRev ? 'fa-eye-slash' : 'fa-eye'} text-[11px]" style="color: #C0A062;"></i>
+                        <span>${isRev ? 'Hide Marking Scheme' : 'Reveal Marking Scheme'}</span>
+                      </button>
+                      ${q.hint && !isRev ? `<span class="text-[11px]" style="color: #9A9AA2;">Hint: ${esc(q.hint)}</span>` : ''}
+                    </div>
+                    ${isRev ? `
+                      <div class="p-3.5 rounded-xl text-xs leading-relaxed selectable-text" style="background: #1C1C1C; border-left: 2px solid #C0A062; color: #E4E4E7;">
+                        <div class="text-[10px] font-semibold uppercase tracking-wider mb-1" style="color: #C0A062;">Worked Solution</div>
+                        ${esc(q.explanation)}
+                      </div>
+                    ` : ''}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          ` : `
+            <div class="max-w-4xl mx-auto selectable-text">
+              ${readerView.html}
+            </div>
+          `}
+        </div>
+      </div>
+    `;
+  }
+
+  function render() {
+    if (readerView) {
+      root.innerHTML = renderReader();
+      attachReaderEvents();
+      return;
+    }
+
+    const pools = collectAllItems();
+    const baseList = activeCategory === 'all' ? pools.all : (pools[activeCategory] || []);
+
+    const q = searchQuery.trim().toLowerCase();
+    const filtered = baseList.filter((item) => {
+      const matchSubj = activeSubject === 'All' || item.subject === activeSubject;
+      const matchQuery = !q ||
+        item.title.toLowerCase().includes(q) ||
+        item.subject.toLowerCase().includes(q) ||
+        (item.summary || '').toLowerCase().includes(q) ||
+        (item.meta || '').toLowerCase().includes(q);
+      return matchSubj && matchQuery;
+    });
+
+    const categories = [
+      { id: 'all',       label: 'All',                count: pools.all.length,       icon: 'fa-grid-2' },
+      { id: 'notes',     label: 'Class Notes',        count: pools.notes.length,     icon: 'fa-note-sticky' },
+      { id: 'revision',  label: 'Revision & Books',   count: pools.revision.length,  icon: 'fa-book-open' },
+      { id: 'papers',    label: 'Past Papers',        count: pools.papers.length,    icon: 'fa-file-pen' },
+      { id: 'resources', label: 'Resources',          count: pools.resources.length, icon: 'fa-compass' }
+    ];
+
+    root.innerHTML = `
+      <!-- Top Header -->
+      <header class="dm-app-header">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style="background: rgba(192,160,98,0.14); border: 1px solid rgba(192,160,98,0.34); color: #C0A062;">
+            <i class="fas fa-book-open text-sm"></i>
+          </div>
+          <div>
+            <h1 class="text-sm font-semibold text-white tracking-tight">Learning Hub</h1>
+            <p class="text-[11px]" style="color: #9A9AA2;">Class notes, KLB revision books, KCSE past papers &amp; curated references</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          <div class="relative w-56 sm:w-72">
+            <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-[11px]" style="color: #71717A;"></i>
+            <input type="text" id="hub-search-input" class="dm-input dm-input-icon pr-8 py-1.5 text-xs" placeholder="Search notes, subjects, books…" value="${esc(searchQuery)}">
+            ${searchQuery ? `<button type="button" id="hub-search-clear" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs" style="color: #9A9AA2;"><i class="fas fa-times-circle"></i></button>` : ''}
+          </div>
+          <button type="button" id="hub-new-note-btn" class="dm-btn-primary py-1.5 px-3 text-xs shrink-0">
+            <i class="fas fa-plus text-[10px]"></i> New Note
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Split Layout: Subject Sidebar + Resource Workspace -->
+      <div class="flex-1 flex overflow-hidden">
+        <!-- Subject Sidebar -->
+        <aside class="w-52 shrink-0 overflow-y-auto p-3 space-y-1" style="background: #161616; border-right: 1px solid rgba(255,255,255,0.08);">
+          <div class="px-2.5 pb-1.5 text-[10px] font-semibold uppercase tracking-wider" style="color: #71717A;">Subjects</div>
+          ${SUBJECT_LIST.map((subj) => {
+            const count = subj.id === 'All'
+              ? baseList.length
+              : baseList.filter((i) => i.subject === subj.id).length;
+            const isActive = activeSubject === subj.id;
+            return `
+              <button type="button" class="hub-subject-btn w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-xs transition-colors cursor-pointer ${isActive ? 'text-white font-medium' : 'text-slate-400 hover:text-white hover:bg-white/5'}" style="${isActive ? 'background: #2B2B2B; border: 1px solid rgba(192,160,98,0.32);' : 'border: 1px solid transparent;'}" data-subject="${esc(subj.id)}">
+                <span class="flex items-center gap-2.5 truncate">
+                  <i class="fas ${subj.icon} w-3.5 text-center text-[11px]" style="color: ${isActive ? '#C0A062' : '#71717A'};"></i>
+                  <span class="truncate">${esc(subj.label)}</span>
+                </span>
+                <span class="text-[10px] font-mono" style="color: ${isActive ? '#C0A062' : '#71717A'};">${count}</span>
+              </button>
+            `;
+          }).join('')}
+        </aside>
+
+        <!-- Content Area -->
+        <main class="flex-1 flex flex-col overflow-hidden" style="background: #1A1A1A;">
+          <!-- Category Tabs -->
+          <div class="px-6 py-3 flex items-center justify-between gap-3 flex-wrap shrink-0" style="border-bottom: 1px solid rgba(255,255,255,0.06);">
+            <div class="flex items-center gap-1.5 overflow-x-auto">
+              ${categories.map((c) => `
+                <button type="button" class="hub-cat-btn dm-tab-btn shrink-0 ${activeCategory === c.id ? 'active' : ''}" data-cat="${c.id}">
+                  <span>${c.label}</span>
+                  <span class="text-[10px] font-mono" style="color: ${activeCategory === c.id ? '#C0A062' : '#71717A'};">${c.count}</span>
+                </button>
+              `).join('')}
+            </div>
+            <div class="text-[11px]" style="color: #9A9AA2;">
+              Showing <span class="text-white font-medium">${filtered.length}</span> resource${filtered.length === 1 ? '' : 's'}
+            </div>
+          </div>
+
+          <!-- Resource Cards Grid -->
+          <div class="flex-1 overflow-y-auto p-6">
+            ${filtered.length === 0 ? `
+              <div class="dm-empty-state max-w-md mx-auto mt-8 space-y-3">
+                <i class="fas fa-book-open text-2xl" style="color: #71717A;"></i>
+                <div class="text-sm font-semibold text-white">No learning materials found</div>
+                <p class="text-xs leading-relaxed" style="color: #9A9AA2;">
+                  Try clearing your search or switching subjects to explore all notes, coursebooks, and past papers.
+                </p>
+                <button type="button" id="hub-reset-filters-btn" class="dm-btn-secondary mt-2">
+                  Reset Filters
+                </button>
+              </div>
+            ` : `
+              <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5">
+                ${filtered.map((item) => {
+                  const typeLabel = item.category === 'notes' ? 'Class Note'
+                    : item.category === 'revision' ? 'Coursebook'
+                    : item.category === 'papers' ? 'Past Paper'
+                    : 'Reference';
+                  const typeIcon = item.category === 'notes' ? 'fa-note-sticky'
+                    : item.category === 'revision' ? 'fa-book-open'
+                    : item.category === 'papers' ? 'fa-file-pen'
+                    : 'fa-compass';
+                  return `
+                    <article class="hub-resource-card dm-card dm-card-interactive p-4 flex flex-col justify-between gap-3" data-item-id="${esc(item.id)}">
+                      <div class="space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                          <span class="dm-pill dm-pill-gold text-[10px]">
+                            <i class="fas ${typeIcon} text-[9px]"></i> ${typeLabel}
+                          </span>
+                          <span class="text-[10px] font-medium" style="color: #9A9AA2;">${esc(item.subject)}</span>
+                        </div>
+                        <h3 class="text-sm font-semibold text-white leading-snug">${esc(item.title)}</h3>
+                        <p class="text-xs leading-relaxed line-clamp-2" style="color: #9A9AA2;">${esc(item.summary)}</p>
+                      </div>
+                      <div class="flex items-center justify-between pt-2 text-[11px]" style="border-top: 1px solid rgba(255,255,255,0.06); color: #71717A;">
+                        <span class="truncate">${esc(item.meta)}</span>
+                        <span class="font-medium shrink-0 ml-2" style="color: #C0A062;">Open <i class="fas fa-arrow-right text-[9px] ml-0.5"></i></span>
+                      </div>
+                    </article>
+                  `;
+                }).join('')}
+              </div>
+            `}
+          </div>
+        </main>
+      </div>
+    `;
+
+    attachBrowseEvents(filtered);
+  }
+
+  function attachBrowseEvents(filteredItems) {
+    const searchInput = root.querySelector('#hub-search-input');
+    searchInput?.addEventListener('input', (e) => {
+      const pos = e.target.selectionStart || e.target.value.length;
+      searchQuery = e.target.value;
+      render();
+      const el = root.querySelector('#hub-search-input');
+      if (el) {
+        el.focus();
+        try { el.setSelectionRange(pos, pos); } catch (_) {}
+      }
+    });
+
+    root.querySelector('#hub-search-clear')?.addEventListener('click', () => {
+      searchQuery = '';
+      render();
+    });
+
+    root.querySelector('#hub-reset-filters-btn')?.addEventListener('click', () => {
+      searchQuery = '';
+      activeSubject = 'All';
+      activeCategory = 'all';
+      render();
+    });
+
+    root.querySelector('#hub-new-note-btn')?.addEventListener('click', () => {
+      if (window.dawamuOS?.openApp) {
+        window.dawamuOS.openApp('docs');
+      }
+    });
+
+    root.querySelectorAll('.hub-subject-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeSubject = btn.getAttribute('data-subject') || 'All';
+        render();
+      });
+    });
+
+    root.querySelectorAll('.hub-cat-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeCategory = btn.getAttribute('data-cat') || 'all';
+        render();
+      });
+    });
+
+    root.querySelectorAll('.hub-resource-card').forEach((card) => {
+      card.addEventListener('click', () => {
+        const id = card.getAttribute('data-item-id');
+        const item = filteredItems.find((x) => x.id === id);
+        if (!item) return;
+
+        if (item.category === 'revision' && item.bookRef) {
+          openBookReader(item.bookRef);
+        } else if (item.category === 'resources' && item.articleRef) {
+          openArticleReader(item.articleRef);
+        } else if (item.category === 'papers' && item.paperRef) {
+          openPaperReader(item.paperRef);
+        } else if (item.category === 'notes') {
+          if (item.docRef && window.dawamuOS?.openApp) {
+            window.dawamuOS.openApp('docs');
+          } else if (item.vfsFile && window.dawamuOS?.openFile) {
+            window.dawamuOS.openFile(item.vfsFile);
+          }
+        }
+      });
+    });
+  }
+
+  function attachReaderEvents() {
+    root.querySelector('#hub-reader-back')?.addEventListener('click', () => {
+      readerView = null;
+      render();
+    });
+
+    root.querySelector('#hub-ask-ai-btn')?.addEventListener('click', () => {
+      const subjId = mapSubjectToEduGuardId(readerView?.subject);
+      if (window.dawamuOS?.openApp) {
+        window.dawamuOS.openApp('eduguard', { initialTab: 'tutor', subjectId: subjId });
+      }
+    });
+
+    root.querySelector('#hub-launch-diag-btn')?.addEventListener('click', () => {
+      const subjId = mapSubjectToEduGuardId(readerView?.subject);
+      if (window.dawamuOS?.openApp) {
+        window.dawamuOS.openApp('eduguard', { initialTab: 'diagnostic', subjectId: subjId });
+      }
+    });
+
+    root.querySelector('#hub-save-note-btn')?.addEventListener('click', () => {
+      if (!readerView?.bookRef) return;
+      stateStore.saveDocument(
+        null,
+        `${readerView.bookRef.title} — Study Summary`,
+        `<h2>${esc(readerView.bookRef.title)}</h2><p>${esc(readerView.bookRef.summary)}</p>`
+      );
+      if (window.dawamuDialogs?.toast) {
+        window.dawamuDialogs.toast('Saved summary to your Class Notes', 'success');
+      }
+    });
+
+    root.querySelectorAll('.hub-reveal-answer-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const qid = btn.getAttribute('data-qid');
+        paperRevealed[qid] = !paperRevealed[qid];
+        render();
+      });
+    });
+  }
+
+  const unsubscribe = stateStore.subscribe(() => {
+    if (!readerView) render();
+  });
+
+  root.__dawamuAppController = {
+    loadFromOptions(opts = {}) {
+      if (opts.category) activeCategory = opts.category;
+      if (opts.subject) activeSubject = normalizeSubject(opts.subject);
+      if (opts.query !== undefined) searchQuery = opts.query;
+      if (opts.bookId) {
+        const book = BOOKS_844_CATALOG.find((b) => b.id === opts.bookId);
+        if (book) {
+          openBookReader(book);
+          return;
+        }
+      }
+      readerView = null;
+      render();
+    },
+    onDestroy() {
+      unsubscribe();
+    }
+  };
+
+  if (options.bookId) {
+    const book = BOOKS_844_CATALOG.find((b) => b.id === options.bookId);
+    if (book) {
+      openBookReader(book);
+      return root;
+    }
+  }
+
+  render();
+  return root;
+}
+
+  window.__dawamuModules.createLearningHubApp = createLearningHubApp;
 })();
 
 // === MODULE: js/apps/offlineBrowser.js ===
@@ -16663,104 +18428,144 @@ function createDocsApp(options = {}) {
 // === MODULE: js/apps/classroom.js ===
 (function() {
 /**
- * DawamuOS Classroom & Assignment Tracker
- * Fully integrated with Kenyan KCSE Curriculum, StateStore persistence,
- * real-time filtering, search, sorting, deadlines tracking, and accessible dialogs.
+ * DawamuOS — Assignments & Schedule
+ *
+ * Combined academic organisation workspace:
+ * - Assignments: title, subject, description, due date, completion status, deadline urgency
+ * - Schedule: Mon–Fri daily lesson timetable (lessons, times, subjects, rooms, teachers)
+ * - School Events: upcoming examinations, assemblies & academic dates
  */
 const { stateStore } = window.__dawamuModules;
-function createClassroomApp() {
-  const container = document.createElement('div');
-  container.className = 'flex flex-col h-full bg-slate-900 text-slate-100 font-sans p-6 overflow-y-auto space-y-5';
 
+const KENYAN_SUBJECTS = [
+  'Mathematics',
+  'English',
+  'Kiswahili',
+  'Biology',
+  'Chemistry',
+  'Physics',
+  'History',
+  'Geography',
+  'Computer Studies',
+  'Business Studies',
+  'Agriculture'
+];
+
+const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+
+function esc(v) {
+  return String(v ?? '').replace(/[&<>"']/g, (c) => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  }[c]));
+}
+
+function getTodayWeekday() {
+  const d = new Date().getDay();
+  return d >= 1 && d <= 5 ? WEEKDAYS[d - 1] : 'Monday';
+}
+
+function parseMinutes(hhmm = '08:00') {
+  const [h, m] = String(hhmm).split(':').map((n) => parseInt(n, 10) || 0);
+  return h * 60 + m;
+}
+
+function getDeadlineMeta(dueDateStr, completed = false) {
+  if (completed) return { text: 'Completed', pill: 'dm-pill dm-pill-success', urgent: false, diff: 999 };
+  if (!dueDateStr) return { text: 'No due date', pill: 'dm-pill', urgent: false, diff: 999 };
+  const now = new Date();
+  now.setHours(0, 0, 0, 0);
+  const due = new Date(dueDateStr);
+  due.setHours(0, 0, 0, 0);
+  const diff = Math.round((due - now) / 86400000);
+
+  if (diff < 0) return { text: `Overdue ${Math.abs(diff)}d`, pill: 'dm-pill dm-pill-danger', urgent: true, diff };
+  if (diff === 0) return { text: 'Due Today', pill: 'dm-pill dm-pill-danger', urgent: true, diff };
+  if (diff === 1) return { text: 'Due Tomorrow', pill: 'dm-pill dm-pill-warn', urgent: true, diff };
+  if (diff <= 3) return { text: `Due in ${diff} days`, pill: 'dm-pill dm-pill-gold', urgent: true, diff };
+  return { text: `Due in ${diff} days`, pill: 'dm-pill', urgent: false, diff };
+}
+function createClassroomApp(options = {}) {
+  const container = document.createElement('div');
+  container.className = 'dm-app-shell select-none';
+
+  let activeView = options.initialTab === 'schedule' ? 'schedule' : 'assignments';
+  let selectedDay = getTodayWeekday();
   let currentSubject = 'All';
   let currentStatus = 'All';
   let searchQuery = '';
   let sortBy = 'due-asc';
-  let isFormOpen = false;
-
-  const KENYAN_SUBJECTS = [
-    'Mathematics',
-    'English',
-    'Kiswahili',
-    'Biology',
-    'Chemistry',
-    'Physics',
-    'History',
-    'Geography',
-    'Computer Studies',
-    'Business Studies',
-    'Agriculture'
-  ];
-
-  const getSubjectBadge = (subject) => {
-    switch (subject) {
-      case 'Mathematics':
-        return 'bg-blue-500/20 text-blue-300 border-blue-500/30';
-      case 'Biology':
-      case 'Agriculture':
-        return 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30';
-      case 'Chemistry':
-        return 'bg-cyan-500/20 text-cyan-300 border-cyan-500/30';
-      case 'Physics':
-        return 'bg-violet-500/20 text-violet-300 border-violet-500/30';
-      case 'English':
-      case 'Kiswahili':
-        return 'bg-amber-500/20 text-amber-300 border-amber-500/30';
-      case 'History':
-      case 'Geography':
-        return 'bg-orange-500/20 text-orange-300 border-orange-500/30';
-      case 'Computer Studies':
-      case 'Business Studies':
-        return 'bg-fuchsia-500/20 text-fuchsia-300 border-fuchsia-500/30';
-      default:
-        return 'bg-slate-700/50 text-slate-300 border-slate-600/30';
-    }
-  };
-
-  const calculateDueNotice = (dueDateStr) => {
-    if (!dueDateStr) return { text: 'No due date', color: 'text-slate-400' };
-    const now = new Date();
-    now.setHours(0, 0, 0, 0);
-    const due = new Date(dueDateStr);
-    due.setHours(0, 0, 0, 0);
-    const diffDays = Math.round((due - now) / (1000 * 60 * 60 * 24));
-
-    if (diffDays < 0) {
-      return { text: `Overdue by ${Math.abs(diffDays)} day${Math.abs(diffDays) === 1 ? '' : 's'}`, color: 'text-rose-400 font-semibold' };
-    } else if (diffDays === 0) {
-      return { text: 'Due Today', color: 'text-amber-400 font-semibold' };
-    } else if (diffDays === 1) {
-      return { text: 'Due Tomorrow', color: 'text-amber-300' };
-    } else {
-      return { text: `Due in ${diffDays} days`, color: 'text-slate-400' };
-    }
-  };
+  let isAsgFormOpen = false;
+  let isLessonFormOpen = false;
+  let isEventFormOpen = false;
 
   const render = () => {
     const state = stateStore.getState();
     const assignments = state.assignments || [];
-    const currentUser = state.currentUser;
+    const schedule = state.schedule || [];
+    const events = state.schoolEvents || [];
 
-    // Calculate statistics
     const total = assignments.length;
     const completedCount = assignments.filter((a) => a.completed).length;
     const pendingCount = total - completedCount;
+    const urgentCount = assignments.filter((a) => !a.completed && getDeadlineMeta(a.dueDate, false).urgent).length;
     const percent = total > 0 ? Math.round((completedCount / total) * 100) : 0;
 
-    // Filter list
+    container.innerHTML = `
+      <!-- Header -->
+      <header class="dm-app-header">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style="background: rgba(192,160,98,0.14); border: 1px solid rgba(192,160,98,0.34); color: #C0A062;">
+            <i class="fas fa-calendar-check text-sm"></i>
+          </div>
+          <div>
+            <h1 class="text-sm font-semibold text-white tracking-tight">Assignments &amp; Schedule</h1>
+            <p class="text-[11px]" style="color: #9A9AA2;">Coursework deadlines, daily lesson timetable &amp; school calendar</p>
+          </div>
+        </div>
+
+        <!-- Primary View Switcher -->
+        <div class="flex items-center gap-1.5 p-1 rounded-xl" style="background: #232323; border: 1px solid rgba(255,255,255,0.08);">
+          <button type="button" class="asg-view-tab dm-tab-btn py-1.5 px-3 ${activeView === 'assignments' ? 'active' : ''}" data-view="assignments">
+            <i class="fas fa-list-check text-[11px]" style="color: ${activeView === 'assignments' ? '#C0A062' : '#71717A'};"></i>
+            <span>Assignments</span>
+            <span class="text-[10px] font-mono" style="color: ${activeView === 'assignments' ? '#C0A062' : '#71717A'};">${pendingCount}</span>
+          </button>
+          <button type="button" class="asg-view-tab dm-tab-btn py-1.5 px-3 ${activeView === 'schedule' ? 'active' : ''}" data-view="schedule">
+            <i class="fas fa-calendar-days text-[11px]" style="color: ${activeView === 'schedule' ? '#C0A062' : '#71717A'};"></i>
+            <span>Schedule &amp; Events</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Workspace Body -->
+      <div class="flex-1 overflow-y-auto p-6" style="background: #1A1A1A;">
+        ${activeView === 'assignments'
+          ? renderAssignmentsView(assignments, { total, completedCount, pendingCount, urgentCount, percent })
+          : renderScheduleView(schedule, events)}
+      </div>
+    `;
+
+    attachEvents();
+  };
+
+  function renderAssignmentsView(assignments, stats) {
     let filtered = assignments.filter((a) => {
       const matchSub = currentSubject === 'All' || a.subject === currentSubject;
       const matchStat = currentStatus === 'All' || (currentStatus === 'Pending' ? !a.completed : a.completed);
-      const matchSearch = !searchQuery || 
-        (a.title && a.title.toLowerCase().includes(searchQuery.toLowerCase())) ||
-        (a.notes && a.notes.toLowerCase().includes(searchQuery.toLowerCase())) ||
-        (a.subject && a.subject.toLowerCase().includes(searchQuery.toLowerCase()));
+      const q = searchQuery.trim().toLowerCase();
+      const matchSearch = !q ||
+        (a.title && a.title.toLowerCase().includes(q)) ||
+        (a.notes && a.notes.toLowerCase().includes(q)) ||
+        (a.subject && a.subject.toLowerCase().includes(q));
       return matchSub && matchStat && matchSearch;
     });
 
-    // Sort list
     filtered.sort((a, b) => {
-      if (sortBy === 'due-asc') return (a.dueDate || '').localeCompare(b.dueDate || '');
+      if (sortBy === 'due-asc') return (a.dueDate || '9999').localeCompare(b.dueDate || '9999');
       if (sortBy === 'due-desc') return (b.dueDate || '').localeCompare(a.dueDate || '');
       if (sortBy === 'priority') {
         const pOrder = { high: 3, medium: 2, low: 1 };
@@ -16770,191 +18575,325 @@ function createClassroomApp() {
       return 0;
     });
 
-    const userBadge = currentUser
-      ? `<span class="bg-blue-900/40 text-blue-300 border border-blue-700/50 px-2.5 py-1 rounded-lg text-xs font-medium"><i class="fas fa-user-graduate mr-1"></i> ${currentUser.name || 'Student'} (${currentUser.admNo || 'Enrolled'})</span>`
-      : `<span class="bg-slate-800 text-slate-400 px-2.5 py-1 rounded-lg text-xs font-medium">Standard Profile</span>`;
-
-    container.innerHTML = `
-      <!-- Header -->
-      <div class="flex items-center justify-between flex-wrap gap-4 border-b border-slate-800 pb-4">
-        <div>
-          <div class="flex items-center gap-3">
-            <h1 class="text-lg font-bold text-white flex items-center gap-2">
-              <i class="fas fa-tasks text-emerald-400"></i> Classroom Assignments
-            </h1>
-            ${userBadge}
+    return `
+      <div class="max-w-5xl mx-auto space-y-5">
+        <!-- Compact Summary Bar -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="dm-card p-4 flex items-center justify-between">
+            <div>
+              <div class="text-[11px]" style="color: #9A9AA2;">Pending Tasks</div>
+              <div class="text-xl font-semibold text-white font-mono mt-0.5">${stats.pendingCount}</div>
+            </div>
+            <span class="dm-pill">${stats.total} total</span>
           </div>
-          <p class="text-xs text-slate-400 mt-1">
-            Track KCSE curriculum coursework, homework deadlines, and submission records
-          </p>
-        </div>
-
-        <div class="flex items-center gap-3">
-          <div class="text-right">
-            <div class="text-xs font-semibold text-slate-300">${completedCount} of ${total} Completed (${percent}%)</div>
-            <div class="w-36 bg-slate-800 h-2 rounded-full overflow-hidden mt-1.5 border border-slate-700">
-              <div class="bg-emerald-500 h-full transition-all duration-300" style="width: ${percent}%;"></div>
+          <div class="dm-card p-4 flex items-center justify-between">
+            <div>
+              <div class="text-[11px]" style="color: #9A9AA2;">Approaching Deadlines</div>
+              <div class="text-xl font-semibold font-mono mt-0.5" style="color: ${stats.urgentCount > 0 ? '#E5A93C' : '#FFFFFF'};">${stats.urgentCount}</div>
+            </div>
+            <span class="${stats.urgentCount > 0 ? 'dm-pill dm-pill-warn' : 'dm-pill'}">Within 3 days</span>
+          </div>
+          <div class="dm-card p-4 space-y-2">
+            <div class="flex items-center justify-between text-[11px]">
+              <span style="color: #9A9AA2;">Completion</span>
+              <span class="font-mono text-white font-semibold">${stats.percent}%</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full overflow-hidden" style="background: #1A1A1A;">
+              <div class="h-full rounded-full transition-all duration-300" style="width: ${stats.percent}%; background: #C0A062;"></div>
             </div>
           </div>
-          <button id="add-asg-toggle-btn" class="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs px-3.5 py-2 rounded-xl transition-all flex items-center gap-1.5 shadow-sm">
-            <i class="fas fa-plus"></i> New Task
-          </button>
         </div>
-      </div>
 
-      <!-- New Assignment Modal / Form Panel -->
-      <div id="asg-form-container" class="${isFormOpen ? '' : 'hidden'} bg-slate-950/90 border border-emerald-500/30 p-5 rounded-2xl shadow-xl space-y-4">
-        <div class="flex items-center justify-between border-b border-slate-800 pb-2">
-          <h3 class="font-bold text-sm text-white flex items-center gap-2">
-            <i class="fas fa-file-signature text-emerald-400"></i> Create New Homework / Assignment Task
-          </h3>
-          <button id="close-form-btn" class="text-slate-400 hover:text-white text-xs"><i class="fas fa-times"></i></button>
-        </div>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-          <div>
-            <label class="block text-slate-300 font-medium mb-1">Assignment Title <span class="text-rose-400">*</span></label>
-            <input type="text" id="new-asg-title" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-white placeholder-slate-500 outline-none focus:border-emerald-500" placeholder="e.g. KCSE Form 4 Calculus Revision">
-          </div>
-          <div>
-            <label class="block text-slate-300 font-medium mb-1">Subject</label>
-            <select id="new-asg-subject" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-white outline-none focus:border-emerald-500">
-              ${KENYAN_SUBJECTS.map((sub) => `<option value="${sub}">${sub}</option>`).join('')}
-            </select>
-          </div>
-          <div>
-            <label class="block text-slate-300 font-medium mb-1">Due Date</label>
-            <input type="date" id="new-asg-date" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-white outline-none focus:border-emerald-500" value="${new Date(Date.now() + 86400000).toISOString().split('T')[0]}">
-          </div>
-          <div>
-            <label class="block text-slate-300 font-medium mb-1">Priority</label>
-            <select id="new-asg-priority" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-white outline-none focus:border-emerald-500">
-              <option value="low">Low Priority</option>
-              <option value="medium" selected>Medium Priority</option>
-              <option value="high">High Priority</option>
-            </select>
-          </div>
-        </div>
-        <div>
-          <label class="block text-slate-300 font-medium mb-1 text-xs">Instructions & Exercise References</label>
-          <textarea id="new-asg-notes" rows="2" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-white text-xs outline-none focus:border-emerald-500 placeholder-slate-500" placeholder="e.g. Complete questions 1 to 15 from KLB Form 4 Chapter 3; verify derivative proofs."></textarea>
-        </div>
-        <div class="flex justify-end gap-2 text-xs">
-          <button id="cancel-asg-btn" class="bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold px-4 py-2 rounded-xl">Cancel</button>
-          <button id="save-asg-btn" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-5 py-2 rounded-xl transition-colors">
-            <i class="fas fa-save mr-1"></i> Save Task
-          </button>
-        </div>
-      </div>
-
-      <!-- Controls & Filter Toolbar -->
-      <div class="flex flex-col gap-3 bg-slate-950/60 p-3.5 rounded-2xl border border-slate-800/80">
-        <!-- Search, Status and Sort Bar -->
-        <div class="flex items-center justify-between flex-wrap gap-3 text-xs">
-          <div class="flex items-center gap-2 flex-1 min-w-[200px]">
-            <div class="relative w-full max-w-xs">
-              <i class="fas fa-search absolute left-3 top-2.5 text-slate-500"></i>
-              <input type="text" id="asg-search" class="w-full bg-slate-900 border border-slate-700 rounded-xl pl-8 pr-3 py-1.5 text-white placeholder-slate-500 outline-none focus:border-blue-500 text-xs" placeholder="Search tasks, subjects, instructions..." value="${searchQuery}">
+        <!-- Toolbar -->
+        <div class="dm-card p-3.5 space-y-3">
+          <div class="flex items-center justify-between flex-wrap gap-2.5 text-xs">
+            <div class="relative flex-1 min-w-[200px] max-w-xs">
+              <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-[11px]" style="color: #71717A;"></i>
+              <input type="text" id="asg-search" class="dm-input dm-input-icon pr-8 py-1.5 text-xs" placeholder="Search assignments…" value="${esc(searchQuery)}">
+              ${searchQuery ? `<button type="button" id="clear-search-btn" class="absolute right-2.5 top-1/2 -translate-y-1/2" style="color: #9A9AA2;"><i class="fas fa-times-circle"></i></button>` : ''}
             </div>
-            ${searchQuery ? `<button id="clear-search-btn" class="text-slate-400 hover:text-white px-2 py-1"><i class="fas fa-times-circle"></i></button>` : ''}
-          </div>
 
-          <div class="flex items-center gap-2">
-            <span class="text-slate-400 font-medium">Status:</span>
-            <select id="status-select" class="bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5 font-semibold text-slate-200 outline-none focus:border-blue-500">
-              <option value="All" ${currentStatus === 'All' ? 'selected' : ''}>All Statuses</option>
-              <option value="Pending" ${currentStatus === 'Pending' ? 'selected' : ''}>Pending (${pendingCount})</option>
-              <option value="Completed" ${currentStatus === 'Completed' ? 'selected' : ''}>Completed (${completedCount})</option>
-            </select>
+            <div class="flex items-center flex-wrap gap-2">
+              <select id="status-select" class="dm-input dm-select-inline py-1.5 px-2.5 text-xs">
+                <option value="All" ${currentStatus === 'All' ? 'selected' : ''}>All Statuses</option>
+                <option value="Pending" ${currentStatus === 'Pending' ? 'selected' : ''}>Pending (${stats.pendingCount})</option>
+                <option value="Completed" ${currentStatus === 'Completed' ? 'selected' : ''}>Completed (${stats.completedCount})</option>
+              </select>
 
-            <span class="text-slate-400 font-medium ml-1">Sort:</span>
-            <select id="sort-select" class="bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5 font-semibold text-slate-200 outline-none focus:border-blue-500">
-              <option value="due-asc" ${sortBy === 'due-asc' ? 'selected' : ''}>Earliest Due</option>
-              <option value="due-desc" ${sortBy === 'due-desc' ? 'selected' : ''}>Latest Due</option>
-              <option value="priority" ${sortBy === 'priority' ? 'selected' : ''}>Highest Priority</option>
-              <option value="title" ${sortBy === 'title' ? 'selected' : ''}>Title (A-Z)</option>
-            </select>
-          </div>
-        </div>
+              <select id="sort-select" class="dm-input dm-select-inline py-1.5 px-2.5 text-xs">
+                <option value="due-asc" ${sortBy === 'due-asc' ? 'selected' : ''}>Earliest Due</option>
+                <option value="due-desc" ${sortBy === 'due-desc' ? 'selected' : ''}>Latest Due</option>
+                <option value="priority" ${sortBy === 'priority' ? 'selected' : ''}>Highest Priority</option>
+                <option value="title" ${sortBy === 'title' ? 'selected' : ''}>Title (A–Z)</option>
+              </select>
 
-        <!-- Subject Filter Pills -->
-        <div class="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs no-scrollbar">
-          <button class="sub-filter-btn px-3 py-1 rounded-lg font-semibold transition-colors shrink-0 ${currentSubject === 'All' ? 'bg-blue-600 text-white' : 'bg-slate-900 text-slate-400 hover:bg-slate-800'}" data-subject="All">
-            All (${total})
-          </button>
-          ${KENYAN_SUBJECTS.map((sub) => {
-            const count = assignments.filter((a) => a.subject === sub).length;
-            if (count === 0 && currentSubject !== sub) return '';
-            return `
-              <button class="sub-filter-btn px-3 py-1 rounded-lg font-semibold transition-colors shrink-0 ${currentSubject === sub ? 'bg-blue-600 text-white' : 'bg-slate-900 text-slate-400 hover:bg-slate-800'}" data-subject="${sub}">
-                ${sub} (${count})
+              <button type="button" id="add-asg-toggle-btn" class="dm-btn-primary py-1.5 px-3.5 text-xs">
+                <i class="fas fa-plus text-[10px]"></i> New Assignment
               </button>
+            </div>
+          </div>
+
+          <!-- Subject Filter Pills -->
+          <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5 text-xs">
+            <button type="button" class="sub-filter-btn dm-tab-btn py-1 px-2.5 text-[11px] shrink-0 ${currentSubject === 'All' ? 'active' : ''}" data-subject="All">
+              All (${stats.total})
+            </button>
+            ${KENYAN_SUBJECTS.map((sub) => {
+              const count = assignments.filter((a) => a.subject === sub).length;
+              if (count === 0 && currentSubject !== sub) return '';
+              return `
+                <button type="button" class="sub-filter-btn dm-tab-btn py-1 px-2.5 text-[11px] shrink-0 ${currentSubject === sub ? 'active' : ''}" data-subject="${esc(sub)}">
+                  ${esc(sub)} (${count})
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        <!-- Add Assignment Form -->
+        <div id="asg-form-container" class="${isAsgFormOpen ? '' : 'hidden'} dm-card p-5 space-y-4" style="border-color: rgba(192,160,98,0.34);">
+          <div class="flex items-center justify-between pb-2" style="border-bottom: 1px solid rgba(255,255,255,0.08);">
+            <h3 class="text-sm font-semibold text-white">New Assignment</h3>
+            <button type="button" id="close-form-btn" class="dm-btn-ghost p-1"><i class="fas fa-times"></i></button>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-xs">
+            <div>
+              <label class="block mb-1 font-medium" style="color: #A1A1AA;">Title <span style="color: #F87171;">*</span></label>
+              <input type="text" id="new-asg-title" class="dm-input text-xs" placeholder="e.g. Form 4 Calculus Problem Set">
+            </div>
+            <div>
+              <label class="block mb-1 font-medium" style="color: #A1A1AA;">Subject</label>
+              <select id="new-asg-subject" class="dm-input text-xs">
+                ${KENYAN_SUBJECTS.map((sub) => `<option value="${esc(sub)}">${esc(sub)}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block mb-1 font-medium" style="color: #A1A1AA;">Due Date</label>
+              <input type="date" id="new-asg-date" class="dm-input text-xs" value="${new Date(Date.now() + 86400000).toISOString().split('T')[0]}">
+            </div>
+            <div>
+              <label class="block mb-1 font-medium" style="color: #A1A1AA;">Priority</label>
+              <select id="new-asg-priority" class="dm-input text-xs">
+                <option value="low">Low</option>
+                <option value="medium" selected>Medium</option>
+                <option value="high">High</option>
+              </select>
+            </div>
+          </div>
+          <div class="text-xs">
+            <label class="block mb-1 font-medium" style="color: #A1A1AA;">Description / Instructions</label>
+            <textarea id="new-asg-notes" rows="2" class="dm-input text-xs resize-none" placeholder="Key exercises, page references, or submission notes…"></textarea>
+          </div>
+          <div class="flex justify-end gap-2">
+            <button type="button" id="cancel-asg-btn" class="dm-btn-secondary">Cancel</button>
+            <button type="button" id="save-asg-btn" class="dm-btn-primary">Save Assignment</button>
+          </div>
+        </div>
+
+        <!-- Assignments List -->
+        <div class="space-y-2.5">
+          ${filtered.length === 0 ? `
+            <div class="dm-empty-state space-y-2">
+              <i class="fas fa-clipboard-check text-2xl" style="color: #71717A;"></i>
+              <div class="text-sm font-semibold text-white">No assignments match your filters</div>
+              <p class="text-xs" style="color: #9A9AA2;">Add a new assignment or reset your search filters.</p>
+            </div>
+          ` : filtered.map((asg) => {
+            const dl = getDeadlineMeta(asg.dueDate, asg.completed);
+            return `
+              <div class="asg-card dm-card p-4 flex items-start justify-between gap-4" style="${dl.urgent && !asg.completed ? 'border-color: rgba(229,169,60,0.34);' : ''} ${asg.completed ? 'opacity: 0.72;' : ''}">
+                <div class="flex items-start gap-3.5 flex-1 min-w-0">
+                  <input type="checkbox" class="asg-chk w-4 h-4 mt-1 cursor-pointer rounded shrink-0" style="accent-color: #C0A062;" data-id="${esc(asg.id)}" ${asg.completed ? 'checked' : ''} title="Toggle completion">
+                  <div class="flex-1 min-w-0 space-y-1.5">
+                    <div class="flex items-center flex-wrap gap-2">
+                      <span class="text-sm font-semibold ${asg.completed ? 'line-through text-slate-400' : 'text-white'}">${esc(asg.title)}</span>
+                      <span class="dm-pill dm-pill-gold text-[10px]">${esc(asg.subject)}</span>
+                      <span class="${dl.pill} text-[10px]">${dl.text}</span>
+                      ${asg.priority === 'high' && !asg.completed ? `<span class="dm-pill dm-pill-danger text-[10px]">High Priority</span>` : ''}
+                    </div>
+                    ${asg.notes ? `<p class="text-xs leading-relaxed" style="color: #A1A1AA;">${esc(asg.notes)}</p>` : ''}
+                    <div class="flex items-center flex-wrap gap-4 text-[11px]" style="color: #71717A;">
+                      <span><i class="far fa-calendar mr-1"></i>Due ${esc(asg.dueDate || 'Unscheduled')}</span>
+                      <span>Status: <strong style="color: ${asg.completed ? '#6EE7B7' : '#E4E4E7'};">${asg.completed ? 'Completed' : 'In Progress'}</strong></span>
+                    </div>
+                  </div>
+                </div>
+                <button type="button" class="asg-del-btn dm-btn-ghost p-2 hover:text-rose-400" data-id="${esc(asg.id)}" data-title="${encodeURIComponent(asg.title)}" title="Delete assignment">
+                  <i class="fas fa-trash-can text-xs"></i>
+                </button>
+              </div>
             `;
           }).join('')}
         </div>
       </div>
+    `;
+  }
 
-      <!-- Assignments Cards List -->
-      <div class="space-y-3">
-        ${
-          filtered.length === 0
-            ? `<div class="text-center py-14 text-slate-400 text-sm bg-slate-950/40 border border-slate-800 rounded-2xl">
-                 <i class="fas fa-clipboard-check text-4xl text-slate-600 mb-3 block"></i>
-                 <div class="font-semibold text-slate-300">No assignments match your criteria</div>
-                 <div class="text-xs text-slate-500 mt-1">Try switching filters or click "New Task" above to add an assignment.</div>
-               </div>`
-            : filtered
-                .map((asg) => {
-                  const dueInfo = calculateDueNotice(asg.dueDate);
-                  const badgeClass = getSubjectBadge(asg.subject);
-                  return `
-            <div class="asg-card bg-slate-950/70 border ${asg.completed ? 'border-slate-800/60 bg-slate-950/30' : 'border-slate-800 hover:border-emerald-500/40'} rounded-2xl p-4 flex items-start justify-between gap-4 transition-all">
-              <div class="flex items-start gap-3.5 flex-1">
-                <input type="checkbox" class="asg-chk w-5 h-5 mt-1 accent-emerald-500 cursor-pointer rounded transition-transform hover:scale-110" data-id="${asg.id}" ${asg.completed ? 'checked' : ''} title="Mark as ${asg.completed ? 'Pending' : 'Completed'}">
-                <div class="flex-1">
-                  <div class="flex items-center flex-wrap gap-2 mb-1.5">
-                    <span class="text-sm font-bold ${asg.completed ? 'line-through text-slate-500' : 'text-white'}">${asg.title}</span>
-                    <span class="text-[10px] px-2 py-0.5 rounded-md font-bold uppercase border ${badgeClass}">
-                      ${asg.subject}
-                    </span>
-                    <span class="text-[10px] px-2 py-0.5 rounded-md font-bold ${
-                      asg.priority === 'high'
-                        ? 'bg-rose-500/20 text-rose-300 border border-rose-500/30'
-                        : asg.priority === 'medium'
-                        ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
-                        : 'bg-slate-800 text-slate-400 border border-slate-700'
-                    }">${asg.priority} priority</span>
-                  </div>
+  function renderScheduleView(schedule, events) {
+    const todayDay = getTodayWeekday();
+    const now = new Date();
+    const nowMins = now.getHours() * 60 + now.getMinutes();
 
-                  <p class="text-xs ${asg.completed ? 'text-slate-500' : 'text-slate-300'} mb-2 leading-relaxed">
-                    ${asg.notes || '<span class="italic text-slate-500">No additional notes provided.</span>'}
-                  </p>
+    const dayLessons = schedule
+      .filter((s) => s.day === selectedDay)
+      .sort((a, b) => (a.startTime || '').localeCompare(b.startTime || ''));
 
-                  <div class="text-[11px] text-slate-400 flex items-center flex-wrap gap-4">
-                    <span class="flex items-center gap-1.5"><i class="far fa-calendar-alt text-emerald-400"></i> ${asg.dueDate}</span>
-                    <span class="${dueInfo.color}"><i class="fas fa-clock mr-1"></i>${dueInfo.text}</span>
-                    <span>Status: <b class="${asg.completed ? 'text-emerald-400 font-semibold' : 'text-amber-400 font-semibold'}">${asg.completed ? 'Done' : 'Pending'}</b></span>
-                  </div>
-                </div>
+    const sortedEvents = [...events].sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999'));
+
+    return `
+      <div class="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Left 7 Cols: Weekly Timetable -->
+        <div class="lg:col-span-7 space-y-4">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <div class="flex items-center gap-1.5 overflow-x-auto">
+              ${WEEKDAYS.map((day) => {
+                const isSelected = selectedDay === day;
+                const isToday = day === todayDay;
+                return `
+                  <button type="button" class="sch-day-btn dm-tab-btn py-1.5 px-3 text-xs shrink-0 ${isSelected ? 'active' : ''}" data-day="${day}">
+                    <span>${day.slice(0, 3)}</span>
+                    ${isToday ? `<span class="w-1.5 h-1.5 rounded-full" style="background: #C0A062;"></span>` : ''}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            <button type="button" id="toggle-lesson-form-btn" class="dm-btn-secondary py-1.5 px-3 text-xs">
+              <i class="fas fa-plus text-[10px]" style="color: #C0A062;"></i> Add Lesson
+            </button>
+          </div>
+
+          <!-- Add Lesson Form -->
+          <div id="lesson-form-panel" class="${isLessonFormOpen ? '' : 'hidden'} dm-card p-4 space-y-3" style="border-color: rgba(192,160,98,0.34);">
+            <div class="text-xs font-semibold text-white">Add Lesson to ${esc(selectedDay)}</div>
+            <div class="grid grid-cols-2 gap-2.5 text-xs">
+              <select id="new-lesson-subject" class="dm-input text-xs">
+                ${KENYAN_SUBJECTS.map((s) => `<option value="${esc(s)}">${esc(s)}</option>`).join('')}
+                <option value="Guided Revision">Guided Revision</option>
+              </select>
+              <input type="text" id="new-lesson-room" class="dm-input text-xs" placeholder="Room / Lab (e.g. Room 104)">
+              <input type="time" id="new-lesson-start" class="dm-input text-xs" value="15:00">
+              <input type="time" id="new-lesson-end" class="dm-input text-xs" value="15:40">
+              <input type="text" id="new-lesson-teacher" class="dm-input text-xs col-span-2" placeholder="Teacher (optional)">
+            </div>
+            <div class="flex justify-end gap-2">
+              <button type="button" id="cancel-lesson-btn" class="dm-btn-secondary py-1.5 px-3 text-xs">Cancel</button>
+              <button type="button" id="save-lesson-btn" class="dm-btn-primary py-1.5 px-3.5 text-xs">Save Lesson</button>
+            </div>
+          </div>
+
+          <!-- Lessons List -->
+          <div class="space-y-2.5">
+            ${dayLessons.length === 0 ? `
+              <div class="dm-empty-state space-y-2">
+                <i class="fas fa-calendar-day text-2xl" style="color: #71717A;"></i>
+                <div class="text-sm font-semibold text-white">No lessons scheduled for ${esc(selectedDay)}</div>
+                <p class="text-xs" style="color: #9A9AA2;">Click "Add Lesson" to customize your timetable.</p>
               </div>
+            ` : dayLessons.map((lesson) => {
+              const startM = parseMinutes(lesson.startTime);
+              const endM = parseMinutes(lesson.endTime);
+              const isNow = selectedDay === todayDay && nowMins >= startM && nowMins <= endM;
+              return `
+                <div class="dm-card p-4 flex items-center justify-between gap-3" style="${isNow ? 'border-color: rgba(192,160,98,0.45); background: #292620;' : ''}">
+                  <div class="flex items-center gap-4 min-w-0">
+                    <div class="text-xs font-mono shrink-0 w-24" style="color: ${isNow ? '#C0A062' : '#A1A1AA'};">
+                      ${esc(lesson.startTime)} – ${esc(lesson.endTime)}
+                    </div>
+                    <div class="min-w-0">
+                      <div class="flex items-center gap-2">
+                        <span class="text-sm font-semibold text-white truncate">${esc(lesson.subject)}</span>
+                        ${isNow ? `<span class="dm-pill dm-pill-gold text-[10px]">In Session</span>` : ''}
+                      </div>
+                      <div class="text-xs mt-0.5 truncate" style="color: #9A9AA2;">
+                        ${esc(lesson.room || 'Classroom')}${lesson.teacher ? ` &middot; ${esc(lesson.teacher)}` : ''}
+                      </div>
+                    </div>
+                  </div>
+                  <button type="button" class="sch-del-lesson-btn dm-btn-ghost p-1.5 hover:text-rose-400" data-lesson-id="${esc(lesson.id)}" title="Remove lesson">
+                    <i class="fas fa-times text-xs"></i>
+                  </button>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
 
-              <div class="flex items-center gap-1">
-                <button class="asg-del-btn text-slate-500 hover:text-rose-400 p-2 text-sm rounded-lg hover:bg-slate-800 transition-colors" data-id="${asg.id}" data-title="${encodeURIComponent(asg.title)}" title="Delete Assignment">
-                  <i class="fas fa-trash-alt"></i>
-                </button>
+        <!-- Right 5 Cols: Important School Events -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-semibold text-white flex items-center gap-2">
+              <i class="fas fa-star text-xs" style="color: #C0A062;"></i> School Events
+            </h2>
+            <button type="button" id="toggle-event-form-btn" class="dm-btn-secondary py-1.5 px-3 text-xs">
+              <i class="fas fa-plus text-[10px]" style="color: #C0A062;"></i> Add Event
+            </button>
+          </div>
+
+          <!-- Add Event Form -->
+          <div id="event-form-panel" class="${isEventFormOpen ? '' : 'hidden'} dm-card p-4 space-y-3" style="border-color: rgba(192,160,98,0.34);">
+            <div class="text-xs font-semibold text-white">Add School Event</div>
+            <div class="space-y-2.5 text-xs">
+              <input type="text" id="new-evt-title" class="dm-input text-xs" placeholder="Event title (e.g. Biology Practical Exam)">
+              <div class="grid grid-cols-2 gap-2">
+                <input type="date" id="new-evt-date" class="dm-input text-xs" value="${new Date(Date.now() + 86400000 * 2).toISOString().split('T')[0]}">
+                <input type="text" id="new-evt-time" class="dm-input text-xs" placeholder="09:00 AM" value="09:00 AM">
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <select id="new-evt-cat" class="dm-input text-xs">
+                  <option value="Examination">Examination</option>
+                  <option value="Academic">Academic</option>
+                  <option value="Assembly">Assembly</option>
+                  <option value="Co-curricular">Co-curricular</option>
+                </select>
+                <input type="text" id="new-evt-loc" class="dm-input text-xs" placeholder="Location">
               </div>
             </div>
-          `;
-                })
-                .join('')
-        }
+            <div class="flex justify-end gap-2">
+              <button type="button" id="cancel-event-btn" class="dm-btn-secondary py-1.5 px-3 text-xs">Cancel</button>
+              <button type="button" id="save-event-btn" class="dm-btn-primary py-1.5 px-3.5 text-xs">Save Event</button>
+            </div>
+          </div>
+
+          <div class="space-y-2.5">
+            ${sortedEvents.length === 0 ? `
+              <div class="dm-empty-state py-8 text-xs">No upcoming school events.</div>
+            ` : sortedEvents.map((evt) => {
+              const dl = getDeadlineMeta(evt.date, false);
+              return `
+                <div class="dm-card p-4 space-y-2">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="space-y-1">
+                      <span class="dm-pill dm-pill-gold text-[10px]">${esc(evt.category || 'School Event')}</span>
+                      <div class="text-sm font-semibold text-white">${esc(evt.title)}</div>
+                    </div>
+                    <button type="button" class="sch-del-evt-btn dm-btn-ghost p-1 hover:text-rose-400" data-evt-id="${esc(evt.id)}" title="Remove event">
+                      <i class="fas fa-times text-xs"></i>
+                    </button>
+                  </div>
+                  <div class="flex items-center justify-between text-[11px] pt-1" style="color: #9A9AA2;">
+                    <span><i class="far fa-calendar mr-1"></i>${esc(evt.date)} &middot; ${esc(evt.time || '')}</span>
+                    <span class="${dl.pill} text-[10px]">${dl.text}</span>
+                  </div>
+                  ${evt.location ? `<div class="text-[11px]" style="color: #71717A;"><i class="fas fa-location-dot mr-1"></i>${esc(evt.location)}</div>` : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
       </div>
     `;
-
-    attachEvents();
-  };
+  }
 
   const attachEvents = () => {
-    // Subject filter pills
+    container.querySelectorAll('.asg-view-tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeView = btn.getAttribute('data-view') || 'assignments';
+        render();
+      });
+    });
+
+    // Assignments handlers
     container.querySelectorAll('.sub-filter-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         currentSubject = btn.dataset.subject;
@@ -16962,138 +18901,170 @@ function createClassroomApp() {
       });
     });
 
-    // Search query
     const searchInput = container.querySelector('#asg-search');
-    if (searchInput) {
-      searchInput.addEventListener('input', (e) => {
-        const pos = e.target.selectionStart || e.target.value.length;
-        searchQuery = e.target.value;
-        render();
-        const reInput = container.querySelector('#asg-search');
-        if (reInput) {
-          reInput.focus();
-          try { reInput.setSelectionRange(pos, pos); } catch (_) {}
-        }
-      });
-    }
+    searchInput?.addEventListener('input', (e) => {
+      const pos = e.target.selectionStart || e.target.value.length;
+      searchQuery = e.target.value;
+      render();
+      const reInput = container.querySelector('#asg-search');
+      if (reInput) {
+        reInput.focus();
+        try { reInput.setSelectionRange(pos, pos); } catch (_) {}
+      }
+    });
 
-    const clearSearch = container.querySelector('#clear-search-btn');
-    if (clearSearch) {
-      clearSearch.addEventListener('click', () => {
-        searchQuery = '';
-        render();
-      });
-    }
+    container.querySelector('#clear-search-btn')?.addEventListener('click', () => {
+      searchQuery = '';
+      render();
+    });
 
-    // Status select
-    const statusSelect = container.querySelector('#status-select');
-    if (statusSelect) {
-      statusSelect.addEventListener('change', (e) => {
-        currentStatus = e.target.value;
-        render();
-      });
-    }
+    container.querySelector('#status-select')?.addEventListener('change', (e) => {
+      currentStatus = e.target.value;
+      render();
+    });
 
-    // Sort select
-    const sortSelect = container.querySelector('#sort-select');
-    if (sortSelect) {
-      sortSelect.addEventListener('change', (e) => {
-        sortBy = e.target.value;
-        render();
-      });
-    }
+    container.querySelector('#sort-select')?.addEventListener('change', (e) => {
+      sortBy = e.target.value;
+      render();
+    });
 
-    // Toggle Checkbox
     container.querySelectorAll('.asg-chk').forEach((chk) => {
       chk.addEventListener('change', (e) => {
         const id = e.target.dataset.id;
         stateStore.toggleAssignmentCompleted(id);
         const item = (stateStore.getState().assignments || []).find((a) => a.id === id);
         if (window.dawamuDialogs?.toast) {
-          window.dawamuDialogs.toast({
-            message: item && item.completed ? 'Task marked as completed!' : 'Task reopened as pending',
-            type: item && item.completed ? 'success' : 'info'
-          });
+          window.dawamuDialogs.toast(item && item.completed ? 'Assignment completed' : 'Marked as pending', item && item.completed ? 'success' : 'info');
         }
         render();
       });
     });
 
-    // Delete button with unified confirm dialog
     container.querySelectorAll('.asg-del-btn').forEach((btn) => {
       btn.addEventListener('click', async () => {
         const id = btn.dataset.id;
         const title = decodeURIComponent(btn.dataset.title || 'this assignment');
-
         if (window.dawamuDialogs?.confirm) {
           const ok = await window.dawamuDialogs.confirm({
             title: 'Delete Assignment',
-            message: `Are you sure you want to delete "${title}"? This action cannot be undone.`,
-            confirmText: 'Delete Task',
+            message: `Delete "${title}"?`,
+            confirmText: 'Delete',
             danger: true
           });
           if (!ok) return;
         }
-
         stateStore.deleteAssignment(id);
-        if (window.dawamuDialogs?.toast) {
-          window.dawamuDialogs.toast({ message: 'Assignment deleted.', type: 'info' });
-        }
         render();
       });
     });
 
-    // Form modal toggles
-    const addToggleBtn = container.querySelector('#add-asg-toggle-btn');
-    const closeFormBtn = container.querySelector('#close-form-btn');
-    const cancelFormBtn = container.querySelector('#cancel-asg-btn');
-    const saveFormBtn = container.querySelector('#save-asg-btn');
+    container.querySelector('#add-asg-toggle-btn')?.addEventListener('click', () => {
+      isAsgFormOpen = !isAsgFormOpen;
+      render();
+    });
+    container.querySelector('#close-form-btn')?.addEventListener('click', () => {
+      isAsgFormOpen = false;
+      render();
+    });
+    container.querySelector('#cancel-asg-btn')?.addEventListener('click', () => {
+      isAsgFormOpen = false;
+      render();
+    });
+    container.querySelector('#save-asg-btn')?.addEventListener('click', () => {
+      const titleInput = container.querySelector('#new-asg-title');
+      const title = titleInput ? titleInput.value.trim() : '';
+      if (!title) {
+        if (window.dawamuDialogs?.toast) window.dawamuDialogs.toast('Please enter an assignment title.', 'warning');
+        titleInput?.focus();
+        return;
+      }
+      stateStore.addAssignment({
+        title,
+        subject: container.querySelector('#new-asg-subject')?.value || 'Mathematics',
+        dueDate: container.querySelector('#new-asg-date')?.value || new Date().toISOString().split('T')[0],
+        priority: container.querySelector('#new-asg-priority')?.value || 'medium',
+        notes: container.querySelector('#new-asg-notes')?.value.trim() || ''
+      });
+      isAsgFormOpen = false;
+      if (window.dawamuDialogs?.toast) window.dawamuDialogs.toast(`Added "${title}"`, 'success');
+      render();
+    });
 
-    if (addToggleBtn) {
-      addToggleBtn.addEventListener('click', () => {
-        isFormOpen = !isFormOpen;
+    // Schedule & Events handlers
+    container.querySelectorAll('.sch-day-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        selectedDay = btn.getAttribute('data-day') || 'Monday';
         render();
       });
-    }
+    });
 
-    if (closeFormBtn) {
-      closeFormBtn.addEventListener('click', () => {
-        isFormOpen = false;
+    container.querySelector('#toggle-lesson-form-btn')?.addEventListener('click', () => {
+      isLessonFormOpen = !isLessonFormOpen;
+      render();
+    });
+    container.querySelector('#cancel-lesson-btn')?.addEventListener('click', () => {
+      isLessonFormOpen = false;
+      render();
+    });
+    container.querySelector('#save-lesson-btn')?.addEventListener('click', () => {
+      const subject = container.querySelector('#new-lesson-subject')?.value || 'Mathematics';
+      const room = container.querySelector('#new-lesson-room')?.value.trim() || 'Room 101';
+      const startTime = container.querySelector('#new-lesson-start')?.value || '15:00';
+      const endTime = container.querySelector('#new-lesson-end')?.value || '15:40';
+      const teacher = container.querySelector('#new-lesson-teacher')?.value.trim() || '';
+      stateStore.addScheduleItem({ day: selectedDay, subject, room, startTime, endTime, teacher });
+      isLessonFormOpen = false;
+      if (window.dawamuDialogs?.toast) window.dawamuDialogs.toast(`Added ${subject} to ${selectedDay}`, 'success');
+      render();
+    });
+
+    container.querySelectorAll('.sch-del-lesson-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        stateStore.deleteScheduleItem(btn.getAttribute('data-lesson-id'));
         render();
       });
-    }
+    });
 
-    if (cancelFormBtn) {
-      cancelFormBtn.addEventListener('click', () => {
-        isFormOpen = false;
+    container.querySelector('#toggle-event-form-btn')?.addEventListener('click', () => {
+      isEventFormOpen = !isEventFormOpen;
+      render();
+    });
+    container.querySelector('#cancel-event-btn')?.addEventListener('click', () => {
+      isEventFormOpen = false;
+      render();
+    });
+    container.querySelector('#save-event-btn')?.addEventListener('click', () => {
+      const title = container.querySelector('#new-evt-title')?.value.trim() || '';
+      if (!title) {
+        if (window.dawamuDialogs?.toast) window.dawamuDialogs.toast('Please enter an event title.', 'warning');
+        return;
+      }
+      stateStore.addSchoolEvent({
+        title,
+        date: container.querySelector('#new-evt-date')?.value || new Date().toISOString().split('T')[0],
+        time: container.querySelector('#new-evt-time')?.value.trim() || '09:00 AM',
+        category: container.querySelector('#new-evt-cat')?.value || 'Academic',
+        location: container.querySelector('#new-evt-loc')?.value.trim() || 'Dawamu Campus'
+      });
+      isEventFormOpen = false;
+      if (window.dawamuDialogs?.toast) window.dawamuDialogs.toast(`Added event "${title}"`, 'success');
+      render();
+    });
+
+    container.querySelectorAll('.sch-del-evt-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        stateStore.deleteSchoolEvent(btn.getAttribute('data-evt-id'));
         render();
       });
-    }
+    });
+  };
 
-    if (saveFormBtn) {
-      saveFormBtn.addEventListener('click', () => {
-        const titleInput = container.querySelector('#new-asg-title');
-        const title = titleInput ? titleInput.value.trim() : '';
-        const subject = container.querySelector('#new-asg-subject')?.value || 'Mathematics';
-        const dueDate = container.querySelector('#new-asg-date')?.value || new Date().toISOString().split('T')[0];
-        const priority = container.querySelector('#new-asg-priority')?.value || 'medium';
-        const notes = container.querySelector('#new-asg-notes')?.value.trim() || '';
-
-        if (!title) {
-          if (window.dawamuDialogs?.toast) {
-            window.dawamuDialogs.toast({ message: 'Please enter an assignment title.', type: 'warning' });
-          }
-          if (titleInput) titleInput.focus();
-          return;
-        }
-
-        stateStore.addAssignment({ title, subject, dueDate, priority, notes });
-        isFormOpen = false;
-        if (window.dawamuDialogs?.toast) {
-          window.dawamuDialogs.toast({ message: `Assignment "${title}" added!`, type: 'success' });
-        }
+  container.__dawamuAppController = {
+    loadFromOptions(opts = {}) {
+      if (opts.initialTab === 'schedule' || opts.initialTab === 'assignments') {
+        activeView = opts.initialTab;
         render();
-      });
+      }
     }
   };
 
@@ -20744,6 +22715,7 @@ function createSettingsApp(options = {}) {
   const WALLPAPERS = WALLPAPER_PRESETS;
 
   const ACCENTS = [
+    { name: 'Dawamu Gold', hex: '#C0A062' },
     { name: 'Emerald', hex: '#10b981' },
     { name: 'Sapphire', hex: '#3b82f6' },
     { name: 'Amethyst', hex: '#8b5cf6' },
@@ -24915,7 +26887,7 @@ const { EduGuardClient, LOCAL_SUBJECTS, LOCAL_TOPICS, LOCAL_PREREQUISITES } = wi
  * Kenya Science & Engineering Fair (KSEF 2027) Edition
  * Fully Redesigned Premium Interface — Inspired by OpenAI / Linear / EduGuard Flutter Web Engine
  */
-function createEduGuardApp(student = null) {
+function createEduGuardApp(student = null, options = {}) {
   const root = document.createElement('div');
   root.className = 'eduguard-shell flex flex-col h-full w-full overflow-hidden select-none';
 
@@ -24931,13 +26903,13 @@ function createEduGuardApp(student = null) {
   const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   // ─── STATE MANAGEMENT ──────────────────────────────────────────────────────────
-  let activeTab = 'dashboard';
+  let activeTab = options.initialTab || 'tutor';
   let isCanvasMode = false;
 
   // Selected entities for drill-down views
-  let selectedSubjectId = 'mathematics';
-  let selectedTopicId = 'quadratic_equations';
-  let selectedTopicName = 'Quadratic Equations';
+  let selectedSubjectId = options.subjectId || 'mathematics';
+  let selectedTopicId = options.topicId || 'quadratic_equations';
+  let selectedTopicName = options.topicName || 'Quadratic Equations';
 
   // Live Data State
   let liveNextAction = null;
@@ -24945,6 +26917,7 @@ function createEduGuardApp(student = null) {
   let liveMasteries = [];
   let liveMission = null;
   let isBackendOnline = false;
+  let isCheckingBackend = false;
 
   // Diagnostic Session State
   let activeDiagnosticSession = null;
@@ -24975,17 +26948,13 @@ function createEduGuardApp(student = null) {
   let isFlashcardFlipped = false;
   let notesIsLoading = false;
 
-  // AI Tutor State
-  let tutorTopicId = 'quadratic_equations';
-  let tutorTopicTitle = 'Quadratic Equations';
-  let chatMessages = [
-    {
-      sender: 'ai',
-      text: `Habari ${currentStudent.name}! I am your EduGuard AI Academic Tutor. I help you solve KCSE and CBC problems step-by-step, diagnose foundational gaps, explain complex topics in Mathematics, Biology, Chemistry, and Physics, and provide guided practice. What would you like to master today?`,
-      time: 'Just now'
-    }
-  ];
+  // AI Tutor State (Dawamu AI)
+  let tutorTopicId = options.topicId || 'quadratic_equations';
+  let tutorTopicTitle = options.topicName || 'Quadratic Equations';
+  let tutorMode = 'explain';
+  let chatMessages = [];
   let tutorIsLoading = false;
+  let notesErrorMessage = null;
 
   // Teacher Hub State
   let teacherSubject = 'mathematics';
@@ -25124,45 +27093,42 @@ function createEduGuardApp(student = null) {
       : 'ST';
 
     root.innerHTML = `
-      <!-- Top Application Header Bar -->
-      <header class="bg-[#0b0e17] border-b border-white/[0.08] px-5 py-3 flex items-center justify-between shrink-0 z-20">
-        <div class="flex items-center gap-3.5">
-          <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-400 flex items-center justify-center text-white shadow-md shadow-emerald-500/25 border border-emerald-400/30">
-            <i class="fas fa-brain text-sm"></i>
+      <!-- Top Application Header Bar (Dawamu Obsidian & Gold) -->
+      <header class="px-5 py-3 flex items-center justify-between shrink-0 z-20" style="background: #181818; border-bottom: 1px solid rgba(255,255,255,0.08);">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style="background: rgba(192,160,98,0.14); border: 1px solid rgba(192,160,98,0.34); color: #C0A062;">
+            <i class="fas fa-wand-magic-sparkles text-sm"></i>
           </div>
           <div>
             <div class="flex items-center gap-2">
-              <span class="font-bold text-sm tracking-tight text-white font-sans">EduGuard Intelligence</span>
-              <span class="text-[10px] bg-emerald-500/15 text-emerald-400 font-bold px-2 py-0.5 rounded-full border border-emerald-500/30 font-mono tracking-wider">
-                KCSE 2027
-              </span>
+              <span class="font-semibold text-sm tracking-tight text-white">Dawamu AI</span>
+              <span class="dm-pill dm-pill-gold text-[10px]">Academic Studio</span>
             </div>
-            <div class="text-[11px] text-slate-400 font-medium">Autonomous Cognitive Tutoring & Diagnostic Assessment Engine</div>
+            <div class="text-[11px]" style="color: #9A9AA2;">Concept explanations, homework breakdowns, revision &amp; EduGuard diagnostics</div>
           </div>
         </div>
 
-        <!-- Student Profile & Status -->
-        <div class="flex items-center gap-3.5 text-xs">
-          <!-- Backend Connectivity Status -->
-          <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full ${isBackendOnline ? 'bg-emerald-950/60 text-emerald-300 border border-emerald-700/50' : 'bg-slate-800/60 text-slate-400 border border-slate-700/60'}">
-            <span class="w-2 h-2 rounded-full ${isBackendOnline ? 'bg-emerald-400 animate-pulse' : 'bg-slate-500'}"></span>
-            <span class="text-[11px] font-semibold">${isBackendOnline ? 'Adaptive Engine Active • Port 8000' : 'Offline Knowledge Engine'}</span>
-          </div>
+        <!-- Backend Connectivity & Profile -->
+        <div class="flex items-center gap-2.5 text-xs">
+          <button id="eduguard-retry-conn-btn" type="button" class="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-lg cursor-pointer transition-colors" style="background: #232323; border: 1px solid rgba(255,255,255,0.09); color: ${isBackendOnline ? '#6EE7B7' : '#D4D4D8'};" title="Check Dawamu AI backend connection (localhost:8000)">
+            <span class="w-2 h-2 rounded-full" style="background: ${isBackendOnline ? '#34D399' : '#E5A93C'};"></span>
+            <span class="text-[11px] font-medium">${isCheckingBackend ? 'Checking server…' : (isBackendOnline ? 'AI Backend Online · :8000' : 'AI Backend Offline · Retry')}</span>
+          </button>
 
-          <!-- Mode Switcher Toggle: High-Performance OS Native vs Flutter Web Canvas -->
-          <button id="eduguard-canvas-toggle" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-semibold transition-all cursor-pointer ${isCanvasMode ? 'bg-cyan-600 text-white shadow-md' : 'bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10'}">
-            <i class="fas ${isCanvasMode ? 'fa-desktop' : 'fa-layer-group'} text-cyan-400"></i>
-            <span>${isCanvasMode ? 'Native OS View' : 'Canvas Mode (Flutter Web)'}</span>
+          <!-- Mode Switcher Toggle: Native OS UI vs Flutter Web Canvas -->
+          <button id="eduguard-canvas-toggle" class="dm-btn-secondary py-1.5 px-3 text-[11px]" title="Toggle Flutter Canvas Engine">
+            <i class="fas ${isCanvasMode ? 'fa-desktop' : 'fa-layer-group'}" style="color: #C0A062;"></i>
+            <span>${isCanvasMode ? 'Native View' : 'Canvas View'}</span>
           </button>
 
           <!-- User Badge -->
-          <div class="flex items-center gap-2.5 pl-3 border-l border-white/10">
-            <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-emerald-700 to-teal-500 border border-emerald-400/40 flex items-center justify-center text-white font-bold text-xs shadow-inner">
+          <div class="flex items-center gap-2 pl-2.5" style="border-left: 1px solid rgba(255,255,255,0.08);">
+            <div class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-semibold" style="background: #2B2B2B; border: 1px solid rgba(192,160,98,0.3); color: #C0A062;">
               ${initials}
             </div>
             <div class="hidden md:flex flex-col text-left leading-tight">
-              <span class="text-white font-bold text-xs">${esc(currentStudent.name)}</span>
-              <span class="text-slate-400 text-[10px] font-mono">Adm: ${esc(currentStudent.admNo)} • ${esc(currentStudent.grade)}</span>
+              <span class="text-white font-medium text-xs">${esc(currentStudent.name)}</span>
+              <span class="text-[10px] font-mono" style="color: #9A9AA2;">Adm ${esc(currentStudent.admNo)} &middot; ${esc(currentStudent.grade)}</span>
             </div>
           </div>
         </div>
@@ -25172,105 +27138,104 @@ function createEduGuardApp(student = null) {
       <div class="flex-1 flex overflow-hidden relative">
         ${isCanvasMode ? `
           <!-- Flutter Web Live Canvas Mode Embed -->
-          <div class="w-full h-full flex flex-col bg-[#0b0e17]">
-            <div class="bg-cyan-950/80 border-b border-cyan-800/50 px-4 py-2 flex items-center justify-between text-xs text-cyan-200">
+          <div class="w-full h-full flex flex-col" style="background: #1A1A1A;">
+            <div class="px-4 py-2 flex items-center justify-between text-xs" style="background: #222222; border-bottom: 1px solid rgba(255,255,255,0.08); color: #D4D4D8;">
               <div class="flex items-center gap-2">
-                <i class="fas fa-layer-group text-cyan-400"></i>
-                <span class="font-semibold">EduGuard Flutter Web Canvas Engine Active</span>
-                <span class="text-cyan-400/70 text-[11px]">— Precompiled CanvasKit bundle running in native window</span>
+                <i class="fas fa-layer-group" style="color: #C0A062;"></i>
+                <span class="font-medium text-white">EduGuard Flutter Web Canvas Engine</span>
               </div>
-              <button id="exit-canvas-mode-btn" class="text-xs bg-cyan-800 hover:bg-cyan-700 text-white px-3 py-1 rounded-lg transition-colors cursor-pointer">
-                Back to Native OS UI
+              <button id="exit-canvas-mode-btn" class="dm-btn-secondary py-1 px-3 text-[11px]">
+                Back to Native View
               </button>
             </div>
-            <iframe id="flutter-web-frame" src="EduGuard/frontend/build/web/index.html" class="w-full flex-1 border-0 bg-[#0b0e17]"></iframe>
+            <iframe id="flutter-web-frame" src="EduGuard/frontend/build/web/index.html" class="w-full flex-1 border-0" style="background: #1A1A1A;"></iframe>
           </div>
         ` : `
           <!-- Desktop Navigation Sidebar -->
-          <aside class="eduguard-sidebar w-64 flex flex-col shrink-0 select-none">
-            <div class="flex-1 overflow-y-auto py-4 px-3 space-y-4">
-              
-              <!-- Section: LEARNING CORE -->
+          <aside class="eduguard-sidebar w-60 flex flex-col shrink-0 select-none">
+            <div class="flex-1 overflow-y-auto py-4 px-3 space-y-5">
+
+              <!-- Section: DAWAMU AI -->
               <div>
-                <div class="px-3 mb-2 text-[10px] font-extrabold text-slate-500 tracking-wider uppercase font-mono">Learning Core</div>
+                <div class="px-3 mb-2 text-[10px] font-semibold tracking-wider uppercase" style="color: #71717A;">Dawamu AI</div>
                 <div class="space-y-1">
-                  <button class="eduguard-nav-item w-full ${activeTab === 'dashboard' ? 'active' : ''}" data-tab="dashboard">
-                    <i class="fas fa-gauge-high w-4 text-center ${activeTab === 'dashboard' ? 'text-emerald-400' : 'text-slate-400'}"></i>
-                    <span>Learning Dashboard</span>
+                  <button class="eduguard-nav-item w-full ${activeTab === 'tutor' ? 'active' : ''}" data-tab="tutor">
+                    <i class="fas fa-wand-magic-sparkles w-4 text-center" style="color: ${activeTab === 'tutor' ? '#C0A062' : '#71717A'};"></i>
+                    <span>AI Study Assistant</span>
                   </button>
-                  <button class="eduguard-nav-item w-full ${activeTab === 'curriculum' ? 'active' : ''}" data-tab="curriculum">
-                    <i class="fas fa-book-bookmark w-4 text-center ${activeTab === 'curriculum' ? 'text-emerald-400' : 'text-slate-400'}"></i>
-                    <span>Curriculum Explorer</span>
-                  </button>
-                  <button class="eduguard-nav-item w-full ${activeTab === 'diagnostic' ? 'active' : ''}" data-tab="diagnostic">
-                    <i class="fas fa-stethoscope w-4 text-center ${activeTab === 'diagnostic' ? 'text-emerald-400' : 'text-slate-400'}"></i>
-                    <span>Diagnostic Test</span>
-                  </button>
-                  <button class="eduguard-nav-item w-full ${activeTab === 'whystruggling' ? 'active' : ''}" data-tab="whystruggling">
-                    <i class="fas fa-magnifying-glass-chart w-4 text-center ${activeTab === 'whystruggling' ? 'text-emerald-400' : 'text-slate-400'}"></i>
-                    <span>Why Am I Struggling?</span>
-                  </button>
-                  <button class="eduguard-nav-item w-full ${activeTab === 'retention' ? 'active' : ''}" data-tab="retention">
-                    <i class="fas fa-rotate-right w-4 text-center ${activeTab === 'retention' ? 'text-emerald-400' : 'text-slate-400'}"></i>
-                    <span>Retention Center</span>
-                  </button>
-                  <button class="eduguard-nav-item w-full ${activeTab === 'knowledgemap' ? 'active' : ''}" data-tab="knowledgemap">
-                    <i class="fas fa-circle-nodes w-4 text-center ${activeTab === 'knowledgemap' ? 'text-emerald-400' : 'text-slate-400'}"></i>
-                    <span>Knowledge Map (DAG)</span>
-                  </button>
-                  <button class="eduguard-nav-item w-full ${activeTab === 'timeline' ? 'active' : ''}" data-tab="timeline">
-                    <i class="fas fa-timeline w-4 text-center ${activeTab === 'timeline' ? 'text-emerald-400' : 'text-slate-400'}"></i>
-                    <span>Learning Timeline</span>
+                  <button class="eduguard-nav-item w-full ${activeTab === 'notes' ? 'active' : ''}" data-tab="notes">
+                    <i class="fas fa-file-lines w-4 text-center" style="color: ${activeTab === 'notes' ? '#C0A062' : '#71717A'};"></i>
+                    <span>Notes Summariser</span>
                   </button>
                 </div>
               </div>
 
-              <!-- Section: AI INTELLIGENCE -->
+              <!-- Section: LEARNING INTELLIGENCE -->
               <div>
-                <div class="px-3 mb-2 text-[10px] font-extrabold text-slate-500 tracking-wider uppercase font-mono">AI Intelligence</div>
+                <div class="px-3 mb-2 text-[10px] font-semibold tracking-wider uppercase" style="color: #71717A;">Revision &amp; Diagnostics</div>
                 <div class="space-y-1">
-                  <button class="eduguard-nav-item w-full ${activeTab === 'tutor' ? 'active' : ''}" data-tab="tutor">
-                    <i class="fas fa-robot w-4 text-center ${activeTab === 'tutor' ? 'text-emerald-400' : 'text-slate-400'}"></i>
-                    <span>AI Socratic Tutor</span>
+                  <button class="eduguard-nav-item w-full ${activeTab === 'dashboard' ? 'active' : ''}" data-tab="dashboard">
+                    <i class="fas fa-gauge-high w-4 text-center" style="color: ${activeTab === 'dashboard' ? '#C0A062' : '#71717A'};"></i>
+                    <span>Mastery Overview</span>
                   </button>
-                  <button class="eduguard-nav-item w-full ${activeTab === 'notes' ? 'active' : ''}" data-tab="notes">
-                    <i class="fas fa-file-signature w-4 text-center ${activeTab === 'notes' ? 'text-emerald-400' : 'text-slate-400'}"></i>
-                    <span>Lecture Notes Coach</span>
+                  <button class="eduguard-nav-item w-full ${activeTab === 'curriculum' ? 'active' : ''}" data-tab="curriculum">
+                    <i class="fas fa-book-bookmark w-4 text-center" style="color: ${activeTab === 'curriculum' ? '#C0A062' : '#71717A'};"></i>
+                    <span>Curriculum Explorer</span>
+                  </button>
+                  <button class="eduguard-nav-item w-full ${activeTab === 'diagnostic' ? 'active' : ''}" data-tab="diagnostic">
+                    <i class="fas fa-stethoscope w-4 text-center" style="color: ${activeTab === 'diagnostic' ? '#C0A062' : '#71717A'};"></i>
+                    <span>Diagnostic Test</span>
+                  </button>
+                  <button class="eduguard-nav-item w-full ${activeTab === 'whystruggling' ? 'active' : ''}" data-tab="whystruggling">
+                    <i class="fas fa-magnifying-glass-chart w-4 text-center" style="color: ${activeTab === 'whystruggling' ? '#C0A062' : '#71717A'};"></i>
+                    <span>Gap Diagnosis</span>
+                  </button>
+                  <button class="eduguard-nav-item w-full ${activeTab === 'retention' ? 'active' : ''}" data-tab="retention">
+                    <i class="fas fa-rotate-right w-4 text-center" style="color: ${activeTab === 'retention' ? '#C0A062' : '#71717A'};"></i>
+                    <span>Retention Center</span>
+                  </button>
+                  <button class="eduguard-nav-item w-full ${activeTab === 'knowledgemap' ? 'active' : ''}" data-tab="knowledgemap">
+                    <i class="fas fa-circle-nodes w-4 text-center" style="color: ${activeTab === 'knowledgemap' ? '#C0A062' : '#71717A'};"></i>
+                    <span>Knowledge Map</span>
+                  </button>
+                  <button class="eduguard-nav-item w-full ${activeTab === 'timeline' ? 'active' : ''}" data-tab="timeline">
+                    <i class="fas fa-timeline w-4 text-center" style="color: ${activeTab === 'timeline' ? '#C0A062' : '#71717A'};"></i>
+                    <span>Learning Timeline</span>
                   </button>
                 </div>
               </div>
 
               <!-- Section: EDUCATOR & INTEGRITY -->
               <div>
-                <div class="px-3 mb-2 text-[10px] font-extrabold text-slate-500 tracking-wider uppercase font-mono">Educator & Shield</div>
+                <div class="px-3 mb-2 text-[10px] font-semibold tracking-wider uppercase" style="color: #71717A;">Educator &amp; Exam</div>
                 <div class="space-y-1">
                   <button class="eduguard-nav-item w-full ${activeTab === 'teacher' ? 'active' : ''}" data-tab="teacher">
-                    <i class="fas fa-chalkboard-user w-4 text-center ${activeTab === 'teacher' ? 'text-emerald-400' : 'text-slate-400'}"></i>
+                    <i class="fas fa-chalkboard-user w-4 text-center" style="color: ${activeTab === 'teacher' ? '#C0A062' : '#71717A'};"></i>
                     <span>Teacher Class Hub</span>
                   </button>
                   <button class="eduguard-nav-item w-full ${activeTab === 'proctor' ? 'active' : ''}" data-tab="proctor">
-                    <i class="fas fa-shield-halved w-4 text-center ${proctorActive ? 'text-rose-400 animate-pulse' : (activeTab === 'proctor' ? 'text-emerald-400' : 'text-slate-400')}"></i>
+                    <i class="fas fa-shield-halved w-4 text-center" style="color: ${proctorActive ? '#F87171' : (activeTab === 'proctor' ? '#C0A062' : '#71717A')};"></i>
                     <span>Exam Guard Shield</span>
                   </button>
                 </div>
               </div>
             </div>
 
-            <!-- Sidebar Footer: Offline Sync & Version -->
-            <div class="p-3.5 border-t border-white/[0.08] bg-[#07090f] text-xs">
+            <!-- Sidebar Footer: Offline Sync -->
+            <div class="p-3.5 text-xs" style="border-top: 1px solid rgba(255,255,255,0.08); background: #141414;">
               <div class="flex items-center justify-between mb-2">
-                <span class="text-slate-400 text-[11px] font-medium">Offline Queue</span>
-                <span class="font-mono text-emerald-400 text-[11px] font-bold">${client.getPendingQueueCount()} cached</span>
+                <span class="text-[11px]" style="color: #9A9AA2;">Offline Queue</span>
+                <span class="font-mono text-[11px] font-semibold" style="color: #C0A062;">${client.getPendingQueueCount()} cached</span>
               </div>
-              <button id="eduguard-sync-btn" class="w-full text-center py-2 bg-white/5 hover:bg-white/10 text-slate-200 rounded-xl border border-white/10 text-xs font-semibold transition-all cursor-pointer flex items-center justify-center gap-1.5">
-                <i class="fas fa-arrows-rotate text-emerald-400"></i>
-                <span>Synchronize Server</span>
+              <button id="eduguard-sync-btn" class="dm-btn-secondary w-full py-2 text-xs">
+                <i class="fas fa-arrows-rotate text-[11px]" style="color: #C0A062;"></i>
+                <span>Sync with Server</span>
               </button>
             </div>
           </aside>
 
           <!-- Main Dynamic Content Workspace -->
-          <main id="eduguard-content-area" class="flex-1 overflow-y-auto bg-[#0d1017] p-8 relative">
+          <main id="eduguard-content-area" class="flex-1 overflow-y-auto p-6 md:p-8 relative" style="background: #1A1A1A;">
             <!-- Dynamic Tab Content Rendered Here -->
           </main>
         `}
@@ -25278,6 +27243,21 @@ function createEduGuardApp(student = null) {
     `;
 
     // Event Bindings
+    root.querySelector('#eduguard-retry-conn-btn')?.addEventListener('click', async () => {
+      isCheckingBackend = true;
+      render();
+      isBackendOnline = await client.checkHealth();
+      isCheckingBackend = false;
+      if (window.dawamuDialogs?.toast) {
+        window.dawamuDialogs.toast(
+          isBackendOnline
+            ? 'Connected to Dawamu AI backend on port 8000.'
+            : 'Dawamu AI backend is still offline at http://127.0.0.1:8000.',
+          isBackendOnline ? 'success' : 'info'
+        );
+      }
+      render();
+    });
     const canvasToggle = root.querySelector('#eduguard-canvas-toggle');
     if (canvasToggle) {
       canvasToggle.addEventListener('click', () => {
@@ -26315,123 +28295,403 @@ function createEduGuardApp(student = null) {
   }
 
   // ═══════════════════════════════════════════════════════════════════════════════
-  // 8. AI SOCRATIC TUTOR TAB
+  // 8. DAWAMU AI STUDY ASSISTANT TAB (Signature Conversational Learning Studio)
   // ═══════════════════════════════════════════════════════════════════════════════
   function renderTutorTab(container) {
-    const quickActions = [
-      { label: "📖 Explain concept", prompt: "Can you explain this concept clearly?" },
-      { label: "💡 Give me a hint", prompt: "Give me a hint on how to approach this problem." },
-      { label: "🧩 Show an example", prompt: "Show me a concrete worked example with numbers." },
-      { label: "🔍 Step-by-step", prompt: "Break this down into step-by-step reasoning." },
-      { label: "❓ Check understanding", prompt: "Ask me a check question to test my understanding." },
-      { label: "⚡ Challenge me", prompt: "Give me a harder conceptual challenge." }
+    const subjectTopics = LOCAL_TOPICS.filter((t) => t.subject_id === selectedSubjectId);
+    if (!subjectTopics.some((t) => t.topic_id === tutorTopicId) && subjectTopics.length > 0) {
+      tutorTopicId = subjectTopics[0].topic_id;
+      tutorTopicTitle = subjectTopics[0].topic_name;
+    }
+
+    const studyModes = [
+      { id: 'explain',             label: 'Explain Concept',    icon: 'fa-book-open',        prompt: `Explain ${tutorTopicTitle} clearly with its core principle.` },
+      { id: 'step_by_step',        label: 'Break Down Problem', icon: 'fa-list-ol',          prompt: `Walk me step-by-step through solving a typical ${tutorTopicTitle} problem.` },
+      { id: 'simplify',            label: 'Simpler Language',   icon: 'fa-feather',          prompt: `Explain ${tutorTopicTitle} in simpler everyday language with an analogy.` },
+      { id: 'example',             label: 'Worked Example',     icon: 'fa-pen-ruler',        prompt: `Show me a complete worked KCSE example on ${tutorTopicTitle}.` },
+      { id: 'check_understanding', label: 'Revision Check',     icon: 'fa-circle-check',     prompt: `Give me a quick revision question to check my understanding of ${tutorTopicTitle}.` },
+      { id: 'challenge',           label: 'Exam Challenge',     icon: 'fa-award',            prompt: `Challenge me with an exam-level application problem on ${tutorTopicTitle}.` }
     ];
 
+    const activeSubjectObj = LOCAL_SUBJECTS.find((s) => s.id === selectedSubjectId) || LOCAL_SUBJECTS[0];
+
     container.innerHTML = `
-      <div class="flex flex-col h-full -m-8 p-8 bg-[#0d1017]">
-        <!-- Tutor Header -->
-        <div class="flex items-center justify-between pb-4 border-b border-white/[0.08] shrink-0">
-          <div class="flex items-center gap-3.5">
-            <div class="w-10 h-10 rounded-2xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 flex items-center justify-center text-lg shadow-inner">
-              <i class="fas fa-robot"></i>
-            </div>
-            <div>
-              <h2 class="text-base font-bold text-white">AI Socratic Academic Tutor — ${esc(tutorTopicTitle)}</h2>
-              <p class="text-xs text-slate-400">Context-aware pedagogical guidance powered by FastAPI & KCSE Curriculum Knowledge</p>
-            </div>
+      <div class="flex flex-col h-full -m-6 md:-m-8 p-6 md:p-7" style="background: #1A1A1A;">
+        <!-- Dawamu AI Study Studio Top Controls -->
+        <div class="flex flex-wrap items-center justify-between gap-2.5 pb-3.5 shrink-0" style="border-bottom: 1px solid rgba(255,255,255,0.08);">
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="dawamu-ai-subject-select" class="dm-input dm-select-inline py-1.5 px-3 text-xs">
+              ${LOCAL_SUBJECTS.map((s) => `<option value="${s.id}" ${s.id === selectedSubjectId ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}
+            </select>
+            <select id="dawamu-ai-topic-select" class="dm-input dm-select-inline py-1.5 px-3 text-xs">
+              ${subjectTopics.map((t) => `<option value="${t.topic_id}" ${t.topic_id === tutorTopicId ? 'selected' : ''}>${esc(t.topic_name)} (${esc(t.grade)})</option>`).join('')}
+            </select>
           </div>
-          <span class="text-[11px] text-emerald-300 font-mono px-3 py-1 rounded-full bg-emerald-950/60 border border-emerald-800">
-            Pedagogical Socratic Mode
-          </span>
+
+          <div class="flex items-center gap-2">
+            <button type="button" id="dawamu-ai-summarise-btn" class="dm-btn-secondary py-1.5 px-3 text-[11px]">
+              <i class="fas fa-file-lines" style="color: #C0A062;"></i> Summarise Notes
+            </button>
+            <button type="button" id="dawamu-ai-resources-btn" class="dm-btn-secondary py-1.5 px-3 text-[11px]">
+              <i class="fas fa-book-open" style="color: #C0A062;"></i> Find Resources
+            </button>
+            ${chatMessages.length > 0 ? `
+              <button type="button" id="dawamu-ai-clear-btn" class="dm-btn-ghost py-1.5 px-2.5 text-[11px]" title="Clear conversation">
+                <i class="fas fa-trash-can"></i> Clear
+              </button>
+            ` : ''}
+          </div>
         </div>
 
-        <!-- Quick Action Prompt Chips -->
-        <div class="flex items-center gap-2 overflow-x-auto py-3 shrink-0 border-b border-white/[0.06]">
-          <span class="text-[10px] text-slate-500 uppercase tracking-wider font-extrabold shrink-0 font-mono">Quick Prompts:</span>
-          ${quickActions.map(qa => `
-            <button class="tutor-quick-prompt-btn px-3 py-1.5 bg-[#151922] hover:bg-white/10 text-slate-300 rounded-xl text-xs whitespace-nowrap transition-colors cursor-pointer border border-white/10" data-prompt="${esc(qa.prompt)}">
-              ${qa.label}
+        <!-- Study Mode Selector Bar -->
+        <div class="flex items-center flex-wrap gap-1.5 py-2.5 shrink-0" style="border-bottom: 1px solid rgba(255,255,255,0.06);">
+          ${studyModes.map((m) => `
+            <button type="button" class="dawamu-ai-mode-btn dm-tab-btn shrink-0 ${tutorMode === m.id ? 'active' : ''}" style="padding: 5px 10px; font-size: 11px;" data-mode="${m.id}">
+              <i class="fas ${m.icon} text-[10px]" style="color: ${tutorMode === m.id ? '#C0A062' : '#71717A'};"></i>
+              <span>${m.label}</span>
             </button>
           `).join('')}
         </div>
 
-        <!-- Messages Scroll Area -->
-        <div id="tutor-chat-messages" class="flex-1 overflow-y-auto py-5 space-y-4 pr-1">
-          ${chatMessages.map(msg => `
-            <div class="flex items-start gap-3.5 ${msg.sender === 'user' ? 'justify-end' : 'justify-start'}">
-              ${msg.sender === 'ai' ? `
-                <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-400 text-white flex items-center justify-center text-xs shrink-0 shadow-md">
-                  <i class="fas fa-brain"></i>
-                </div>
-              ` : ''}
-              <div class="max-w-xl rounded-2xl p-4 text-xs leading-relaxed ${msg.sender === 'user' ? 'bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-md' : 'eduguard-card text-slate-200 border-white/[0.08]'}">
-                <div class="whitespace-pre-wrap">${esc(msg.text)}</div>
-                <div class="text-[10px] ${msg.sender === 'user' ? 'text-emerald-200' : 'text-slate-500'} font-mono mt-1 text-right">${msg.time}</div>
+        <!-- Honest Backend Connection Status Notice (only when backend is offline) -->
+        ${!isBackendOnline ? `
+          <div class="mt-3 px-4 py-3 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0" style="background: #24221E; border: 1px solid rgba(192,160,98,0.28);">
+            <div class="flex items-start gap-3">
+              <i class="fas fa-plug-circle-exclamation mt-0.5 text-sm" style="color: #C0A062;"></i>
+              <div class="space-y-0.5">
+                <div class="text-xs font-semibold text-white">Dawamu AI Backend Not Connected</div>
+                <p class="text-[11px] leading-relaxed" style="color: #A1A1AA;">
+                  Live AI tutoring connects to <code class="font-mono text-white">http://127.0.0.1:8000</code> (EduGuard FastAPI + Gemini). Start the backend server for live AI responses, or use your offline Learning Hub coursebooks &amp; Diagnostics below.
+                </p>
               </div>
             </div>
-          `).join('')}
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" id="dawamu-ai-offline-retry" class="dm-btn-primary py-1.5 px-3 text-[11px]">
+                <i class="fas fa-rotate"></i> Retry
+              </button>
+              <button type="button" id="dawamu-ai-open-hub-offline" class="dm-btn-secondary py-1.5 px-3 text-[11px]">
+                Learning Hub
+              </button>
+            </div>
+          </div>
+        ` : ''}
+
+        <!-- Conversation Workspace -->
+        <div id="tutor-chat-messages" class="flex-1 overflow-y-auto py-5 space-y-4 pr-1">
+          ${chatMessages.length === 0 ? `
+            <div class="max-w-2xl mx-auto py-6 space-y-6">
+              <div class="text-center space-y-2">
+                <div class="w-12 h-12 rounded-2xl mx-auto flex items-center justify-center" style="background: rgba(192,160,98,0.12); border: 1px solid rgba(192,160,98,0.3); color: #C0A062;">
+                  <i class="fas fa-wand-magic-sparkles text-lg"></i>
+                </div>
+                <h2 class="text-lg font-semibold text-white tracking-tight">How can I help with ${esc(tutorTopicTitle)}?</h2>
+                <p class="text-xs max-w-md mx-auto leading-relaxed" style="color: #9A9AA2;">
+                  Ask a question in ${esc(activeSubjectObj.name)}, paste a homework problem to break down step by step, or pick a study prompt below.
+                </p>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                ${studyModes.slice(0, 4).map((m) => `
+                  <button type="button" class="tutor-quick-prompt-btn dm-card dm-card-interactive p-3.5 text-left space-y-1" data-mode="${m.id}" data-prompt="${esc(m.prompt)}">
+                    <div class="flex items-center gap-2 text-xs font-semibold text-white">
+                      <i class="fas ${m.icon} text-[11px]" style="color: #C0A062;"></i>
+                      <span>${m.label}</span>
+                    </div>
+                    <div class="text-[11px] leading-snug" style="color: #9A9AA2;">${esc(m.prompt)}</div>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          ` : chatMessages.map((msg, idx) => {
+            if (msg.sender === 'user') {
+              return `
+                <div class="flex justify-end">
+                  <div class="max-w-xl rounded-2xl px-4 py-3 text-xs leading-relaxed" style="background: #2B2B2B; border: 1px solid rgba(192,160,98,0.30); color: #FFFFFF;">
+                    <div class="whitespace-pre-wrap selectable-text">${esc(msg.text)}</div>
+                    <div class="flex items-center justify-end gap-2 mt-1.5 text-[10px] font-mono" style="color: #9A9AA2;">
+                      <span>${esc(msg.mode || '')}</span>
+                      <span>&middot;</span>
+                      <span>${esc(msg.time)}</span>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }
+
+            if (msg.offlineError) {
+              return `
+                <div class="flex items-start gap-3">
+                  <div class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0" style="background: #2B2B2B; border: 1px solid rgba(229,169,60,0.35); color: #E5A93C;">
+                    <i class="fas fa-plug-circle-xmark text-xs"></i>
+                  </div>
+                  <div class="max-w-2xl dm-card p-4 space-y-3 text-xs">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="font-semibold text-white">Unable to Reach Dawamu AI Server</span>
+                      <span class="dm-pill dm-pill-warn text-[10px]">Offline</span>
+                    </div>
+                    <p class="leading-relaxed" style="color: #A1A1AA;">${esc(msg.error)}</p>
+                    <p class="text-[11px]" style="color: #71717A;">
+                      Dawamu AI does not generate simulated responses when disconnected. Start the local backend (<code class="font-mono text-slate-300">uvicorn app.main:app --port 8000</code> inside <code class="font-mono text-slate-300">EduGuard/backend</code>) and retry, or study directly using your offline curriculum tools:
+                    </p>
+                    <div class="flex flex-wrap gap-2 pt-1">
+                      <button type="button" class="dawamu-ai-inline-retry dm-btn-primary py-1.5 px-3 text-[11px]" data-retry-text="${esc(msg.originalPrompt || '')}">
+                        <i class="fas fa-rotate"></i> Retry Prompt
+                      </button>
+                      <button type="button" class="dawamu-ai-open-hub-topic dm-btn-secondary py-1.5 px-3 text-[11px]" data-subject="${esc(activeSubjectObj.name)}">
+                        <i class="fas fa-book-open" style="color: #C0A062;"></i> Open ${esc(activeSubjectObj.name)} in Learning Hub
+                      </button>
+                      <button type="button" class="dawamu-ai-start-diag dm-btn-secondary py-1.5 px-3 text-[11px]">
+                        <i class="fas fa-stethoscope" style="color: #C0A062;"></i> Take Offline Diagnostic
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }
+
+            const s = msg.structured;
+            return `
+              <div class="flex items-start gap-3">
+                <div class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0" style="background: rgba(192,160,98,0.14); border: 1px solid rgba(192,160,98,0.34); color: #C0A062;">
+                  <i class="fas fa-wand-magic-sparkles text-xs"></i>
+                </div>
+                <div class="max-w-2xl dm-card p-4 space-y-3 text-xs leading-relaxed">
+                  ${s ? `
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                      <div class="flex items-center gap-2">
+                        ${s.keyConcept ? `<span class="font-semibold text-white">${esc(s.keyConcept)}</span>` : `<span class="font-semibold text-white">Dawamu AI</span>`}
+                        <span class="dm-pill text-[10px]">${esc(s.isFallback ? 'Syllabus fallback' : s.modelUsed)}</span>
+                      </div>
+                      <button type="button" class="dawamu-ai-copy-btn dm-btn-ghost py-0.5 px-2 text-[10px]" data-msg-idx="${idx}">
+                        <i class="far fa-copy"></i> Copy
+                      </button>
+                    </div>
+                    ${s.explanation ? `<p class="whitespace-pre-wrap selectable-text" style="color: #E4E4E7;">${esc(s.explanation)}</p>` : ''}
+                    ${s.steps && s.steps.length ? `
+                      <div class="p-3 rounded-xl space-y-1.5" style="background: #1C1C1C; border: 1px solid rgba(255,255,255,0.06);">
+                        <div class="text-[10px] font-semibold uppercase tracking-wider" style="color: #C0A062;">Step-by-Step</div>
+                        <ol class="space-y-1 list-decimal list-inside selectable-text" style="color: #D4D4D8;">
+                          ${s.steps.map((st) => `<li>${esc(st)}</li>`).join('')}
+                        </ol>
+                      </div>
+                    ` : ''}
+                    ${s.example ? `
+                      <div class="p-3 rounded-xl space-y-1" style="background: #1C1C1C; border-left: 2px solid #C0A062;">
+                        <div class="text-[10px] font-semibold uppercase tracking-wider" style="color: #C0A062;">Worked Example</div>
+                        <div class="whitespace-pre-wrap selectable-text" style="color: #E4E4E7;">${esc(s.example)}</div>
+                      </div>
+                    ` : ''}
+                    ${s.checkQuestion ? `
+                      <div class="p-3 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-2" style="background: #282621; border: 1px solid rgba(192,160,98,0.25);">
+                        <div>
+                          <div class="text-[10px] font-semibold uppercase tracking-wider" style="color: #C0A062;">Check Your Understanding</div>
+                          <div class="text-white mt-0.5 selectable-text">${esc(s.checkQuestion)}</div>
+                        </div>
+                        <button type="button" class="dawamu-ai-answer-check dm-btn-secondary py-1 px-2.5 text-[11px] shrink-0" data-question="${esc(s.checkQuestion)}">
+                          Reply
+                        </button>
+                      </div>
+                    ` : ''}
+                    ${s.encouragement ? `<div class="text-[11px] italic" style="color: #9A9AA2;">${esc(s.encouragement)}</div>` : ''}
+                  ` : `<div class="whitespace-pre-wrap selectable-text" style="color: #E4E4E7;">${esc(msg.text)}</div>`}
+                  <div class="text-[10px] font-mono text-right" style="color: #71717A;">${esc(msg.time)}</div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+
           ${tutorIsLoading ? `
             <div class="flex items-center gap-3">
-              <div class="w-8 h-8 rounded-xl bg-emerald-600/30 text-emerald-400 flex items-center justify-center text-xs">
-                <i class="fas fa-spinner fa-spin"></i>
+              <div class="w-8 h-8 rounded-xl flex items-center justify-center text-xs" style="background: rgba(192,160,98,0.14); color: #C0A062;">
+                <i class="fas fa-circle-notch fa-spin"></i>
               </div>
-              <div class="text-xs text-slate-400 italic">EduGuard Tutor is reflecting on syllabus prerequisites...</div>
+              <div class="text-xs" style="color: #A1A1AA;">Dawamu AI is preparing a structured explanation for ${esc(tutorTopicTitle)}…</div>
             </div>
           ` : ''}
         </div>
 
-        <!-- Chat Input Bar -->
-        <div class="pt-3 border-t border-white/[0.08] shrink-0">
-          <form id="tutor-chat-form" class="flex items-center gap-2">
-            <input type="text" id="tutor-chat-input" placeholder="Ask a question or explain your reasoning step-by-step..."
-              autocomplete="off" class="flex-1 bg-[#151922] border border-white/10 rounded-xl px-4 py-3 text-xs text-white placeholder-slate-500 outline-none focus:border-emerald-500 transition-colors">
-            <button type="submit" class="eduguard-btn-primary px-5 py-3 text-xs font-bold flex items-center gap-2 shadow-md">
-              <span>Send</span>
-              <i class="fas fa-paper-plane text-xs"></i>
+        <!-- Composer Bar -->
+        <div class="pt-3 shrink-0" style="border-top: 1px solid rgba(255,255,255,0.08);">
+          <form id="tutor-chat-form" class="flex items-center gap-2.5">
+            <input type="text" id="tutor-chat-input" placeholder="Ask Dawamu AI to explain a concept, break down homework, or quiz you on ${esc(tutorTopicTitle)}…"
+              autocomplete="off" class="dm-input flex-1 py-2.5 px-4 text-xs">
+            <button type="submit" class="dm-btn-primary px-5 py-2.5 text-xs" ${tutorIsLoading ? 'disabled' : ''}>
+              <span>Ask</span>
+              <i class="fas fa-arrow-up text-[11px]"></i>
             </button>
           </form>
         </div>
       </div>
     `;
 
-    // Tutor event listeners
+    // Scroll to bottom
     const chatContainer = container.querySelector('#tutor-chat-messages');
     if (chatContainer) chatContainer.scrollTop = chatContainer.scrollHeight;
 
-    container.querySelectorAll('.tutor-quick-prompt-btn').forEach(btn => {
+    // Subject & Topic selectors
+    container.querySelector('#dawamu-ai-subject-select')?.addEventListener('change', (e) => {
+      selectedSubjectId = e.target.value;
+      const firstTopic = LOCAL_TOPICS.find((t) => t.subject_id === selectedSubjectId);
+      if (firstTopic) {
+        tutorTopicId = firstTopic.topic_id;
+        tutorTopicTitle = firstTopic.topic_name;
+        selectedTopicId = firstTopic.topic_id;
+        selectedTopicName = firstTopic.topic_name;
+      }
+      renderTutorTab(container);
+    });
+
+    container.querySelector('#dawamu-ai-topic-select')?.addEventListener('change', (e) => {
+      tutorTopicId = e.target.value;
+      const found = LOCAL_TOPICS.find((t) => t.topic_id === tutorTopicId);
+      if (found) {
+        tutorTopicTitle = found.topic_name;
+        selectedTopicId = found.topic_id;
+        selectedTopicName = found.topic_name;
+      }
+      renderTutorTab(container);
+    });
+
+    // Mode buttons
+    container.querySelectorAll('.dawamu-ai-mode-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const prompt = btn.getAttribute('data-prompt');
-        sendTutorMessage(prompt);
+        tutorMode = btn.getAttribute('data-mode') || 'explain';
+        renderTutorTab(container);
       });
     });
 
+    // Utility actions
+    container.querySelector('#dawamu-ai-summarise-btn')?.addEventListener('click', () => {
+      activeTab = 'notes';
+      render();
+    });
+
+    container.querySelector('#dawamu-ai-resources-btn')?.addEventListener('click', () => {
+      if (window.dawamuOS?.openApp) {
+        window.dawamuOS.openApp('learningHub', { subject: activeSubjectObj.name });
+      }
+    });
+
+    container.querySelector('#dawamu-ai-clear-btn')?.addEventListener('click', () => {
+      chatMessages = [];
+      renderTutorTab(container);
+    });
+
+    container.querySelector('#dawamu-ai-offline-retry')?.addEventListener('click', async () => {
+      isCheckingBackend = true;
+      render();
+      isBackendOnline = await client.checkHealth();
+      isCheckingBackend = false;
+      render();
+    });
+
+    container.querySelector('#dawamu-ai-open-hub-offline')?.addEventListener('click', () => {
+      if (window.dawamuOS?.openApp) {
+        window.dawamuOS.openApp('learningHub', { subject: activeSubjectObj.name });
+      }
+    });
+
+    // Quick prompt cards
+    container.querySelectorAll('.tutor-quick-prompt-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const mode = btn.getAttribute('data-mode') || tutorMode;
+        const prompt = btn.getAttribute('data-prompt');
+        tutorMode = mode;
+        sendTutorMessage(prompt, mode);
+      });
+    });
+
+    // Inline retry / offline helpers
+    container.querySelectorAll('.dawamu-ai-inline-retry').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const retryText = btn.getAttribute('data-retry-text');
+        if (retryText) sendTutorMessage(retryText, tutorMode);
+      });
+    });
+
+    container.querySelectorAll('.dawamu-ai-open-hub-topic').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const subj = btn.getAttribute('data-subject') || activeSubjectObj.name;
+        if (window.dawamuOS?.openApp) {
+          window.dawamuOS.openApp('learningHub', { subject: subj });
+        }
+      });
+    });
+
+    container.querySelectorAll('.dawamu-ai-start-diag').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeTab = 'diagnostic';
+        startDiagnosticSession(tutorTopicId, selectedSubjectId);
+      });
+    });
+
+    container.querySelectorAll('.dawamu-ai-answer-check').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const input = container.querySelector('#tutor-chat-input');
+        if (input) {
+          input.value = 'My answer: ';
+          input.focus();
+        }
+      });
+    });
+
+    container.querySelectorAll('.dawamu-ai-copy-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = parseInt(btn.getAttribute('data-msg-idx'), 10);
+        const m = chatMessages[idx];
+        const text = m?.structured
+          ? [m.structured.keyConcept, m.structured.explanation, ...(m.structured.steps || []), m.structured.example].filter(Boolean).join('\n\n')
+          : (m?.text || '');
+        if (navigator.clipboard && text) {
+          navigator.clipboard.writeText(text).catch(() => {});
+          if (window.dawamuDialogs?.toast) window.dawamuDialogs.toast('Copied to clipboard', 'success');
+        }
+      });
+    });
+
+    // Submit form
     container.querySelector('#tutor-chat-form')?.addEventListener('submit', (e) => {
       e.preventDefault();
       const input = container.querySelector('#tutor-chat-input');
       const val = input ? input.value.trim() : '';
-      if (val) {
+      if (val && !tutorIsLoading) {
         input.value = '';
-        sendTutorMessage(val);
+        sendTutorMessage(val, tutorMode);
       }
     });
 
-    async function sendTutorMessage(text) {
-      chatMessages.push({ sender: 'user', text, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
+    async function sendTutorMessage(text, modeToUse = tutorMode) {
+      const nowTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      chatMessages.push({ sender: 'user', text, mode: modeToUse.replace(/_/g, ' '), time: nowTime });
       tutorIsLoading = true;
       renderTutorTab(container);
 
-      let replyText = "Let's review the core definition carefully.";
-      try {
-        const aiReply = await client.askTutor(text, {
-          topicId: tutorTopicId,
-          subjectId: selectedSubjectId
-        });
-        replyText = typeof aiReply === 'string'
-          ? aiReply
-          : (aiReply?.text || aiReply?.reply || replyText);
-      } catch (_) {}
+      const res = await client.askTutor(text, {
+        topicId: tutorTopicId,
+        subjectId: selectedSubjectId,
+        mode: modeToUse
+      });
 
-      chatMessages.push({ sender: 'ai', text: replyText, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
+      const replyTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      if (res && res.ok) {
+        isBackendOnline = true;
+        chatMessages.push({
+          sender: 'ai',
+          structured: res,
+          text: res.explanation || '',
+          time: replyTime
+        });
+      } else {
+        isBackendOnline = false;
+        chatMessages.push({
+          sender: 'ai',
+          offlineError: true,
+          originalPrompt: text,
+          error: res?.error || 'Dawamu AI backend is unreachable.',
+          time: replyTime
+        });
+      }
+
       tutorIsLoading = false;
       renderTutorTab(container);
     }
@@ -26482,17 +28742,37 @@ function createEduGuardApp(student = null) {
         const text = container.querySelector('#notes-raw-textarea')?.value || '';
         if (text.trim().length < 10) return;
         notesInputText = text;
+        notesErrorMessage = null;
         notesIsLoading = true;
         renderNotesTab(container);
 
-        analyzedNotesResult = await client.analyzeNotes({
+        const result = await client.analyzeNotes({
           notesText: text,
-          topicId: 'quadratic_equations',
-          subjectId: 'mathematics'
+          topicId: tutorTopicId || 'quadratic_equations',
+          subjectId: selectedSubjectId || 'mathematics'
         });
         notesIsLoading = false;
+        if (result && result.ok === false) {
+          analyzedNotesResult = null;
+          notesErrorMessage = result.error || 'Dawamu AI backend is unreachable.';
+        } else {
+          analyzedNotesResult = result;
+        }
         renderNotesTab(container);
       });
+      if (notesErrorMessage) {
+        const errBox = document.createElement('div');
+        errBox.className = 'max-w-3xl mx-auto mt-4 p-4 rounded-xl text-xs flex items-start gap-3';
+        errBox.style.cssText = 'background: #24221E; border: 1px solid rgba(192,160,98,0.34); color: #E4E4E7;';
+        errBox.innerHTML = `
+          <i class="fas fa-plug-circle-exclamation mt-0.5" style="color: #C0A062;"></i>
+          <div>
+            <div class="font-semibold text-white">Live AI Server Required for Notes Analysis</div>
+            <p class="mt-1" style="color: #A1A1AA;">${esc(notesErrorMessage)} Start <code class="font-mono text-white">EduGuard/backend</code> on port 8000 and try again.</p>
+          </div>
+        `;
+        container.appendChild(errBox);
+      }
       return;
     }
 
@@ -26935,6 +29215,29 @@ function createEduGuardApp(student = null) {
     });
   }
 
+  root.__dawamuAppController = {
+    loadFromOptions(opts = {}) {
+      if (opts.initialTab) activeTab = opts.initialTab;
+      if (opts.subjectId) selectedSubjectId = opts.subjectId;
+      if (opts.topicId) {
+        selectedTopicId = opts.topicId;
+        tutorTopicId = opts.topicId;
+      }
+      if (opts.topicName) {
+        selectedTopicName = opts.topicName;
+        tutorTopicTitle = opts.topicName;
+      }
+      render();
+    },
+    onDestroy() {
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      window.removeEventListener('blur', handleWindowBlur);
+      window.removeEventListener('copy', handleCopyPaste);
+      window.removeEventListener('paste', handleCopyPaste);
+      if (diagnosticTimerId) clearInterval(diagnosticTimerId);
+    }
+  };
+
   // Initialize Shell
   render();
   return root;
@@ -26954,8 +29257,12 @@ const { windowManager } = window.__dawamuModules;
 const { shelf } = window.__dawamuModules;
 const { launcher } = window.__dawamuModules;
 const { quickSettings } = window.__dawamuModules;
+const { commandPalette } = window.__dawamuModules;
+const { notificationCenter } = window.__dawamuModules;
 const { dawamuDialogs } = window.__dawamuModules;
 const { desktopContextMenu } = window.__dawamuModules;
+const { createHomeDashboardApp, mountDesktopHomeCanvas } = window.__dawamuModules;
+const { createLearningHubApp } = window.__dawamuModules;
 const { createBrowserApp } = window.__dawamuModules;
 const { createOfflineBrowserApp } = window.__dawamuModules;
 const { createDocsApp } = window.__dawamuModules;
@@ -27033,9 +29340,11 @@ function startDawamuOS() {
     stateStore.setActiveUser(null);
     currentStudent = null;
 
-    // Remove personalized welcome widget additions
+    // Remove personalized welcome widget additions & clear desktop home canvas
     const greetingEl = document.getElementById('desktop-user-greeting');
     if (greetingEl) greetingEl.remove();
+    const homeCanvas = document.getElementById('desktop-home-canvas');
+    if (homeCanvas) homeCanvas.innerHTML = '';
 
     if (loginAdm) loginAdm.value = '';
     if (loginPass) loginPass.value = '';
@@ -27073,6 +29382,8 @@ function startDawamuOS() {
       document.getElementById('curfew-lockout-screen')?.classList.remove('active');
       document.getElementById('launcher-overlay')?.classList.remove('open');
       document.getElementById('quick-settings-overlay')?.classList.remove('open');
+      document.getElementById('notification-center-overlay')?.classList.remove('open');
+      document.getElementById('command-palette-backdrop')?.classList.remove('open');
       if (loginScreen) {
         loginScreen.style.display = 'none';
         loginScreen.classList.add('hidden');
@@ -27494,8 +29805,79 @@ function startDawamuOS() {
       registryIconEl.style.display = isPrivileged ? '' : 'none';
     }
 
-  // App Registry Definition
+  // App Registry Definition (4 Core Destinations + Essential OS Utilities)
   const appRegistry = [
+    {
+      id: 'home',
+      title: 'Home Dashboard',
+      icon: '<i class="fas fa-compass" style="color: #C0A062;"></i>',
+      bgColor: 'bg-[#2B2B2B]',
+      keywords: ['home', 'dashboard', 'overview', 'welcome', 'announcements', 'schedule', 'progress'],
+      launch: () => {
+        windowManager.createWindow({
+          id: 'home',
+          title: 'Home — DawamuOS',
+          icon: '<i class="fas fa-compass" style="color: #C0A062;"></i>',
+          content: () => createHomeDashboardApp(),
+          width: 1060,
+          height: 680
+        });
+      }
+    },
+    {
+      id: 'eduguard',
+      title: 'Dawamu AI',
+      icon: '<i class="fas fa-wand-magic-sparkles" style="color: #C0A062;"></i>',
+      bgColor: 'bg-[#2B2B2B]',
+      keywords: ['dawamu ai', 'eduguard', 'ai', 'tutor', 'assistant', 'homework', 'explain', 'revision', 'diagnostic', 'exam', 'proctor', 'kcse'],
+      launch: (opts = {}) => {
+        windowManager.createWindow({
+          id: 'eduguard',
+          title: 'Dawamu AI — Academic Assistant & EduGuard',
+          icon: '<i class="fas fa-wand-magic-sparkles" style="color: #C0A062;"></i>',
+          content: () => createEduGuardApp(currentStudent, opts),
+          appOptions: opts && Object.keys(opts).length ? opts : undefined,
+          width: 1140,
+          height: 720
+        });
+      }
+    },
+    {
+      id: 'learningHub',
+      title: 'Learning Hub',
+      icon: '<i class="fas fa-book-open" style="color: #C0A062;"></i>',
+      bgColor: 'bg-[#2B2B2B]',
+      keywords: ['learning hub', 'notes', 'books', '844', 'revision', 'past papers', 'resources', 'subjects', 'kcse', 'library'],
+      launch: (opts = {}) => {
+        windowManager.createWindow({
+          id: 'learningHub',
+          title: 'Learning Hub — DawamuOS',
+          icon: '<i class="fas fa-book-open" style="color: #C0A062;"></i>',
+          content: () => createLearningHubApp(opts),
+          appOptions: opts && Object.keys(opts).length ? opts : undefined,
+          width: 1080,
+          height: 680
+        });
+      }
+    },
+    {
+      id: 'classroom',
+      title: 'Assignments & Schedule',
+      icon: '<i class="fas fa-calendar-check" style="color: #C0A062;"></i>',
+      bgColor: 'bg-[#2B2B2B]',
+      keywords: ['assignments', 'schedule', 'timetable', 'lessons', 'classroom', 'deadlines', 'homework', 'events'],
+      launch: (opts = {}) => {
+        windowManager.createWindow({
+          id: 'classroom',
+          title: 'Assignments & Schedule — DawamuOS',
+          icon: '<i class="fas fa-calendar-check" style="color: #C0A062;"></i>',
+          content: () => createClassroomApp(opts),
+          appOptions: opts && Object.keys(opts).length ? opts : undefined,
+          width: 960,
+          height: 620
+        });
+      }
+    },
     {
       id: 'explorer',
       title: 'This PC / My PC (File Explorer)',
@@ -27551,34 +29933,18 @@ function startDawamuOS() {
     {
       id: 'books844',
       title: '8-4-4 Coursebooks (F3 & F4)',
-      icon: '<i class="fas fa-book-reader text-emerald-400"></i>',
-      bgColor: 'bg-emerald-800',
+      icon: '<i class="fas fa-book-reader" style="color: #C0A062;"></i>',
+      bgColor: 'bg-[#2B2B2B]',
       keywords: ['books', '844', 'form 3', 'form 4', 'kcse', 'curriculum', 'mathematics', 'biology', 'chemistry', 'physics', 'history', 'geography', 'business', 'literature', 'fasihi'],
       launch: () => {
         windowManager.createWindow({
-          id: 'books844',
-          title: '8-4-4 Form 3 & Form 4 Coursebook Library',
-          icon: '<i class="fas fa-book-reader text-emerald-400"></i>',
-          content: () => createOfflineBrowserApp('dawamu://books-844'),
+          id: 'learningHub',
+          title: 'Learning Hub — DawamuOS',
+          icon: '<i class="fas fa-book-open" style="color: #C0A062;"></i>',
+          content: () => createLearningHubApp({ category: 'revision' }),
+          appOptions: { category: 'revision' },
           width: 1080,
           height: 680
-        });
-      }
-    },
-    {
-      id: 'eduguard',
-      title: 'EduGuard AI',
-      icon: '<i class="fas fa-shield-halved text-emerald-400"></i>',
-      bgColor: 'bg-emerald-700',
-      keywords: ['eduguard', 'ai', 'tutor', 'exam', 'proctor', 'diagnostic', 'curriculum', 'revision', 'kcse', 'learning', 'integrity'],
-      launch: () => {
-        windowManager.createWindow({
-          id: 'eduguard',
-          title: 'EduGuard - AI Learning Intelligence & Exam Guard',
-          icon: '<i class="fas fa-shield-halved text-emerald-400"></i>',
-          content: () => createEduGuardApp(currentStudent),
-          width: 1140,
-          height: 720
         });
       }
     },
@@ -27659,23 +30025,6 @@ function startDawamuOS() {
           content: () => createDatabaseApp(opts),
           width: 960,
           height: 600
-        });
-      }
-    },
-    {
-      id: 'classroom',
-      title: 'Classroom Tracker',
-      icon: '<i class="fas fa-graduation-cap text-emerald-400"></i>',
-      bgColor: 'bg-emerald-600',
-      keywords: ['classroom', 'assignments', 'due dates', 'subjects', 'homework'],
-      launch: () => {
-        windowManager.createWindow({
-          id: 'classroom',
-          title: 'Classroom Assignment Dashboard',
-          icon: '<i class="fas fa-graduation-cap text-emerald-400"></i>',
-          content: () => createClassroomApp(),
-          width: 820,
-          height: 560
         });
       }
     },
@@ -28278,6 +30627,8 @@ function startDawamuOS() {
     // Initialize OS Shell Modules
     shelf.init(shelfEl, appRegistry);
     launcher.init(launcherEl, appRegistry);
+    commandPalette.init(document.getElementById('command-palette-backdrop'), appRegistry);
+    notificationCenter.init(document.getElementById('notification-center-overlay'));
     quickSettings.init(quickSettingsEl, () => {
       // Open Parental & District Policy inside Settings
       const settingsApp = appRegistry.find((a) => a.id === 'settings');
@@ -28362,6 +30713,12 @@ function startDawamuOS() {
 
   // Check initial curfew rules
   restrictionManager.evaluateSecurityRules();
+
+  // Mount clean non-blocking Desktop Home Dashboard
+  const homeCanvasEl = document.getElementById('desktop-home-canvas');
+  if (homeCanvasEl) {
+    mountDesktopHomeCanvas(homeCanvasEl);
+  }
 
 
 

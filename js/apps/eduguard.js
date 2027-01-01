@@ -7,7 +7,7 @@ import { EduGuardClient, LOCAL_SUBJECTS, LOCAL_TOPICS, LOCAL_PREREQUISITES } fro
  * Fully Redesigned Premium Interface — Inspired by OpenAI / Linear / EduGuard Flutter Web Engine
  */
 
-export function createEduGuardApp(student = null) {
+export function createEduGuardApp(student = null, options = {}) {
   const root = document.createElement('div');
   root.className = 'eduguard-shell flex flex-col h-full w-full overflow-hidden select-none';
 
@@ -23,13 +23,13 @@ export function createEduGuardApp(student = null) {
   const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   // ─── STATE MANAGEMENT ──────────────────────────────────────────────────────────
-  let activeTab = 'dashboard';
+  let activeTab = options.initialTab || 'tutor';
   let isCanvasMode = false;
 
   // Selected entities for drill-down views
-  let selectedSubjectId = 'mathematics';
-  let selectedTopicId = 'quadratic_equations';
-  let selectedTopicName = 'Quadratic Equations';
+  let selectedSubjectId = options.subjectId || 'mathematics';
+  let selectedTopicId = options.topicId || 'quadratic_equations';
+  let selectedTopicName = options.topicName || 'Quadratic Equations';
 
   // Live Data State
   let liveNextAction = null;
@@ -37,6 +37,7 @@ export function createEduGuardApp(student = null) {
   let liveMasteries = [];
   let liveMission = null;
   let isBackendOnline = false;
+  let isCheckingBackend = false;
 
   // Diagnostic Session State
   let activeDiagnosticSession = null;
@@ -67,17 +68,13 @@ export function createEduGuardApp(student = null) {
   let isFlashcardFlipped = false;
   let notesIsLoading = false;
 
-  // AI Tutor State
-  let tutorTopicId = 'quadratic_equations';
-  let tutorTopicTitle = 'Quadratic Equations';
-  let chatMessages = [
-    {
-      sender: 'ai',
-      text: `Habari ${currentStudent.name}! I am your EduGuard AI Academic Tutor. I help you solve KCSE and CBC problems step-by-step, diagnose foundational gaps, explain complex topics in Mathematics, Biology, Chemistry, and Physics, and provide guided practice. What would you like to master today?`,
-      time: 'Just now'
-    }
-  ];
+  // AI Tutor State (Dawamu AI)
+  let tutorTopicId = options.topicId || 'quadratic_equations';
+  let tutorTopicTitle = options.topicName || 'Quadratic Equations';
+  let tutorMode = 'explain';
+  let chatMessages = [];
   let tutorIsLoading = false;
+  let notesErrorMessage = null;
 
   // Teacher Hub State
   let teacherSubject = 'mathematics';
@@ -216,45 +213,42 @@ export function createEduGuardApp(student = null) {
       : 'ST';
 
     root.innerHTML = `
-      <!-- Top Application Header Bar -->
-      <header class="bg-[#0b0e17] border-b border-white/[0.08] px-5 py-3 flex items-center justify-between shrink-0 z-20">
-        <div class="flex items-center gap-3.5">
-          <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-400 flex items-center justify-center text-white shadow-md shadow-emerald-500/25 border border-emerald-400/30">
-            <i class="fas fa-brain text-sm"></i>
+      <!-- Top Application Header Bar (Dawamu Obsidian & Gold) -->
+      <header class="px-5 py-3 flex items-center justify-between shrink-0 z-20" style="background: #181818; border-bottom: 1px solid rgba(255,255,255,0.08);">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style="background: rgba(192,160,98,0.14); border: 1px solid rgba(192,160,98,0.34); color: #C0A062;">
+            <i class="fas fa-wand-magic-sparkles text-sm"></i>
           </div>
           <div>
             <div class="flex items-center gap-2">
-              <span class="font-bold text-sm tracking-tight text-white font-sans">EduGuard Intelligence</span>
-              <span class="text-[10px] bg-emerald-500/15 text-emerald-400 font-bold px-2 py-0.5 rounded-full border border-emerald-500/30 font-mono tracking-wider">
-                KCSE 2027
-              </span>
+              <span class="font-semibold text-sm tracking-tight text-white">Dawamu AI</span>
+              <span class="dm-pill dm-pill-gold text-[10px]">Academic Studio</span>
             </div>
-            <div class="text-[11px] text-slate-400 font-medium">Autonomous Cognitive Tutoring & Diagnostic Assessment Engine</div>
+            <div class="text-[11px]" style="color: #9A9AA2;">Concept explanations, homework breakdowns, revision &amp; EduGuard diagnostics</div>
           </div>
         </div>
 
-        <!-- Student Profile & Status -->
-        <div class="flex items-center gap-3.5 text-xs">
-          <!-- Backend Connectivity Status -->
-          <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full ${isBackendOnline ? 'bg-emerald-950/60 text-emerald-300 border border-emerald-700/50' : 'bg-slate-800/60 text-slate-400 border border-slate-700/60'}">
-            <span class="w-2 h-2 rounded-full ${isBackendOnline ? 'bg-emerald-400 animate-pulse' : 'bg-slate-500'}"></span>
-            <span class="text-[11px] font-semibold">${isBackendOnline ? 'Adaptive Engine Active • Port 8000' : 'Offline Knowledge Engine'}</span>
-          </div>
+        <!-- Backend Connectivity & Profile -->
+        <div class="flex items-center gap-2.5 text-xs">
+          <button id="eduguard-retry-conn-btn" type="button" class="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-lg cursor-pointer transition-colors" style="background: #232323; border: 1px solid rgba(255,255,255,0.09); color: ${isBackendOnline ? '#6EE7B7' : '#D4D4D8'};" title="Check Dawamu AI backend connection (localhost:8000)">
+            <span class="w-2 h-2 rounded-full" style="background: ${isBackendOnline ? '#34D399' : '#E5A93C'};"></span>
+            <span class="text-[11px] font-medium">${isCheckingBackend ? 'Checking server…' : (isBackendOnline ? 'AI Backend Online · :8000' : 'AI Backend Offline · Retry')}</span>
+          </button>
 
-          <!-- Mode Switcher Toggle: High-Performance OS Native vs Flutter Web Canvas -->
-          <button id="eduguard-canvas-toggle" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-semibold transition-all cursor-pointer ${isCanvasMode ? 'bg-cyan-600 text-white shadow-md' : 'bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10'}">
-            <i class="fas ${isCanvasMode ? 'fa-desktop' : 'fa-layer-group'} text-cyan-400"></i>
-            <span>${isCanvasMode ? 'Native OS View' : 'Canvas Mode (Flutter Web)'}</span>
+          <!-- Mode Switcher Toggle: Native OS UI vs Flutter Web Canvas -->
+          <button id="eduguard-canvas-toggle" class="dm-btn-secondary py-1.5 px-3 text-[11px]" title="Toggle Flutter Canvas Engine">
+            <i class="fas ${isCanvasMode ? 'fa-desktop' : 'fa-layer-group'}" style="color: #C0A062;"></i>
+            <span>${isCanvasMode ? 'Native View' : 'Canvas View'}</span>
           </button>
 
           <!-- User Badge -->
-          <div class="flex items-center gap-2.5 pl-3 border-l border-white/10">
-            <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-emerald-700 to-teal-500 border border-emerald-400/40 flex items-center justify-center text-white font-bold text-xs shadow-inner">
+          <div class="flex items-center gap-2 pl-2.5" style="border-left: 1px solid rgba(255,255,255,0.08);">
+            <div class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-semibold" style="background: #2B2B2B; border: 1px solid rgba(192,160,98,0.3); color: #C0A062;">
               ${initials}
             </div>
             <div class="hidden md:flex flex-col text-left leading-tight">
-              <span class="text-white font-bold text-xs">${esc(currentStudent.name)}</span>
-              <span class="text-slate-400 text-[10px] font-mono">Adm: ${esc(currentStudent.admNo)} • ${esc(currentStudent.grade)}</span>
+              <span class="text-white font-medium text-xs">${esc(currentStudent.name)}</span>
+              <span class="text-[10px] font-mono" style="color: #9A9AA2;">Adm ${esc(currentStudent.admNo)} &middot; ${esc(currentStudent.grade)}</span>
             </div>
           </div>
         </div>
@@ -264,105 +258,104 @@ export function createEduGuardApp(student = null) {
       <div class="flex-1 flex overflow-hidden relative">
         ${isCanvasMode ? `
           <!-- Flutter Web Live Canvas Mode Embed -->
-          <div class="w-full h-full flex flex-col bg-[#0b0e17]">
-            <div class="bg-cyan-950/80 border-b border-cyan-800/50 px-4 py-2 flex items-center justify-between text-xs text-cyan-200">
+          <div class="w-full h-full flex flex-col" style="background: #1A1A1A;">
+            <div class="px-4 py-2 flex items-center justify-between text-xs" style="background: #222222; border-bottom: 1px solid rgba(255,255,255,0.08); color: #D4D4D8;">
               <div class="flex items-center gap-2">
-                <i class="fas fa-layer-group text-cyan-400"></i>
-                <span class="font-semibold">EduGuard Flutter Web Canvas Engine Active</span>
-                <span class="text-cyan-400/70 text-[11px]">— Precompiled CanvasKit bundle running in native window</span>
+                <i class="fas fa-layer-group" style="color: #C0A062;"></i>
+                <span class="font-medium text-white">EduGuard Flutter Web Canvas Engine</span>
               </div>
-              <button id="exit-canvas-mode-btn" class="text-xs bg-cyan-800 hover:bg-cyan-700 text-white px-3 py-1 rounded-lg transition-colors cursor-pointer">
-                Back to Native OS UI
+              <button id="exit-canvas-mode-btn" class="dm-btn-secondary py-1 px-3 text-[11px]">
+                Back to Native View
               </button>
             </div>
-            <iframe id="flutter-web-frame" src="EduGuard/frontend/build/web/index.html" class="w-full flex-1 border-0 bg-[#0b0e17]"></iframe>
+            <iframe id="flutter-web-frame" src="EduGuard/frontend/build/web/index.html" class="w-full flex-1 border-0" style="background: #1A1A1A;"></iframe>
           </div>
         ` : `
           <!-- Desktop Navigation Sidebar -->
-          <aside class="eduguard-sidebar w-64 flex flex-col shrink-0 select-none">
-            <div class="flex-1 overflow-y-auto py-4 px-3 space-y-4">
-              
-              <!-- Section: LEARNING CORE -->
+          <aside class="eduguard-sidebar w-60 flex flex-col shrink-0 select-none">
+            <div class="flex-1 overflow-y-auto py-4 px-3 space-y-5">
+
+              <!-- Section: DAWAMU AI -->
               <div>
-                <div class="px-3 mb-2 text-[10px] font-extrabold text-slate-500 tracking-wider uppercase font-mono">Learning Core</div>
+                <div class="px-3 mb-2 text-[10px] font-semibold tracking-wider uppercase" style="color: #71717A;">Dawamu AI</div>
                 <div class="space-y-1">
-                  <button class="eduguard-nav-item w-full ${activeTab === 'dashboard' ? 'active' : ''}" data-tab="dashboard">
-                    <i class="fas fa-gauge-high w-4 text-center ${activeTab === 'dashboard' ? 'text-emerald-400' : 'text-slate-400'}"></i>
-                    <span>Learning Dashboard</span>
+                  <button class="eduguard-nav-item w-full ${activeTab === 'tutor' ? 'active' : ''}" data-tab="tutor">
+                    <i class="fas fa-wand-magic-sparkles w-4 text-center" style="color: ${activeTab === 'tutor' ? '#C0A062' : '#71717A'};"></i>
+                    <span>AI Study Assistant</span>
                   </button>
-                  <button class="eduguard-nav-item w-full ${activeTab === 'curriculum' ? 'active' : ''}" data-tab="curriculum">
-                    <i class="fas fa-book-bookmark w-4 text-center ${activeTab === 'curriculum' ? 'text-emerald-400' : 'text-slate-400'}"></i>
-                    <span>Curriculum Explorer</span>
-                  </button>
-                  <button class="eduguard-nav-item w-full ${activeTab === 'diagnostic' ? 'active' : ''}" data-tab="diagnostic">
-                    <i class="fas fa-stethoscope w-4 text-center ${activeTab === 'diagnostic' ? 'text-emerald-400' : 'text-slate-400'}"></i>
-                    <span>Diagnostic Test</span>
-                  </button>
-                  <button class="eduguard-nav-item w-full ${activeTab === 'whystruggling' ? 'active' : ''}" data-tab="whystruggling">
-                    <i class="fas fa-magnifying-glass-chart w-4 text-center ${activeTab === 'whystruggling' ? 'text-emerald-400' : 'text-slate-400'}"></i>
-                    <span>Why Am I Struggling?</span>
-                  </button>
-                  <button class="eduguard-nav-item w-full ${activeTab === 'retention' ? 'active' : ''}" data-tab="retention">
-                    <i class="fas fa-rotate-right w-4 text-center ${activeTab === 'retention' ? 'text-emerald-400' : 'text-slate-400'}"></i>
-                    <span>Retention Center</span>
-                  </button>
-                  <button class="eduguard-nav-item w-full ${activeTab === 'knowledgemap' ? 'active' : ''}" data-tab="knowledgemap">
-                    <i class="fas fa-circle-nodes w-4 text-center ${activeTab === 'knowledgemap' ? 'text-emerald-400' : 'text-slate-400'}"></i>
-                    <span>Knowledge Map (DAG)</span>
-                  </button>
-                  <button class="eduguard-nav-item w-full ${activeTab === 'timeline' ? 'active' : ''}" data-tab="timeline">
-                    <i class="fas fa-timeline w-4 text-center ${activeTab === 'timeline' ? 'text-emerald-400' : 'text-slate-400'}"></i>
-                    <span>Learning Timeline</span>
+                  <button class="eduguard-nav-item w-full ${activeTab === 'notes' ? 'active' : ''}" data-tab="notes">
+                    <i class="fas fa-file-lines w-4 text-center" style="color: ${activeTab === 'notes' ? '#C0A062' : '#71717A'};"></i>
+                    <span>Notes Summariser</span>
                   </button>
                 </div>
               </div>
 
-              <!-- Section: AI INTELLIGENCE -->
+              <!-- Section: LEARNING INTELLIGENCE -->
               <div>
-                <div class="px-3 mb-2 text-[10px] font-extrabold text-slate-500 tracking-wider uppercase font-mono">AI Intelligence</div>
+                <div class="px-3 mb-2 text-[10px] font-semibold tracking-wider uppercase" style="color: #71717A;">Revision &amp; Diagnostics</div>
                 <div class="space-y-1">
-                  <button class="eduguard-nav-item w-full ${activeTab === 'tutor' ? 'active' : ''}" data-tab="tutor">
-                    <i class="fas fa-robot w-4 text-center ${activeTab === 'tutor' ? 'text-emerald-400' : 'text-slate-400'}"></i>
-                    <span>AI Socratic Tutor</span>
+                  <button class="eduguard-nav-item w-full ${activeTab === 'dashboard' ? 'active' : ''}" data-tab="dashboard">
+                    <i class="fas fa-gauge-high w-4 text-center" style="color: ${activeTab === 'dashboard' ? '#C0A062' : '#71717A'};"></i>
+                    <span>Mastery Overview</span>
                   </button>
-                  <button class="eduguard-nav-item w-full ${activeTab === 'notes' ? 'active' : ''}" data-tab="notes">
-                    <i class="fas fa-file-signature w-4 text-center ${activeTab === 'notes' ? 'text-emerald-400' : 'text-slate-400'}"></i>
-                    <span>Lecture Notes Coach</span>
+                  <button class="eduguard-nav-item w-full ${activeTab === 'curriculum' ? 'active' : ''}" data-tab="curriculum">
+                    <i class="fas fa-book-bookmark w-4 text-center" style="color: ${activeTab === 'curriculum' ? '#C0A062' : '#71717A'};"></i>
+                    <span>Curriculum Explorer</span>
+                  </button>
+                  <button class="eduguard-nav-item w-full ${activeTab === 'diagnostic' ? 'active' : ''}" data-tab="diagnostic">
+                    <i class="fas fa-stethoscope w-4 text-center" style="color: ${activeTab === 'diagnostic' ? '#C0A062' : '#71717A'};"></i>
+                    <span>Diagnostic Test</span>
+                  </button>
+                  <button class="eduguard-nav-item w-full ${activeTab === 'whystruggling' ? 'active' : ''}" data-tab="whystruggling">
+                    <i class="fas fa-magnifying-glass-chart w-4 text-center" style="color: ${activeTab === 'whystruggling' ? '#C0A062' : '#71717A'};"></i>
+                    <span>Gap Diagnosis</span>
+                  </button>
+                  <button class="eduguard-nav-item w-full ${activeTab === 'retention' ? 'active' : ''}" data-tab="retention">
+                    <i class="fas fa-rotate-right w-4 text-center" style="color: ${activeTab === 'retention' ? '#C0A062' : '#71717A'};"></i>
+                    <span>Retention Center</span>
+                  </button>
+                  <button class="eduguard-nav-item w-full ${activeTab === 'knowledgemap' ? 'active' : ''}" data-tab="knowledgemap">
+                    <i class="fas fa-circle-nodes w-4 text-center" style="color: ${activeTab === 'knowledgemap' ? '#C0A062' : '#71717A'};"></i>
+                    <span>Knowledge Map</span>
+                  </button>
+                  <button class="eduguard-nav-item w-full ${activeTab === 'timeline' ? 'active' : ''}" data-tab="timeline">
+                    <i class="fas fa-timeline w-4 text-center" style="color: ${activeTab === 'timeline' ? '#C0A062' : '#71717A'};"></i>
+                    <span>Learning Timeline</span>
                   </button>
                 </div>
               </div>
 
               <!-- Section: EDUCATOR & INTEGRITY -->
               <div>
-                <div class="px-3 mb-2 text-[10px] font-extrabold text-slate-500 tracking-wider uppercase font-mono">Educator & Shield</div>
+                <div class="px-3 mb-2 text-[10px] font-semibold tracking-wider uppercase" style="color: #71717A;">Educator &amp; Exam</div>
                 <div class="space-y-1">
                   <button class="eduguard-nav-item w-full ${activeTab === 'teacher' ? 'active' : ''}" data-tab="teacher">
-                    <i class="fas fa-chalkboard-user w-4 text-center ${activeTab === 'teacher' ? 'text-emerald-400' : 'text-slate-400'}"></i>
+                    <i class="fas fa-chalkboard-user w-4 text-center" style="color: ${activeTab === 'teacher' ? '#C0A062' : '#71717A'};"></i>
                     <span>Teacher Class Hub</span>
                   </button>
                   <button class="eduguard-nav-item w-full ${activeTab === 'proctor' ? 'active' : ''}" data-tab="proctor">
-                    <i class="fas fa-shield-halved w-4 text-center ${proctorActive ? 'text-rose-400 animate-pulse' : (activeTab === 'proctor' ? 'text-emerald-400' : 'text-slate-400')}"></i>
+                    <i class="fas fa-shield-halved w-4 text-center" style="color: ${proctorActive ? '#F87171' : (activeTab === 'proctor' ? '#C0A062' : '#71717A')};"></i>
                     <span>Exam Guard Shield</span>
                   </button>
                 </div>
               </div>
             </div>
 
-            <!-- Sidebar Footer: Offline Sync & Version -->
-            <div class="p-3.5 border-t border-white/[0.08] bg-[#07090f] text-xs">
+            <!-- Sidebar Footer: Offline Sync -->
+            <div class="p-3.5 text-xs" style="border-top: 1px solid rgba(255,255,255,0.08); background: #141414;">
               <div class="flex items-center justify-between mb-2">
-                <span class="text-slate-400 text-[11px] font-medium">Offline Queue</span>
-                <span class="font-mono text-emerald-400 text-[11px] font-bold">${client.getPendingQueueCount()} cached</span>
+                <span class="text-[11px]" style="color: #9A9AA2;">Offline Queue</span>
+                <span class="font-mono text-[11px] font-semibold" style="color: #C0A062;">${client.getPendingQueueCount()} cached</span>
               </div>
-              <button id="eduguard-sync-btn" class="w-full text-center py-2 bg-white/5 hover:bg-white/10 text-slate-200 rounded-xl border border-white/10 text-xs font-semibold transition-all cursor-pointer flex items-center justify-center gap-1.5">
-                <i class="fas fa-arrows-rotate text-emerald-400"></i>
-                <span>Synchronize Server</span>
+              <button id="eduguard-sync-btn" class="dm-btn-secondary w-full py-2 text-xs">
+                <i class="fas fa-arrows-rotate text-[11px]" style="color: #C0A062;"></i>
+                <span>Sync with Server</span>
               </button>
             </div>
           </aside>
 
           <!-- Main Dynamic Content Workspace -->
-          <main id="eduguard-content-area" class="flex-1 overflow-y-auto bg-[#0d1017] p-8 relative">
+          <main id="eduguard-content-area" class="flex-1 overflow-y-auto p-6 md:p-8 relative" style="background: #1A1A1A;">
             <!-- Dynamic Tab Content Rendered Here -->
           </main>
         `}
@@ -370,6 +363,21 @@ export function createEduGuardApp(student = null) {
     `;
 
     // Event Bindings
+    root.querySelector('#eduguard-retry-conn-btn')?.addEventListener('click', async () => {
+      isCheckingBackend = true;
+      render();
+      isBackendOnline = await client.checkHealth();
+      isCheckingBackend = false;
+      if (window.dawamuDialogs?.toast) {
+        window.dawamuDialogs.toast(
+          isBackendOnline
+            ? 'Connected to Dawamu AI backend on port 8000.'
+            : 'Dawamu AI backend is still offline at http://127.0.0.1:8000.',
+          isBackendOnline ? 'success' : 'info'
+        );
+      }
+      render();
+    });
     const canvasToggle = root.querySelector('#eduguard-canvas-toggle');
     if (canvasToggle) {
       canvasToggle.addEventListener('click', () => {
@@ -1407,123 +1415,403 @@ export function createEduGuardApp(student = null) {
   }
 
   // ═══════════════════════════════════════════════════════════════════════════════
-  // 8. AI SOCRATIC TUTOR TAB
+  // 8. DAWAMU AI STUDY ASSISTANT TAB (Signature Conversational Learning Studio)
   // ═══════════════════════════════════════════════════════════════════════════════
   function renderTutorTab(container) {
-    const quickActions = [
-      { label: "📖 Explain concept", prompt: "Can you explain this concept clearly?" },
-      { label: "💡 Give me a hint", prompt: "Give me a hint on how to approach this problem." },
-      { label: "🧩 Show an example", prompt: "Show me a concrete worked example with numbers." },
-      { label: "🔍 Step-by-step", prompt: "Break this down into step-by-step reasoning." },
-      { label: "❓ Check understanding", prompt: "Ask me a check question to test my understanding." },
-      { label: "⚡ Challenge me", prompt: "Give me a harder conceptual challenge." }
+    const subjectTopics = LOCAL_TOPICS.filter((t) => t.subject_id === selectedSubjectId);
+    if (!subjectTopics.some((t) => t.topic_id === tutorTopicId) && subjectTopics.length > 0) {
+      tutorTopicId = subjectTopics[0].topic_id;
+      tutorTopicTitle = subjectTopics[0].topic_name;
+    }
+
+    const studyModes = [
+      { id: 'explain',             label: 'Explain Concept',    icon: 'fa-book-open',        prompt: `Explain ${tutorTopicTitle} clearly with its core principle.` },
+      { id: 'step_by_step',        label: 'Break Down Problem', icon: 'fa-list-ol',          prompt: `Walk me step-by-step through solving a typical ${tutorTopicTitle} problem.` },
+      { id: 'simplify',            label: 'Simpler Language',   icon: 'fa-feather',          prompt: `Explain ${tutorTopicTitle} in simpler everyday language with an analogy.` },
+      { id: 'example',             label: 'Worked Example',     icon: 'fa-pen-ruler',        prompt: `Show me a complete worked KCSE example on ${tutorTopicTitle}.` },
+      { id: 'check_understanding', label: 'Revision Check',     icon: 'fa-circle-check',     prompt: `Give me a quick revision question to check my understanding of ${tutorTopicTitle}.` },
+      { id: 'challenge',           label: 'Exam Challenge',     icon: 'fa-award',            prompt: `Challenge me with an exam-level application problem on ${tutorTopicTitle}.` }
     ];
 
+    const activeSubjectObj = LOCAL_SUBJECTS.find((s) => s.id === selectedSubjectId) || LOCAL_SUBJECTS[0];
+
     container.innerHTML = `
-      <div class="flex flex-col h-full -m-8 p-8 bg-[#0d1017]">
-        <!-- Tutor Header -->
-        <div class="flex items-center justify-between pb-4 border-b border-white/[0.08] shrink-0">
-          <div class="flex items-center gap-3.5">
-            <div class="w-10 h-10 rounded-2xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 flex items-center justify-center text-lg shadow-inner">
-              <i class="fas fa-robot"></i>
-            </div>
-            <div>
-              <h2 class="text-base font-bold text-white">AI Socratic Academic Tutor — ${esc(tutorTopicTitle)}</h2>
-              <p class="text-xs text-slate-400">Context-aware pedagogical guidance powered by FastAPI & KCSE Curriculum Knowledge</p>
-            </div>
+      <div class="flex flex-col h-full -m-6 md:-m-8 p-6 md:p-7" style="background: #1A1A1A;">
+        <!-- Dawamu AI Study Studio Top Controls -->
+        <div class="flex flex-wrap items-center justify-between gap-2.5 pb-3.5 shrink-0" style="border-bottom: 1px solid rgba(255,255,255,0.08);">
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="dawamu-ai-subject-select" class="dm-input dm-select-inline py-1.5 px-3 text-xs">
+              ${LOCAL_SUBJECTS.map((s) => `<option value="${s.id}" ${s.id === selectedSubjectId ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}
+            </select>
+            <select id="dawamu-ai-topic-select" class="dm-input dm-select-inline py-1.5 px-3 text-xs">
+              ${subjectTopics.map((t) => `<option value="${t.topic_id}" ${t.topic_id === tutorTopicId ? 'selected' : ''}>${esc(t.topic_name)} (${esc(t.grade)})</option>`).join('')}
+            </select>
           </div>
-          <span class="text-[11px] text-emerald-300 font-mono px-3 py-1 rounded-full bg-emerald-950/60 border border-emerald-800">
-            Pedagogical Socratic Mode
-          </span>
+
+          <div class="flex items-center gap-2">
+            <button type="button" id="dawamu-ai-summarise-btn" class="dm-btn-secondary py-1.5 px-3 text-[11px]">
+              <i class="fas fa-file-lines" style="color: #C0A062;"></i> Summarise Notes
+            </button>
+            <button type="button" id="dawamu-ai-resources-btn" class="dm-btn-secondary py-1.5 px-3 text-[11px]">
+              <i class="fas fa-book-open" style="color: #C0A062;"></i> Find Resources
+            </button>
+            ${chatMessages.length > 0 ? `
+              <button type="button" id="dawamu-ai-clear-btn" class="dm-btn-ghost py-1.5 px-2.5 text-[11px]" title="Clear conversation">
+                <i class="fas fa-trash-can"></i> Clear
+              </button>
+            ` : ''}
+          </div>
         </div>
 
-        <!-- Quick Action Prompt Chips -->
-        <div class="flex items-center gap-2 overflow-x-auto py-3 shrink-0 border-b border-white/[0.06]">
-          <span class="text-[10px] text-slate-500 uppercase tracking-wider font-extrabold shrink-0 font-mono">Quick Prompts:</span>
-          ${quickActions.map(qa => `
-            <button class="tutor-quick-prompt-btn px-3 py-1.5 bg-[#151922] hover:bg-white/10 text-slate-300 rounded-xl text-xs whitespace-nowrap transition-colors cursor-pointer border border-white/10" data-prompt="${esc(qa.prompt)}">
-              ${qa.label}
+        <!-- Study Mode Selector Bar -->
+        <div class="flex items-center flex-wrap gap-1.5 py-2.5 shrink-0" style="border-bottom: 1px solid rgba(255,255,255,0.06);">
+          ${studyModes.map((m) => `
+            <button type="button" class="dawamu-ai-mode-btn dm-tab-btn shrink-0 ${tutorMode === m.id ? 'active' : ''}" style="padding: 5px 10px; font-size: 11px;" data-mode="${m.id}">
+              <i class="fas ${m.icon} text-[10px]" style="color: ${tutorMode === m.id ? '#C0A062' : '#71717A'};"></i>
+              <span>${m.label}</span>
             </button>
           `).join('')}
         </div>
 
-        <!-- Messages Scroll Area -->
-        <div id="tutor-chat-messages" class="flex-1 overflow-y-auto py-5 space-y-4 pr-1">
-          ${chatMessages.map(msg => `
-            <div class="flex items-start gap-3.5 ${msg.sender === 'user' ? 'justify-end' : 'justify-start'}">
-              ${msg.sender === 'ai' ? `
-                <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-400 text-white flex items-center justify-center text-xs shrink-0 shadow-md">
-                  <i class="fas fa-brain"></i>
-                </div>
-              ` : ''}
-              <div class="max-w-xl rounded-2xl p-4 text-xs leading-relaxed ${msg.sender === 'user' ? 'bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-md' : 'eduguard-card text-slate-200 border-white/[0.08]'}">
-                <div class="whitespace-pre-wrap">${esc(msg.text)}</div>
-                <div class="text-[10px] ${msg.sender === 'user' ? 'text-emerald-200' : 'text-slate-500'} font-mono mt-1 text-right">${msg.time}</div>
+        <!-- Honest Backend Connection Status Notice (only when backend is offline) -->
+        ${!isBackendOnline ? `
+          <div class="mt-3 px-4 py-3 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0" style="background: #24221E; border: 1px solid rgba(192,160,98,0.28);">
+            <div class="flex items-start gap-3">
+              <i class="fas fa-plug-circle-exclamation mt-0.5 text-sm" style="color: #C0A062;"></i>
+              <div class="space-y-0.5">
+                <div class="text-xs font-semibold text-white">Dawamu AI Backend Not Connected</div>
+                <p class="text-[11px] leading-relaxed" style="color: #A1A1AA;">
+                  Live AI tutoring connects to <code class="font-mono text-white">http://127.0.0.1:8000</code> (EduGuard FastAPI + Gemini). Start the backend server for live AI responses, or use your offline Learning Hub coursebooks &amp; Diagnostics below.
+                </p>
               </div>
             </div>
-          `).join('')}
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" id="dawamu-ai-offline-retry" class="dm-btn-primary py-1.5 px-3 text-[11px]">
+                <i class="fas fa-rotate"></i> Retry
+              </button>
+              <button type="button" id="dawamu-ai-open-hub-offline" class="dm-btn-secondary py-1.5 px-3 text-[11px]">
+                Learning Hub
+              </button>
+            </div>
+          </div>
+        ` : ''}
+
+        <!-- Conversation Workspace -->
+        <div id="tutor-chat-messages" class="flex-1 overflow-y-auto py-5 space-y-4 pr-1">
+          ${chatMessages.length === 0 ? `
+            <div class="max-w-2xl mx-auto py-6 space-y-6">
+              <div class="text-center space-y-2">
+                <div class="w-12 h-12 rounded-2xl mx-auto flex items-center justify-center" style="background: rgba(192,160,98,0.12); border: 1px solid rgba(192,160,98,0.3); color: #C0A062;">
+                  <i class="fas fa-wand-magic-sparkles text-lg"></i>
+                </div>
+                <h2 class="text-lg font-semibold text-white tracking-tight">How can I help with ${esc(tutorTopicTitle)}?</h2>
+                <p class="text-xs max-w-md mx-auto leading-relaxed" style="color: #9A9AA2;">
+                  Ask a question in ${esc(activeSubjectObj.name)}, paste a homework problem to break down step by step, or pick a study prompt below.
+                </p>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                ${studyModes.slice(0, 4).map((m) => `
+                  <button type="button" class="tutor-quick-prompt-btn dm-card dm-card-interactive p-3.5 text-left space-y-1" data-mode="${m.id}" data-prompt="${esc(m.prompt)}">
+                    <div class="flex items-center gap-2 text-xs font-semibold text-white">
+                      <i class="fas ${m.icon} text-[11px]" style="color: #C0A062;"></i>
+                      <span>${m.label}</span>
+                    </div>
+                    <div class="text-[11px] leading-snug" style="color: #9A9AA2;">${esc(m.prompt)}</div>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          ` : chatMessages.map((msg, idx) => {
+            if (msg.sender === 'user') {
+              return `
+                <div class="flex justify-end">
+                  <div class="max-w-xl rounded-2xl px-4 py-3 text-xs leading-relaxed" style="background: #2B2B2B; border: 1px solid rgba(192,160,98,0.30); color: #FFFFFF;">
+                    <div class="whitespace-pre-wrap selectable-text">${esc(msg.text)}</div>
+                    <div class="flex items-center justify-end gap-2 mt-1.5 text-[10px] font-mono" style="color: #9A9AA2;">
+                      <span>${esc(msg.mode || '')}</span>
+                      <span>&middot;</span>
+                      <span>${esc(msg.time)}</span>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }
+
+            if (msg.offlineError) {
+              return `
+                <div class="flex items-start gap-3">
+                  <div class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0" style="background: #2B2B2B; border: 1px solid rgba(229,169,60,0.35); color: #E5A93C;">
+                    <i class="fas fa-plug-circle-xmark text-xs"></i>
+                  </div>
+                  <div class="max-w-2xl dm-card p-4 space-y-3 text-xs">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="font-semibold text-white">Unable to Reach Dawamu AI Server</span>
+                      <span class="dm-pill dm-pill-warn text-[10px]">Offline</span>
+                    </div>
+                    <p class="leading-relaxed" style="color: #A1A1AA;">${esc(msg.error)}</p>
+                    <p class="text-[11px]" style="color: #71717A;">
+                      Dawamu AI does not generate simulated responses when disconnected. Start the local backend (<code class="font-mono text-slate-300">uvicorn app.main:app --port 8000</code> inside <code class="font-mono text-slate-300">EduGuard/backend</code>) and retry, or study directly using your offline curriculum tools:
+                    </p>
+                    <div class="flex flex-wrap gap-2 pt-1">
+                      <button type="button" class="dawamu-ai-inline-retry dm-btn-primary py-1.5 px-3 text-[11px]" data-retry-text="${esc(msg.originalPrompt || '')}">
+                        <i class="fas fa-rotate"></i> Retry Prompt
+                      </button>
+                      <button type="button" class="dawamu-ai-open-hub-topic dm-btn-secondary py-1.5 px-3 text-[11px]" data-subject="${esc(activeSubjectObj.name)}">
+                        <i class="fas fa-book-open" style="color: #C0A062;"></i> Open ${esc(activeSubjectObj.name)} in Learning Hub
+                      </button>
+                      <button type="button" class="dawamu-ai-start-diag dm-btn-secondary py-1.5 px-3 text-[11px]">
+                        <i class="fas fa-stethoscope" style="color: #C0A062;"></i> Take Offline Diagnostic
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }
+
+            const s = msg.structured;
+            return `
+              <div class="flex items-start gap-3">
+                <div class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0" style="background: rgba(192,160,98,0.14); border: 1px solid rgba(192,160,98,0.34); color: #C0A062;">
+                  <i class="fas fa-wand-magic-sparkles text-xs"></i>
+                </div>
+                <div class="max-w-2xl dm-card p-4 space-y-3 text-xs leading-relaxed">
+                  ${s ? `
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                      <div class="flex items-center gap-2">
+                        ${s.keyConcept ? `<span class="font-semibold text-white">${esc(s.keyConcept)}</span>` : `<span class="font-semibold text-white">Dawamu AI</span>`}
+                        <span class="dm-pill text-[10px]">${esc(s.isFallback ? 'Syllabus fallback' : s.modelUsed)}</span>
+                      </div>
+                      <button type="button" class="dawamu-ai-copy-btn dm-btn-ghost py-0.5 px-2 text-[10px]" data-msg-idx="${idx}">
+                        <i class="far fa-copy"></i> Copy
+                      </button>
+                    </div>
+                    ${s.explanation ? `<p class="whitespace-pre-wrap selectable-text" style="color: #E4E4E7;">${esc(s.explanation)}</p>` : ''}
+                    ${s.steps && s.steps.length ? `
+                      <div class="p-3 rounded-xl space-y-1.5" style="background: #1C1C1C; border: 1px solid rgba(255,255,255,0.06);">
+                        <div class="text-[10px] font-semibold uppercase tracking-wider" style="color: #C0A062;">Step-by-Step</div>
+                        <ol class="space-y-1 list-decimal list-inside selectable-text" style="color: #D4D4D8;">
+                          ${s.steps.map((st) => `<li>${esc(st)}</li>`).join('')}
+                        </ol>
+                      </div>
+                    ` : ''}
+                    ${s.example ? `
+                      <div class="p-3 rounded-xl space-y-1" style="background: #1C1C1C; border-left: 2px solid #C0A062;">
+                        <div class="text-[10px] font-semibold uppercase tracking-wider" style="color: #C0A062;">Worked Example</div>
+                        <div class="whitespace-pre-wrap selectable-text" style="color: #E4E4E7;">${esc(s.example)}</div>
+                      </div>
+                    ` : ''}
+                    ${s.checkQuestion ? `
+                      <div class="p-3 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-2" style="background: #282621; border: 1px solid rgba(192,160,98,0.25);">
+                        <div>
+                          <div class="text-[10px] font-semibold uppercase tracking-wider" style="color: #C0A062;">Check Your Understanding</div>
+                          <div class="text-white mt-0.5 selectable-text">${esc(s.checkQuestion)}</div>
+                        </div>
+                        <button type="button" class="dawamu-ai-answer-check dm-btn-secondary py-1 px-2.5 text-[11px] shrink-0" data-question="${esc(s.checkQuestion)}">
+                          Reply
+                        </button>
+                      </div>
+                    ` : ''}
+                    ${s.encouragement ? `<div class="text-[11px] italic" style="color: #9A9AA2;">${esc(s.encouragement)}</div>` : ''}
+                  ` : `<div class="whitespace-pre-wrap selectable-text" style="color: #E4E4E7;">${esc(msg.text)}</div>`}
+                  <div class="text-[10px] font-mono text-right" style="color: #71717A;">${esc(msg.time)}</div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+
           ${tutorIsLoading ? `
             <div class="flex items-center gap-3">
-              <div class="w-8 h-8 rounded-xl bg-emerald-600/30 text-emerald-400 flex items-center justify-center text-xs">
-                <i class="fas fa-spinner fa-spin"></i>
+              <div class="w-8 h-8 rounded-xl flex items-center justify-center text-xs" style="background: rgba(192,160,98,0.14); color: #C0A062;">
+                <i class="fas fa-circle-notch fa-spin"></i>
               </div>
-              <div class="text-xs text-slate-400 italic">EduGuard Tutor is reflecting on syllabus prerequisites...</div>
+              <div class="text-xs" style="color: #A1A1AA;">Dawamu AI is preparing a structured explanation for ${esc(tutorTopicTitle)}…</div>
             </div>
           ` : ''}
         </div>
 
-        <!-- Chat Input Bar -->
-        <div class="pt-3 border-t border-white/[0.08] shrink-0">
-          <form id="tutor-chat-form" class="flex items-center gap-2">
-            <input type="text" id="tutor-chat-input" placeholder="Ask a question or explain your reasoning step-by-step..."
-              autocomplete="off" class="flex-1 bg-[#151922] border border-white/10 rounded-xl px-4 py-3 text-xs text-white placeholder-slate-500 outline-none focus:border-emerald-500 transition-colors">
-            <button type="submit" class="eduguard-btn-primary px-5 py-3 text-xs font-bold flex items-center gap-2 shadow-md">
-              <span>Send</span>
-              <i class="fas fa-paper-plane text-xs"></i>
+        <!-- Composer Bar -->
+        <div class="pt-3 shrink-0" style="border-top: 1px solid rgba(255,255,255,0.08);">
+          <form id="tutor-chat-form" class="flex items-center gap-2.5">
+            <input type="text" id="tutor-chat-input" placeholder="Ask Dawamu AI to explain a concept, break down homework, or quiz you on ${esc(tutorTopicTitle)}…"
+              autocomplete="off" class="dm-input flex-1 py-2.5 px-4 text-xs">
+            <button type="submit" class="dm-btn-primary px-5 py-2.5 text-xs" ${tutorIsLoading ? 'disabled' : ''}>
+              <span>Ask</span>
+              <i class="fas fa-arrow-up text-[11px]"></i>
             </button>
           </form>
         </div>
       </div>
     `;
 
-    // Tutor event listeners
+    // Scroll to bottom
     const chatContainer = container.querySelector('#tutor-chat-messages');
     if (chatContainer) chatContainer.scrollTop = chatContainer.scrollHeight;
 
-    container.querySelectorAll('.tutor-quick-prompt-btn').forEach(btn => {
+    // Subject & Topic selectors
+    container.querySelector('#dawamu-ai-subject-select')?.addEventListener('change', (e) => {
+      selectedSubjectId = e.target.value;
+      const firstTopic = LOCAL_TOPICS.find((t) => t.subject_id === selectedSubjectId);
+      if (firstTopic) {
+        tutorTopicId = firstTopic.topic_id;
+        tutorTopicTitle = firstTopic.topic_name;
+        selectedTopicId = firstTopic.topic_id;
+        selectedTopicName = firstTopic.topic_name;
+      }
+      renderTutorTab(container);
+    });
+
+    container.querySelector('#dawamu-ai-topic-select')?.addEventListener('change', (e) => {
+      tutorTopicId = e.target.value;
+      const found = LOCAL_TOPICS.find((t) => t.topic_id === tutorTopicId);
+      if (found) {
+        tutorTopicTitle = found.topic_name;
+        selectedTopicId = found.topic_id;
+        selectedTopicName = found.topic_name;
+      }
+      renderTutorTab(container);
+    });
+
+    // Mode buttons
+    container.querySelectorAll('.dawamu-ai-mode-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const prompt = btn.getAttribute('data-prompt');
-        sendTutorMessage(prompt);
+        tutorMode = btn.getAttribute('data-mode') || 'explain';
+        renderTutorTab(container);
       });
     });
 
+    // Utility actions
+    container.querySelector('#dawamu-ai-summarise-btn')?.addEventListener('click', () => {
+      activeTab = 'notes';
+      render();
+    });
+
+    container.querySelector('#dawamu-ai-resources-btn')?.addEventListener('click', () => {
+      if (window.dawamuOS?.openApp) {
+        window.dawamuOS.openApp('learningHub', { subject: activeSubjectObj.name });
+      }
+    });
+
+    container.querySelector('#dawamu-ai-clear-btn')?.addEventListener('click', () => {
+      chatMessages = [];
+      renderTutorTab(container);
+    });
+
+    container.querySelector('#dawamu-ai-offline-retry')?.addEventListener('click', async () => {
+      isCheckingBackend = true;
+      render();
+      isBackendOnline = await client.checkHealth();
+      isCheckingBackend = false;
+      render();
+    });
+
+    container.querySelector('#dawamu-ai-open-hub-offline')?.addEventListener('click', () => {
+      if (window.dawamuOS?.openApp) {
+        window.dawamuOS.openApp('learningHub', { subject: activeSubjectObj.name });
+      }
+    });
+
+    // Quick prompt cards
+    container.querySelectorAll('.tutor-quick-prompt-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const mode = btn.getAttribute('data-mode') || tutorMode;
+        const prompt = btn.getAttribute('data-prompt');
+        tutorMode = mode;
+        sendTutorMessage(prompt, mode);
+      });
+    });
+
+    // Inline retry / offline helpers
+    container.querySelectorAll('.dawamu-ai-inline-retry').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const retryText = btn.getAttribute('data-retry-text');
+        if (retryText) sendTutorMessage(retryText, tutorMode);
+      });
+    });
+
+    container.querySelectorAll('.dawamu-ai-open-hub-topic').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const subj = btn.getAttribute('data-subject') || activeSubjectObj.name;
+        if (window.dawamuOS?.openApp) {
+          window.dawamuOS.openApp('learningHub', { subject: subj });
+        }
+      });
+    });
+
+    container.querySelectorAll('.dawamu-ai-start-diag').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeTab = 'diagnostic';
+        startDiagnosticSession(tutorTopicId, selectedSubjectId);
+      });
+    });
+
+    container.querySelectorAll('.dawamu-ai-answer-check').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const input = container.querySelector('#tutor-chat-input');
+        if (input) {
+          input.value = 'My answer: ';
+          input.focus();
+        }
+      });
+    });
+
+    container.querySelectorAll('.dawamu-ai-copy-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = parseInt(btn.getAttribute('data-msg-idx'), 10);
+        const m = chatMessages[idx];
+        const text = m?.structured
+          ? [m.structured.keyConcept, m.structured.explanation, ...(m.structured.steps || []), m.structured.example].filter(Boolean).join('\n\n')
+          : (m?.text || '');
+        if (navigator.clipboard && text) {
+          navigator.clipboard.writeText(text).catch(() => {});
+          if (window.dawamuDialogs?.toast) window.dawamuDialogs.toast('Copied to clipboard', 'success');
+        }
+      });
+    });
+
+    // Submit form
     container.querySelector('#tutor-chat-form')?.addEventListener('submit', (e) => {
       e.preventDefault();
       const input = container.querySelector('#tutor-chat-input');
       const val = input ? input.value.trim() : '';
-      if (val) {
+      if (val && !tutorIsLoading) {
         input.value = '';
-        sendTutorMessage(val);
+        sendTutorMessage(val, tutorMode);
       }
     });
 
-    async function sendTutorMessage(text) {
-      chatMessages.push({ sender: 'user', text, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
+    async function sendTutorMessage(text, modeToUse = tutorMode) {
+      const nowTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      chatMessages.push({ sender: 'user', text, mode: modeToUse.replace(/_/g, ' '), time: nowTime });
       tutorIsLoading = true;
       renderTutorTab(container);
 
-      let replyText = "Let's review the core definition carefully.";
-      try {
-        const aiReply = await client.askTutor(text, {
-          topicId: tutorTopicId,
-          subjectId: selectedSubjectId
-        });
-        replyText = typeof aiReply === 'string'
-          ? aiReply
-          : (aiReply?.text || aiReply?.reply || replyText);
-      } catch (_) {}
+      const res = await client.askTutor(text, {
+        topicId: tutorTopicId,
+        subjectId: selectedSubjectId,
+        mode: modeToUse
+      });
 
-      chatMessages.push({ sender: 'ai', text: replyText, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
+      const replyTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      if (res && res.ok) {
+        isBackendOnline = true;
+        chatMessages.push({
+          sender: 'ai',
+          structured: res,
+          text: res.explanation || '',
+          time: replyTime
+        });
+      } else {
+        isBackendOnline = false;
+        chatMessages.push({
+          sender: 'ai',
+          offlineError: true,
+          originalPrompt: text,
+          error: res?.error || 'Dawamu AI backend is unreachable.',
+          time: replyTime
+        });
+      }
+
       tutorIsLoading = false;
       renderTutorTab(container);
     }
@@ -1574,17 +1862,37 @@ export function createEduGuardApp(student = null) {
         const text = container.querySelector('#notes-raw-textarea')?.value || '';
         if (text.trim().length < 10) return;
         notesInputText = text;
+        notesErrorMessage = null;
         notesIsLoading = true;
         renderNotesTab(container);
 
-        analyzedNotesResult = await client.analyzeNotes({
+        const result = await client.analyzeNotes({
           notesText: text,
-          topicId: 'quadratic_equations',
-          subjectId: 'mathematics'
+          topicId: tutorTopicId || 'quadratic_equations',
+          subjectId: selectedSubjectId || 'mathematics'
         });
         notesIsLoading = false;
+        if (result && result.ok === false) {
+          analyzedNotesResult = null;
+          notesErrorMessage = result.error || 'Dawamu AI backend is unreachable.';
+        } else {
+          analyzedNotesResult = result;
+        }
         renderNotesTab(container);
       });
+      if (notesErrorMessage) {
+        const errBox = document.createElement('div');
+        errBox.className = 'max-w-3xl mx-auto mt-4 p-4 rounded-xl text-xs flex items-start gap-3';
+        errBox.style.cssText = 'background: #24221E; border: 1px solid rgba(192,160,98,0.34); color: #E4E4E7;';
+        errBox.innerHTML = `
+          <i class="fas fa-plug-circle-exclamation mt-0.5" style="color: #C0A062;"></i>
+          <div>
+            <div class="font-semibold text-white">Live AI Server Required for Notes Analysis</div>
+            <p class="mt-1" style="color: #A1A1AA;">${esc(notesErrorMessage)} Start <code class="font-mono text-white">EduGuard/backend</code> on port 8000 and try again.</p>
+          </div>
+        `;
+        container.appendChild(errBox);
+      }
       return;
     }
 
@@ -2026,6 +2334,29 @@ export function createEduGuardApp(student = null) {
       renderProctorTab(container);
     });
   }
+
+  root.__dawamuAppController = {
+    loadFromOptions(opts = {}) {
+      if (opts.initialTab) activeTab = opts.initialTab;
+      if (opts.subjectId) selectedSubjectId = opts.subjectId;
+      if (opts.topicId) {
+        selectedTopicId = opts.topicId;
+        tutorTopicId = opts.topicId;
+      }
+      if (opts.topicName) {
+        selectedTopicName = opts.topicName;
+        tutorTopicTitle = opts.topicName;
+      }
+      render();
+    },
+    onDestroy() {
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      window.removeEventListener('blur', handleWindowBlur);
+      window.removeEventListener('copy', handleCopyPaste);
+      window.removeEventListener('paste', handleCopyPaste);
+      if (diagnosticTimerId) clearInterval(diagnosticTimerId);
+    }
+  };
 
   // Initialize Shell
   render();

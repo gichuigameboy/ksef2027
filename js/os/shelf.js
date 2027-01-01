@@ -7,9 +7,11 @@ import { windowManager } from './windowManager.js';
 import { stateStore } from './state.js';
 import { launcher } from './launcher.js';
 import { quickSettings } from './quickSettings.js';
+import { commandPalette } from './commandPalette.js';
+import { notificationCenter } from './notificationCenter.js';
 
-const DEFAULT_PINNED_APP_IDS = ['explorer', 'browser', 'eduguard', 'word', 'spreadsheet', 'classroom'];
-const PINNED_STORAGE_KEY = 'dawamu_pinned_apps';
+const DEFAULT_PINNED_APP_IDS = ['home', 'eduguard', 'learningHub', 'classroom', 'explorer', 'browser', 'settings'];
+const PINNED_STORAGE_KEY = 'dawamu_pinned_apps_v2';
 
 class Shelf {
   constructor() {
@@ -193,51 +195,60 @@ class Shelf {
   render() {
     this.shelfEl.innerHTML = `
       <div class="flex items-center gap-2 h-full">
-        <!-- Dawamu Launchpad / Start Button -->
-        <button id="everything-btn" class="win-start-btn flex items-center justify-center p-1.5 rounded-2xl hover:bg-white/15 active:scale-95 transition-all text-white cursor-pointer group" title="Launchpad & Start Menu (DawamuOS)">
-          <img src="assets/dawamu-logo.png" alt="Start" class="h-6 w-auto object-contain drop-shadow group-hover:scale-110 transition-transform">
+        <!-- Dawamu Launcher Button -->
+        <button id="everything-btn" class="win-start-btn flex items-center justify-center p-1.5 cursor-pointer group" title="Applications (DawamuOS)">
+          <img src="assets/dawamu-logo.png" alt="DawamuOS" class="h-5 w-auto object-contain">
         </button>
 
-        <!-- Spotlight Search Bar Pill -->
-        <button id="taskbar-search-btn" class="flex items-center gap-2 bg-white/10 hover:bg-white/15 border border-white/15 rounded-full px-3.5 py-1.5 text-xs text-slate-200 transition-all cursor-pointer shadow-sm">
-          <i class="fas fa-search text-emerald-400 text-xs"></i>
-          <span class="text-[11px] text-slate-200 font-medium font-sans pr-1">Spotlight</span>
-          <span class="text-[9px] bg-white/15 text-slate-200 px-1.5 py-0.5 rounded-md font-mono border border-white/10">⌘Space</span>
+        <!-- Command Palette / Global Search Pill -->
+        <button id="taskbar-search-btn" class="flex items-center gap-2 text-xs transition-all cursor-pointer" title="Global Search & Command Palette (Ctrl+K)">
+          <i class="fas fa-search text-[11px]" style="color: #C0A062;"></i>
+          <span class="hidden sm:inline text-[11px] font-medium">Search</span>
+          <span class="dm-kbd">Ctrl+K</span>
         </button>
 
-        <div class="dock-divider h-7 w-[1px] bg-white/20 mx-1"></div>
+        <div class="dock-divider w-[1px] mx-0.5"></div>
 
         <!-- Dynamic & Pinned Dock Apps -->
-        <div id="shelf-pinned-apps" class="flex items-center gap-2"></div>
+        <div id="shelf-pinned-apps" class="flex items-center gap-1.5"></div>
       </div>
 
-      <div class="dock-divider h-7 w-[1px] bg-white/20 mx-1"></div>
+      <div class="dock-divider w-[1px] mx-0.5"></div>
 
-      <!-- System Tray / macOS Control Center Pill -->
-      <div class="flex items-center gap-2 h-full">
-        <div id="status-tray" class="flex items-center gap-2.5 px-3 py-1.5 rounded-2xl hover:bg-white/15 cursor-pointer text-slate-100 transition-all border border-white/15 bg-white/10" title="Control Center & System Status">
+      <!-- Notification Centre & User Profile / System Tray -->
+      <div class="flex items-center gap-1.5 h-full">
+        <button id="tray-notif-btn" class="dm-tray-icon-btn" title="Notifications">
+          <i class="fas fa-bell"></i>
+          <span id="tray-notif-badge" class="dm-notif-dot hidden">0</span>
+        </button>
+
+        <div id="status-tray" class="flex items-center gap-2.5 cursor-pointer text-slate-100 transition-all" title="Control Center & User Profile">
           <!-- Restriction Badge -->
-          <div id="focus-mode-badge" class="hidden text-[10px] bg-indigo-900/60 text-indigo-300 border border-indigo-700/50 px-2 py-0.5 rounded-full font-bold flex items-center gap-1">
+          <div id="focus-mode-badge" class="hidden text-[10px] px-2 py-0.5 rounded-full font-semibold flex items-center gap-1" style="background: rgba(192,160,98,0.16); color: #C0A062; border: 1px solid rgba(192,160,98,0.34);">
             <i class="fas fa-lock text-[9px]"></i> Focus
           </div>
 
-          <div class="flex items-center gap-2.5 text-xs text-slate-200">
-            <i id="tray-wifi-icon" class="fas fa-wifi text-emerald-400 text-xs"></i>
-            <i class="fas fa-sliders text-xs text-slate-200"></i>
-            <span id="tray-battery" class="flex items-center gap-1 text-[11px] font-semibold">
-              <i class="fas fa-battery-full text-xs text-emerald-400"></i> 100%
+          <div class="flex items-center gap-2 text-xs text-slate-300">
+            <i id="tray-wifi-icon" class="fas fa-wifi text-[11px]" style="color: #C0A062;"></i>
+            <span id="tray-battery" class="hidden sm:flex items-center gap-1 text-[11px] font-medium text-slate-300">
+              <i class="fas fa-battery-full text-[11px]" style="color: #C0A062;"></i> 100%
             </span>
           </div>
 
           <!-- Stacked Time & Date -->
-          <div class="flex flex-col items-end text-[10px] font-sans leading-tight border-l border-white/20 pl-2.5 text-slate-200">
-            <span id="tray-clock" class="font-bold text-white text-[11px]">10:24 AM</span>
-            <span id="tray-date" class="text-[9px] text-slate-300">9/29/2026</span>
+          <div class="flex flex-col items-end text-[10px] leading-tight pl-2" style="border-left: 1px solid rgba(255,255,255,0.10);">
+            <span id="tray-clock" class="font-semibold text-white text-[11px] font-mono">10:24 AM</span>
+            <span id="tray-date" class="text-[9px]" style="color: #9A9AA2;">9/29/2026</span>
+          </div>
+
+          <!-- Compact Profile Initials Badge -->
+          <div id="tray-user-avatar" class="w-6 h-6 rounded-lg flex items-center justify-center text-[10px] font-semibold" style="background: rgba(192,160,98,0.16); border: 1px solid rgba(192,160,98,0.34); color: #C0A062;">
+            ST
           </div>
         </div>
 
-        <!-- Show Desktop Glass Pill -->
-        <button id="win-show-desktop-btn" class="w-2.5 h-8 rounded-full border border-white/20 bg-white/10 hover:bg-white/25 transition-all ml-0.5 cursor-pointer" title="Show Desktop (Minimize All)"></button>
+        <!-- Show Desktop Pill -->
+        <button id="win-show-desktop-btn" class="w-2 h-7 rounded-full border border-white/10 bg-white/5 hover:bg-white/20 transition-all ml-0.5 cursor-pointer" title="Show Desktop (Minimize All)"></button>
       </div>
     `;
 
@@ -293,11 +304,10 @@ class Shelf {
     });
 
     container.innerHTML = items.map(app => `
-      <button class="app-shelf-btn relative p-2 rounded-2xl hover:bg-white/15 active:scale-95 flex items-center justify-center transition-all group cursor-pointer ${app.isRunning ? (app.isFocused ? 'bg-white/20 shadow-inner dock-app-focused' : 'bg-white/10 dock-app-running') : ''}" data-app-id="${app.id}" title="${app.title} ${app.isRunning ? (app.isFocused ? '(Active)' : '(Running)') : ''}">
+      <button class="app-shelf-btn relative p-2 flex items-center justify-center transition-all group cursor-pointer ${app.isRunning ? (app.isFocused ? 'dock-app-focused' : 'dock-app-running') : ''}" data-app-id="${app.id}" title="${app.title} ${app.isRunning ? (app.isFocused ? '(Active)' : '(Running)') : ''}">
         <span class="dock-tooltip">${app.title}</span>
-        <span class="text-xl flex items-center justify-center dock-icon-glyph">${app.icon}</span>
-        <!-- Active Luminescent Dot -->
-        <span class="win-app-pill absolute bottom-0.5 rounded-full transition-all duration-200 ${app.isRunning ? (app.isFocused ? 'w-3.5 h-1 bg-emerald-400 opacity-100 shadow-[0_0_8px_rgba(52,211,153,0.9)]' : 'w-1.5 h-1.5 bg-white/85 opacity-90') : 'w-1 h-1 bg-white/40 opacity-0 group-hover:opacity-40'}"></span>
+        <span class="text-base flex items-center justify-center dock-icon-glyph">${app.icon}</span>
+        <span class="win-app-pill absolute bottom-0.5 rounded-full transition-all duration-200 ${app.isRunning ? (app.isFocused ? 'w-3.5 h-[3px] opacity-100' : 'w-1.5 h-1.5 opacity-75') : 'w-1 h-1 opacity-0'}"></span>
       </button>
     `).join('');
 
@@ -314,7 +324,16 @@ class Shelf {
     };
 
     launcherBtn?.addEventListener('click', toggleStart);
-    searchBtn?.addEventListener('click', toggleStart);
+    searchBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      commandPalette.toggle();
+    });
+
+    const notifBtn = this.shelfEl.querySelector('#tray-notif-btn');
+    notifBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      notificationCenter.toggle();
+    });
 
     // Keyboard shortcut to toggle launcher
     window.addEventListener('keydown', (e) => {
@@ -371,11 +390,11 @@ class Shelf {
         btn.classList.add(isFocused ? 'bg-white/20' : 'bg-white/10');
         btn.classList.add(isFocused ? 'dock-app-focused' : 'dock-app-running');
         if (pill) {
-          pill.className = `win-app-pill absolute bottom-0.5 rounded-full transition-all duration-200 ${isFocused ? 'w-3.5 h-1 bg-emerald-400 opacity-100 shadow-[0_0_8px_rgba(52,211,153,0.9)]' : 'w-1.5 h-1.5 bg-white/85 opacity-90'}`;
+          pill.className = `win-app-pill absolute bottom-0.5 rounded-full transition-all duration-200 ${isFocused ? 'w-3.5 h-[3px] opacity-100' : 'w-1.5 h-1.5 opacity-75'}`;
         }
       } else {
         if (pill) {
-          pill.className = 'win-app-pill absolute bottom-0.5 w-1 h-1 bg-white/40 opacity-0 group-hover:opacity-40 rounded-full transition-all duration-200';
+          pill.className = 'win-app-pill absolute bottom-0.5 w-1 h-1 opacity-0 rounded-full transition-all duration-200';
         }
       }
     });
@@ -385,6 +404,8 @@ class Shelf {
     const state = stateStore.getState();
     const focusBadge = this.shelfEl?.querySelector('#focus-mode-badge');
     const wifiIcon = this.shelfEl?.querySelector('#tray-wifi-icon');
+    const notifBadge = this.shelfEl?.querySelector('#tray-notif-badge');
+    const avatarEl = this.shelfEl?.querySelector('#tray-user-avatar');
 
     if (focusBadge) {
       if (state.restrictions.focusMode) {
@@ -396,8 +417,25 @@ class Shelf {
 
     if (wifiIcon) {
       wifiIcon.className = state.systemSettings.wifiConnected
-        ? 'fas fa-wifi text-xs text-emerald-400'
-        : 'fas fa-wifi-slash text-xs text-slate-400';
+        ? 'fas fa-wifi text-[11px]'
+        : 'fas fa-wifi-slash text-[11px] text-slate-500';
+      wifiIcon.style.color = state.systemSettings.wifiConnected ? '#C0A062' : '';
+    }
+
+    if (notifBadge && stateStore.getNotifications) {
+      const unread = stateStore.getNotifications().filter((n) => !n.read).length;
+      if (unread > 0) {
+        notifBadge.textContent = unread > 9 ? '9+' : String(unread);
+        notifBadge.classList.remove('hidden');
+      } else {
+        notifBadge.classList.add('hidden');
+      }
+    }
+
+    if (avatarEl) {
+      const user = state.currentUser || { name: 'Student' };
+      const initials = (user.name || 'ST').split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase();
+      avatarEl.textContent = initials;
     }
   }
 

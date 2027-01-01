@@ -14,6 +14,18 @@ const STUDENT_PERSONALIZATION_PREFIX = 'dawamu_personalization_';
 
 export const WALLPAPER_PRESETS = [
   {
+    id: 'dawamu_obsidian',
+    name: 'Dawamu Obsidian & Gold',
+    color: '#C0A062',
+    bgCss: 'radial-gradient(ellipse 80% 55% at 50% 0%, rgba(192, 160, 98, 0.08) 0%, transparent 58%), linear-gradient(180deg, #1E1E1E 0%, #161616 100%)'
+  },
+  {
+    id: 'dawamu_charcoal',
+    name: 'Studio Charcoal Matte',
+    color: '#9A9AA2',
+    bgCss: 'radial-gradient(ellipse 70% 50% at 80% 10%, rgba(255, 255, 255, 0.04) 0%, transparent 60%), linear-gradient(160deg, #1D1D1F 0%, #141416 100%)'
+  },
+  {
     id: 'emerald',
     name: 'macOS Tahoe Liquid Emerald',
     color: '#10b981',
@@ -46,12 +58,12 @@ export const WALLPAPER_PRESETS = [
 ];
 
 export const DEFAULT_PERSONALIZATION = {
-  wallpaperId: 'emerald',
+  wallpaperId: 'dawamu_obsidian',
   customWallpaperDataUrl: null,
   customWallpaperName: null,
   wallpaperFit: 'cover', // 'cover' | 'contain' | 'center'
   wallpaperDim: 20,      // 0 to 70 (%)
-  accentHex: '#10b981',
+  accentHex: '#C0A062',
   themeMode: 'dark'
 };
 
@@ -301,6 +313,92 @@ export function readDroppedFile(file) {
 }
 
 
+function getDefaultSchedule() {
+  return [
+    { id: 'sch-mon-1', day: 'Monday',    startTime: '08:00', endTime: '08:40', subject: 'Mathematics',      room: 'Room 104', teacher: 'Mr. Kamau' },
+    { id: 'sch-mon-2', day: 'Monday',    startTime: '08:45', endTime: '09:25', subject: 'English',          room: 'Room 102', teacher: 'Ms. Wanjiku' },
+    { id: 'sch-mon-3', day: 'Monday',    startTime: '09:45', endTime: '10:25', subject: 'Biology',          room: 'Bio Lab 1', teacher: 'Mr. Omondi' },
+    { id: 'sch-mon-4', day: 'Monday',    startTime: '11:00', endTime: '11:40', subject: 'Chemistry',        room: 'Chem Lab 2', teacher: 'Mrs. Muthoni' },
+    { id: 'sch-mon-5', day: 'Monday',    startTime: '14:00', endTime: '14:40', subject: 'Computer Studies', room: 'ICT Lab A', teacher: 'Mr. Njoroge' },
+
+    { id: 'sch-tue-1', day: 'Tuesday',   startTime: '08:00', endTime: '08:40', subject: 'Physics',          room: 'Physics Lab', teacher: 'Mr. Kipchoge' },
+    { id: 'sch-tue-2', day: 'Tuesday',   startTime: '08:45', endTime: '09:25', subject: 'Mathematics',      room: 'Room 104', teacher: 'Mr. Kamau' },
+    { id: 'sch-tue-3', day: 'Tuesday',   startTime: '09:45', endTime: '10:25', subject: 'Kiswahili',        room: 'Room 108', teacher: 'Mwl. Hassan' },
+    { id: 'sch-tue-4', day: 'Tuesday',   startTime: '11:00', endTime: '11:40', subject: 'History',          room: 'Room 201', teacher: 'Mr. Otieno' },
+    { id: 'sch-tue-5', day: 'Tuesday',   startTime: '14:00', endTime: '14:40', subject: 'Geography',        room: 'Room 203', teacher: 'Ms. Achieng' },
+
+    { id: 'sch-wed-1', day: 'Wednesday', startTime: '08:00', endTime: '08:40', subject: 'Chemistry',        room: 'Chem Lab 2', teacher: 'Mrs. Muthoni' },
+    { id: 'sch-wed-2', day: 'Wednesday', startTime: '08:45', endTime: '09:25', subject: 'Biology',          room: 'Bio Lab 1', teacher: 'Mr. Omondi' },
+    { id: 'sch-wed-3', day: 'Wednesday', startTime: '09:45', endTime: '10:25', subject: 'Mathematics',      room: 'Room 104', teacher: 'Mr. Kamau' },
+    { id: 'sch-wed-4', day: 'Wednesday', startTime: '11:00', endTime: '11:40', subject: 'English',          room: 'Room 102', teacher: 'Ms. Wanjiku' },
+    { id: 'sch-wed-5', day: 'Wednesday', startTime: '14:00', endTime: '14:40', subject: 'Business Studies', room: 'Room 110', teacher: 'Mr. Mutua' },
+
+    { id: 'sch-thu-1', day: 'Thursday',  startTime: '08:00', endTime: '08:40', subject: 'Mathematics',      room: 'Room 104', teacher: 'Mr. Kamau' },
+    { id: 'sch-thu-2', day: 'Thursday',  startTime: '08:45', endTime: '09:25', subject: 'Physics',          room: 'Physics Lab', teacher: 'Mr. Kipchoge' },
+    { id: 'sch-thu-3', day: 'Thursday',  startTime: '09:45', endTime: '10:25', subject: 'Computer Studies', room: 'ICT Lab A', teacher: 'Mr. Njoroge' },
+    { id: 'sch-thu-4', day: 'Thursday',  startTime: '11:00', endTime: '11:40', subject: 'Kiswahili',        room: 'Room 108', teacher: 'Mwl. Hassan' },
+    { id: 'sch-thu-5', day: 'Thursday',  startTime: '14:00', endTime: '14:40', subject: 'Biology',          room: 'Bio Lab 1', teacher: 'Mr. Omondi' },
+
+    { id: 'sch-fri-1', day: 'Friday',    startTime: '08:00', endTime: '08:40', subject: 'English',          room: 'Room 102', teacher: 'Ms. Wanjiku' },
+    { id: 'sch-fri-2', day: 'Friday',    startTime: '08:45', endTime: '09:25', subject: 'Mathematics',      room: 'Room 104', teacher: 'Mr. Kamau' },
+    { id: 'sch-fri-3', day: 'Friday',    startTime: '09:45', endTime: '10:25', subject: 'Chemistry',        room: 'Chem Lab 2', teacher: 'Mrs. Muthoni' },
+    { id: 'sch-fri-4', day: 'Friday',    startTime: '11:00', endTime: '11:40', subject: 'History',          room: 'Room 201', teacher: 'Mr. Otieno' },
+    { id: 'sch-fri-5', day: 'Friday',    startTime: '14:00', endTime: '15:00', subject: 'Guided Revision',  room: 'Main Library', teacher: 'Academic Dean' }
+  ];
+}
+
+function getDefaultSchoolEvents() {
+  const dayMs = 86400000;
+  const isoOffset = (days) => new Date(Date.now() + dayMs * days).toISOString().split('T')[0];
+  return [
+    {
+      id: 'evt-1',
+      title: 'Mid-Term Mathematics & Sciences CAT',
+      date: isoOffset(4),
+      time: '08:00 AM',
+      category: 'Examination',
+      location: 'Main Examination Hall'
+    },
+    {
+      id: 'evt-2',
+      title: 'KSEF Science & Innovation Clinic',
+      date: isoOffset(7),
+      time: '02:00 PM',
+      category: 'Academic',
+      location: 'STEM Innovation Wing'
+    },
+    {
+      id: 'evt-3',
+      title: 'Form Assembly & Academic Mentorship',
+      date: isoOffset(2),
+      time: '07:30 AM',
+      category: 'Assembly',
+      location: 'Dawamu Courtyard'
+    }
+  ];
+}
+
+function getDefaultAnnouncements() {
+  return [
+    {
+      id: 'ann-1',
+      title: 'Term Revision Clinics Open in Learning Hub',
+      body: 'Updated Form 3 and Form 4 KLB summaries and KCSE set book guides are available offline in the Learning Hub.',
+      author: 'Office of the Academic Dean',
+      category: 'Academic',
+      dateLabel: 'Today'
+    },
+    {
+      id: 'ann-2',
+      title: 'Evening Prep Quiet Hours (7:00 PM – 9:00 PM)',
+      body: 'Focus Mode is recommended during evening prep. Use Dawamu AI or past papers for structured revision.',
+      author: 'Dean of Students',
+      category: 'Notice',
+      dateLabel: 'Yesterday'
+    }
+  ];
+}
+
 function getDefaultStudentData(admNo = '1001', name = 'Student') {
   return {
     assignments: [
@@ -321,8 +419,21 @@ function getDefaultStudentData(admNo = '1001', name = 'Student') {
         priority: 'medium',
         completed: true,
         notes: 'Observe plant tissue turgidity in hypertonic vs hypotonic solutions.'
+      },
+      {
+        id: 'asg-3',
+        title: 'Stoichiometry & Mole Ratio Problem Set',
+        subject: 'Chemistry',
+        dueDate: new Date(Date.now() + 86400000 * 2).toISOString().split('T')[0],
+        priority: 'medium',
+        completed: false,
+        notes: 'Complete Questions 1–8 from KLB Form 3 Chapter 2 and show balanced equations.'
       }
     ],
+    schedule: getDefaultSchedule(),
+    schoolEvents: getDefaultSchoolEvents(),
+    announcements: getDefaultAnnouncements(),
+    readNotificationIds: [],
     documents: [
       {
         id: 'doc-1',
@@ -508,6 +619,10 @@ class OSState {
       restrictions: this.policyState.restrictions,
       systemSettings: this.policyState.systemSettings,
       assignments: this.studentState.assignments || [],
+      schedule: Array.isArray(this.studentState.schedule) ? this.studentState.schedule : getDefaultSchedule(),
+      schoolEvents: Array.isArray(this.studentState.schoolEvents) ? this.studentState.schoolEvents : getDefaultSchoolEvents(),
+      announcements: Array.isArray(this.studentState.announcements) ? this.studentState.announcements : getDefaultAnnouncements(),
+      readNotificationIds: Array.isArray(this.studentState.readNotificationIds) ? this.studentState.readNotificationIds : [],
       documents: this.studentState.documents || [],
       focusTimerStats: this.studentState.focusTimerStats || { sessionsCompleted: 0, totalMinutes: 0 },
       personalization: this.getPersonalization(),
@@ -538,7 +653,8 @@ class OSState {
     const rootStyle = document.documentElement.style;
     const desktopEl = document.getElementById('desktop');
 
-    rootStyle.setProperty('--primary', pers.accentHex || '#10b981');
+    rootStyle.setProperty('--primary', pers.accentHex || '#C0A062');
+    rootStyle.setProperty('--dm-accent', pers.accentHex || '#C0A062');
 
     if (pers.wallpaperId === 'custom' && pers.customWallpaperDataUrl) {
       const dim = typeof pers.wallpaperDim === 'number' ? Math.max(0, Math.min(80, pers.wallpaperDim)) / 100 : 0.2;
@@ -622,6 +738,108 @@ class OSState {
 
   deleteAssignment(id) {
     this.studentState.assignments = this.studentState.assignments.filter((a) => a.id !== id);
+    this.notify();
+  }
+
+  // Schedule & School Events Mutators
+  addScheduleItem(item) {
+    if (!Array.isArray(this.studentState.schedule)) {
+      this.studentState.schedule = getDefaultSchedule();
+    }
+    this.studentState.schedule.push({
+      id: 'sch-' + Date.now(),
+      ...item
+    });
+    this.notify();
+  }
+
+  deleteScheduleItem(id) {
+    if (!Array.isArray(this.studentState.schedule)) return;
+    this.studentState.schedule = this.studentState.schedule.filter((s) => s.id !== id);
+    this.notify();
+  }
+
+  addSchoolEvent(evt) {
+    if (!Array.isArray(this.studentState.schoolEvents)) {
+      this.studentState.schoolEvents = getDefaultSchoolEvents();
+    }
+    this.studentState.schoolEvents.unshift({
+      id: 'evt-' + Date.now(),
+      ...evt
+    });
+    this.notify();
+  }
+
+  deleteSchoolEvent(id) {
+    if (!Array.isArray(this.studentState.schoolEvents)) return;
+    this.studentState.schoolEvents = this.studentState.schoolEvents.filter((e) => e.id !== id);
+    this.notify();
+  }
+
+  // Unified Notifications (derived from real deadlines + school announcements)
+  getNotifications() {
+    const state = this.getState();
+    const readSet = new Set(state.readNotificationIds || []);
+    const list = [];
+
+    const now = new Date();
+    now.setHours(0, 0, 0, 0);
+
+    (state.assignments || []).forEach((asg) => {
+      if (asg.completed || !asg.dueDate) return;
+      const due = new Date(asg.dueDate);
+      due.setHours(0, 0, 0, 0);
+      const diffDays = Math.round((due - now) / 86400000);
+      if (diffDays <= 2) {
+        const nid = `notif-asg-${asg.id}`;
+        const label = diffDays < 0
+          ? `Overdue by ${Math.abs(diffDays)}d`
+          : diffDays === 0
+          ? 'Due today'
+          : diffDays === 1
+          ? 'Due tomorrow'
+          : `Due in ${diffDays} days`;
+        list.push({
+          id: nid,
+          type: diffDays < 0 ? 'urgent' : 'deadline',
+          title: `${asg.title}`,
+          body: `${asg.subject} — ${label} (${asg.dueDate})`,
+          timeLabel: label,
+          targetApp: 'classroom',
+          read: readSet.has(nid)
+        });
+      }
+    });
+
+    (state.announcements || []).forEach((ann) => {
+      const nid = `notif-ann-${ann.id}`;
+      list.push({
+        id: nid,
+        type: 'announcement',
+        title: ann.title,
+        body: ann.body,
+        timeLabel: ann.dateLabel || 'School Notice',
+        targetApp: 'home',
+        read: readSet.has(nid)
+      });
+    });
+
+    return list;
+  }
+
+  markNotificationRead(id) {
+    if (!Array.isArray(this.studentState.readNotificationIds)) {
+      this.studentState.readNotificationIds = [];
+    }
+    if (!this.studentState.readNotificationIds.includes(id)) {
+      this.studentState.readNotificationIds.push(id);
+      this.notify();
+    }
+  }
+
+  markAllNotificationsRead() {
+    const allIds = this.getNotifications().map((n) => n.id);
+    this.studentState.readNotificationIds = Array.from(new Set([...(this.studentState.readNotificationIds || []), ...allIds]));
     this.notify();
   }
 

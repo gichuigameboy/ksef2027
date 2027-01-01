@@ -1,0 +1,984 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   DAWAMU OS — Modern Obsidian & Gold Design System
+   Principle: Less clutter. More purpose. Better execution.
+
+   Palette:
+     Primary background:   #1A1A1A
+     Secondary background: #2B2B2B
+     Elevated surface:     #232323
+     Subtle surface:       #141414
+     Accent (Dawamu Gold): #C0A062
+     Primary text:         #FFFFFF
+     Secondary text:       #9A9AA2
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+:root {
+  --dm-bg:              #1A1A1A;
+  --dm-bg-deep:         #141414;
+  --dm-surface:         #2B2B2B;
+  --dm-surface-soft:    #222222;
+  --dm-surface-hover:   #323232;
+  --dm-accent:          #C0A062;
+  --dm-accent-hover:    #D1B47A;
+  --dm-accent-muted:    rgba(192, 160, 98, 0.14);
+  --dm-accent-border:   rgba(192, 160, 98, 0.34);
+  --dm-text:            #FFFFFF;
+  --dm-text-secondary:  #A1A1AA;
+  --dm-text-muted:      #71717A;
+  --dm-border:          rgba(255, 255, 255, 0.08);
+  --dm-border-strong:   rgba(255, 255, 255, 0.14);
+  --dm-success:         #34D399;
+  --dm-warning:         #E5A93C;
+  --dm-danger:          #F87171;
+  --dm-shadow-sm:       0 4px 14px rgba(0, 0, 0, 0.28);
+  --dm-shadow-md:       0 14px 36px rgba(0, 0, 0, 0.45);
+  --dm-shadow-lg:       0 24px 64px rgba(0, 0, 0, 0.62);
+
+  /* Override legacy tokens cleanly */
+  --primary:            #C0A062;
+  --primary-dim:        rgba(192, 160, 98, 0.15);
+  --primary-glow:       rgba(192, 160, 98, 0.28);
+  --surface:            #222222;
+  --surface-low:        #1A1A1A;
+  --surface-high:       #2B2B2B;
+  --text:               #FFFFFF;
+  --text-dim:           #A1A1AA;
+  --text-muted:         #71717A;
+  --border:             rgba(255, 255, 255, 0.08);
+  --border-med:         rgba(255, 255, 255, 0.14);
+  --radius-lg:          16px;
+  --radius-md:          12px;
+  --radius-sm:          8px;
+  --shelf-h:            68px;
+  --ease:               cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ── Base Typography & Selection ── */
+body, html {
+  background: var(--dm-bg) !important;
+  color: var(--dm-text) !important;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable", "Segoe UI", Inter, Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background: var(--dm-accent) !important;
+  color: #141414 !important;
+}
+
+::-moz-selection {
+  background: var(--dm-accent) !important;
+  color: #141414 !important;
+}
+
+input[type="text"], input[type="search"], input[type="password"], input[type="date"], textarea, select {
+  caret-color: var(--dm-accent);
+}
+
+/* ── Desktop Canvas ── */
+#desktop {
+  background: var(--desktop-bg, radial-gradient(ellipse 90% 70% at 50% 0%, rgba(192, 160, 98, 0.07) 0%, transparent 55%), linear-gradient(180deg, #1E1E1E 0%, #171717 100%));
+  background-color: #1A1A1A;
+  padding-bottom: var(--shelf-h);
+}
+
+#desktop::before {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px) !important;
+  background-size: 28px 28px !important;
+  opacity: 0.7;
+}
+
+/* ── Refined Desktop Icons (Minimal, Calm, High-Craft) ── */
+.desktop-icon {
+  border-radius: 14px !important;
+  transition: background 0.16s var(--ease), transform 0.18s var(--ease), border-color 0.16s ease, left 0.18s ease-out, top 0.18s ease-out !important;
+}
+
+.desktop-icon:hover {
+  background: rgba(255, 255, 255, 0.06) !important;
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+  border-color: rgba(255, 255, 255, 0.11) !important;
+  transform: translateY(-2px) !important;
+  box-shadow: var(--dm-shadow-sm) !important;
+}
+
+.desktop-icon-box {
+  width: 48px !important;
+  height: 48px !important;
+  border-radius: 13px !important;
+  font-size: 19px !important;
+  background: #2B2B2B !important;
+  border: 1px solid rgba(255, 255, 255, 0.10) !important;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.36) !important;
+  color: #FFFFFF !important;
+}
+
+.desktop-icon-box::after {
+  display: none !important;
+}
+
+.desktop-icon:hover .desktop-icon-box {
+  transform: scale(1.04) !important;
+  border-color: var(--dm-accent-border) !important;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.48) !important;
+}
+
+.desktop-icon[data-app-id="home"] .desktop-icon-box,
+.desktop-icon[data-app-id="eduguard"] .desktop-icon-box,
+.desktop-icon[data-app-id="learningHub"] .desktop-icon-box,
+.desktop-icon[data-app-id="classroom"] .desktop-icon-box {
+  background: #262420 !important;
+  border-color: rgba(192, 160, 98, 0.28) !important;
+  color: var(--dm-accent) !important;
+}
+
+.desktop-icon-label {
+  font-size: 11px !important;
+  font-weight: 500 !important;
+  color: #E4E4E7 !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75) !important;
+}
+
+.desktop-icon:hover .desktop-icon-label {
+  background: rgba(26, 26, 26, 0.75) !important;
+  color: #FFFFFF !important;
+}
+
+#desktop-grid-indicator {
+  border-color: rgba(192, 160, 98, 0.55) !important;
+  background: rgba(192, 160, 98, 0.10) !important;
+  border-radius: 14px !important;
+}
+
+/* ── Login Screen (Refined Obsidian & Gold) ── */
+#os-login-screen {
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 0%, rgba(192, 160, 98, 0.08) 0%, transparent 60%),
+    #141414 !important;
+}
+
+#os-login-screen > div {
+  background: #1F1F1F !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+  border-radius: 20px !important;
+  box-shadow: var(--dm-shadow-lg) !important;
+}
+
+#os-login-screen input {
+  background: #161616 !important;
+  backdrop-filter: none !important;
+  border: 1px solid rgba(255, 255, 255, 0.10) !important;
+  border-radius: 10px !important;
+  box-shadow: none !important;
+  color: #FFFFFF !important;
+  padding-left: 40px !important;
+}
+
+#os-login-screen input:focus {
+  background: #141414 !important;
+  border-color: var(--dm-accent) !important;
+  box-shadow: 0 0 0 3px rgba(192, 160, 98, 0.16) !important;
+}
+
+.dm-login-submit {
+  background: var(--dm-accent) !important;
+  color: #141414 !important;
+  font-weight: 600 !important;
+  border-radius: 10px !important;
+  box-shadow: 0 4px 14px rgba(192, 160, 98, 0.22) !important;
+  transition: background 0.16s ease, transform 0.12s ease !important;
+}
+
+.dm-login-submit:hover {
+  background: var(--dm-accent-hover) !important;
+}
+
+.dm-quick-account-btn {
+  background: #262626;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: #E4E4E7;
+  border-radius: 10px;
+  padding: 8px 10px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.dm-quick-account-btn:hover {
+  background: #2F2F2F;
+  border-color: var(--dm-accent-border);
+  color: #FFFFFF;
+}
+
+/* ── Application Windows (Clean macOS / Windows 11 Craft) ── */
+.cros-window {
+  background: #1A1A1A !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border-radius: 14px !important;
+  border: 1px solid rgba(255, 255, 255, 0.10) !important;
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.58), 0 0 0 1px rgba(0, 0, 0, 0.35) !important;
+}
+
+.cros-window.focused {
+  border-color: rgba(255, 255, 255, 0.16) !important;
+  box-shadow: 0 28px 72px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(192, 160, 98, 0.14) !important;
+}
+
+.window-header {
+  height: 36px !important;
+  background: #222222 !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07) !important;
+  box-shadow: none !important;
+  padding: 0 14px !important;
+}
+
+.cros-window.focused .window-header {
+  background: #252525 !important;
+  border-bottom-color: rgba(255, 255, 255, 0.09) !important;
+}
+
+.window-title {
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  color: #E4E4E7 !important;
+  text-shadow: none !important;
+  gap: 7px !important;
+}
+
+.cros-window.focused .window-title {
+  color: #FFFFFF !important;
+}
+
+.window-body {
+  background: #1A1A1A !important;
+  color: #FFFFFF !important;
+}
+
+/* Harmonize legacy dark app surfaces into the Dawamu Obsidian system */
+.cros-window .window-body .bg-\[\#181818\],
+.cros-window .window-body .bg-\[\#191919\],
+.cros-window .window-body .bg-\[\#1a1a1a\],
+.cros-window .window-body .bg-\[\#1e2022\],
+.cros-window .window-body .bg-\[\#0a0f1d\],
+.cros-window .window-body .bg-\[\#0b111c\],
+.cros-window .window-body .bg-\[\#0b1326\],
+.cros-window .window-body .bg-\[\#070b16\],
+.cros-window .window-body .bg-slate-900 {
+  background-color: #1A1A1A !important;
+}
+
+.cros-window .window-body .bg-\[\#141414\],
+.cros-window .window-body .bg-\[\#161616\],
+.cros-window .window-body .bg-\[\#18191b\],
+.cros-window .window-body .bg-\[\#040814\],
+.cros-window .window-body .bg-\[\#080d16\],
+.cros-window .window-body .bg-\[\#0b1320\],
+.cros-window .window-body .bg-\[\#0e172e\],
+.cros-window .window-body .bg-\[\#0f172a\],
+.cros-window .window-body .bg-slate-950 {
+  background-color: #151515 !important;
+}
+
+.cros-window .window-body .bg-\[\#202020\],
+.cros-window .window-body .bg-\[\#222222\],
+.cros-window .window-body .bg-\[\#242424\],
+.cros-window .window-body .bg-\[\#252525\],
+.cros-window .window-body .bg-\[\#0c1428\] {
+  background-color: #2B2B2B !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+  box-shadow: none !important;
+}
+
+/* ── Minimal Floating Dock (#shelf) ── */
+#shelf {
+  bottom: 10px !important;
+  height: 56px !important;
+  background: rgba(26, 26, 26, 0.92) !important;
+  backdrop-filter: blur(20px) !important;
+  -webkit-backdrop-filter: blur(20px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.10) !important;
+  border-radius: 18px !important;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+  padding: 0 10px !important;
+  gap: 6px !important;
+}
+
+.win-start-btn {
+  width: 38px !important;
+  height: 38px !important;
+  border-radius: 11px !important;
+  background: #262626 !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  box-shadow: none !important;
+}
+
+.win-start-btn:hover {
+  background: #303030 !important;
+  border-color: var(--dm-accent-border) !important;
+  transform: translateY(-2px) !important;
+  box-shadow: none !important;
+}
+
+#taskbar-search-btn {
+  background: #242424 !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  box-shadow: none !important;
+  border-radius: 10px !important;
+  padding: 6px 11px !important;
+  color: var(--dm-text-secondary) !important;
+}
+
+#taskbar-search-btn:hover {
+  background: #2E2E2E !important;
+  border-color: rgba(255, 255, 255, 0.15) !important;
+  color: #FFFFFF !important;
+  transform: none !important;
+}
+
+.app-shelf-btn {
+  width: 40px !important;
+  height: 40px !important;
+  border-radius: 11px !important;
+  border: 1px solid transparent !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: #D4D4D8 !important;
+  transition: background 0.15s ease, transform 0.18s var(--ease), border-color 0.15s ease, color 0.15s ease !important;
+}
+
+.app-shelf-btn:hover {
+  background: #2B2B2B !important;
+  border-color: rgba(255, 255, 255, 0.10) !important;
+  color: #FFFFFF !important;
+  transform: translateY(-3px) !important;
+  box-shadow: var(--dm-shadow-sm) !important;
+}
+
+.app-shelf-btn.dock-app-focused {
+  background: #2B2B2B !important;
+  border-color: var(--dm-accent-border) !important;
+  color: #FFFFFF !important;
+  box-shadow: none !important;
+}
+
+.app-shelf-btn.dock-app-running:not(.dock-app-focused) {
+  background: rgba(255, 255, 255, 0.05) !important;
+}
+
+.dock-tooltip {
+  background: #232323 !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow: var(--dm-shadow-sm) !important;
+  border-radius: 8px !important;
+  font-size: 11px !important;
+  font-weight: 500 !important;
+  padding: 4px 9px !important;
+}
+
+.win-app-pill {
+  background: var(--dm-accent) !important;
+}
+
+.dock-divider {
+  background: rgba(255, 255, 255, 0.09) !important;
+  height: 22px !important;
+}
+
+#status-tray {
+  background: #242424 !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  box-shadow: none !important;
+  border-radius: 11px !important;
+  padding: 5px 10px !important;
+}
+
+#status-tray:hover {
+  background: #2E2E2E !important;
+  border-color: rgba(255, 255, 255, 0.15) !important;
+  transform: none !important;
+}
+
+.dm-tray-icon-btn {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: #242424;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: #D4D4D8;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.dm-tray-icon-btn:hover,
+.dm-tray-icon-btn.active {
+  background: #2E2E2E;
+  border-color: var(--dm-accent-border);
+  color: #FFFFFF;
+}
+
+.dm-notif-dot {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  min-width: 14px;
+  height: 14px;
+  padding: 0 3px;
+  border-radius: 999px;
+  background: var(--dm-accent);
+  color: #141414;
+  font-size: 9px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+/* ── Popovers: Launcher, Control Center, Notification Center, Context Menu ── */
+#launcher-overlay,
+#quick-settings-overlay,
+#notification-center-overlay {
+  background: #1F1F1F !important;
+  backdrop-filter: blur(18px) !important;
+  -webkit-backdrop-filter: blur(18px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.11) !important;
+  border-radius: 18px !important;
+  box-shadow: var(--dm-shadow-lg) !important;
+}
+
+#notification-center-overlay {
+  position: fixed;
+  bottom: 76px;
+  right: max(16px, calc(50vw - 440px));
+  width: 370px;
+  max-width: calc(100vw - 28px);
+  max-height: min(520px, calc(100vh - 104px));
+  display: flex;
+  flex-direction: column;
+  z-index: 99998;
+  opacity: 0;
+  transform: translateY(12px) scale(0.97);
+  pointer-events: none;
+  transition: opacity 0.18s var(--ease), transform 0.2s var(--ease);
+  overflow: hidden;
+  color: #FFFFFF;
+}
+
+#notification-center-overlay.open {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+#desktop-context-menu,
+.context-submenu {
+  background: #222222 !important;
+  backdrop-filter: blur(16px) !important;
+  -webkit-backdrop-filter: blur(16px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-radius: 12px !important;
+  box-shadow: var(--dm-shadow-md) !important;
+}
+
+.context-menu-item:hover,
+.context-menu-item.active {
+  background: var(--dm-accent-muted) !important;
+  color: #FFFFFF !important;
+  box-shadow: none !important;
+}
+
+/* ── Command Palette (Ctrl+K / Cmd+K) ── */
+#command-palette-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100020;
+  background: rgba(0, 0, 0, 0.56);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: none;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: min(14vh, 110px);
+}
+
+#command-palette-backdrop.open {
+  display: flex;
+}
+
+.dm-cmd-modal {
+  width: min(600px, calc(100vw - 28px));
+  background: #1F1F1F;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 16px;
+  box-shadow: var(--dm-shadow-lg);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  max-height: 70vh;
+}
+
+.dm-cmd-input-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--dm-border);
+}
+
+.dm-cmd-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: #FFFFFF;
+  font-size: 14px;
+}
+
+.dm-cmd-input::placeholder {
+  color: var(--dm-text-muted);
+}
+
+.dm-cmd-results {
+  overflow-y: auto;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.dm-cmd-group-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--dm-text-muted);
+  padding: 8px 10px 4px;
+}
+
+.dm-cmd-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: transparent;
+  border: 1px solid transparent;
+  color: #E4E4E7;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.12s ease, border-color 0.12s ease;
+}
+
+.dm-cmd-item:hover,
+.dm-cmd-item.selected {
+  background: #2B2B2B;
+  border-color: var(--dm-accent-border);
+  color: #FFFFFF;
+}
+
+.dm-cmd-footer {
+  padding: 8px 14px;
+  border-top: 1px solid var(--dm-border);
+  background: #181818;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--dm-text-muted);
+}
+
+/* ── Desktop Home Canvas (Non-blocking, sits cleanly right of desktop icons) ── */
+#desktop-welcome-widget,
+.desktop-welcome-widget {
+  display: none !important;
+}
+
+#desktop-home-canvas {
+  position: absolute;
+  top: 22px;
+  right: 24px;
+  bottom: 84px;
+  width: min(860px, calc(100vw - 240px));
+  pointer-events: none;
+  z-index: 8;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  overflow: hidden;
+}
+
+@media (max-width: 960px) {
+  #desktop-home-canvas {
+    width: calc(100vw - 128px);
+    right: 16px;
+  }
+}
+
+.dm-home-surface {
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-height: 100%;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+/* ── Shared Modular DawamuOS UI Primitives ── */
+.dm-app-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  width: 100%;
+  background: var(--dm-bg);
+  color: var(--dm-text);
+  overflow: hidden;
+}
+
+.dm-app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 22px;
+  background: #181818;
+  border-bottom: 1px solid var(--dm-border);
+  flex-shrink: 0;
+}
+
+.dm-card {
+  background: #232323;
+  border: 1px solid var(--dm-border);
+  border-radius: 14px;
+  transition: border-color 0.16s ease, background 0.16s ease;
+}
+
+.dm-card-elevated {
+  background: var(--dm-surface);
+  border: 1px solid var(--dm-border);
+  border-radius: 14px;
+}
+
+.dm-card-interactive {
+  cursor: pointer;
+}
+
+.dm-card-interactive:hover {
+  border-color: var(--dm-accent-border);
+  background: #282828;
+}
+
+.dm-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 8px 15px;
+  border-radius: 10px;
+  background: var(--dm-accent);
+  color: #141414;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.12s ease;
+}
+
+.dm-btn-primary:hover {
+  background: var(--dm-accent-hover);
+}
+
+.dm-btn-primary:active {
+  transform: scale(0.98);
+}
+
+.dm-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: var(--dm-surface);
+  color: #E4E4E7;
+  font-size: 12px;
+  font-weight: 500;
+  border: 1px solid var(--dm-border-strong);
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.dm-btn-secondary:hover {
+  background: var(--dm-surface-hover);
+  border-color: rgba(255, 255, 255, 0.22);
+  color: #FFFFFF;
+}
+
+.dm-btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--dm-text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.dm-btn-ghost:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: #FFFFFF;
+}
+
+.dm-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 500;
+  background: #2B2B2B;
+  color: var(--dm-text-secondary);
+  border: 1px solid var(--dm-border);
+}
+
+.dm-pill-gold {
+  background: var(--dm-accent-muted);
+  color: var(--dm-accent);
+  border-color: var(--dm-accent-border);
+}
+
+.dm-pill-success {
+  background: rgba(52, 211, 153, 0.12);
+  color: #6EE7B7;
+  border-color: rgba(52, 211, 153, 0.28);
+}
+
+.dm-pill-warn {
+  background: rgba(229, 169, 60, 0.14);
+  color: #F5C66B;
+  border-color: rgba(229, 169, 60, 0.3);
+}
+
+.dm-pill-danger {
+  background: rgba(248, 113, 113, 0.14);
+  color: #FCA5A5;
+  border-color: rgba(248, 113, 113, 0.3);
+}
+
+.dm-input {
+  width: 100%;
+  background: #161616;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 10px;
+  padding: 9px 12px;
+  font-size: 13px;
+  color: #FFFFFF;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.dm-input::placeholder {
+  color: var(--dm-text-muted);
+}
+
+.dm-input:focus {
+  border-color: var(--dm-accent);
+  box-shadow: 0 0 0 3px rgba(192, 160, 98, 0.14);
+}
+
+.dm-input-icon {
+  padding-left: 34px !important;
+}
+
+.dm-select-inline {
+  width: auto !important;
+  display: inline-block;
+}
+
+.dm-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 13px;
+  border-radius: 9px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--dm-text-secondary);
+  background: transparent;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.dm-tab-btn:hover {
+  color: #FFFFFF;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.dm-tab-btn.active {
+  background: var(--dm-surface);
+  color: #FFFFFF;
+  border-color: var(--dm-accent-border);
+}
+
+.dm-kbd {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 5px;
+  font-size: 10px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  background: #1A1A1A;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--dm-text-secondary);
+}
+
+.dm-empty-state {
+  text-align: center;
+  padding: 40px 24px;
+  border-radius: 14px;
+  border: 1px dashed rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.015);
+  color: var(--dm-text-secondary);
+}
+
+/* ── Harmonize EduGuard / Dawamu AI Shell into Obsidian & Gold ── */
+.eduguard-shell {
+  background: #1A1A1A !important;
+  color: #FFFFFF !important;
+}
+
+.eduguard-sidebar {
+  background: #161616 !important;
+  border-right: 1px solid var(--dm-border) !important;
+}
+
+.eduguard-nav-item {
+  color: var(--dm-text-secondary) !important;
+  border-radius: 10px !important;
+  padding: 8px 11px !important;
+}
+
+.eduguard-nav-item:hover {
+  background: rgba(255, 255, 255, 0.05) !important;
+  color: #FFFFFF !important;
+}
+
+.eduguard-nav-item.active {
+  background: var(--dm-surface) !important;
+  color: #FFFFFF !important;
+  border-color: var(--dm-accent-border) !important;
+  box-shadow: none !important;
+}
+
+.eduguard-nav-item.active::before {
+  background: var(--dm-accent) !important;
+  box-shadow: none !important;
+}
+
+.eduguard-card {
+  background: #232323 !important;
+  border: 1px solid var(--dm-border) !important;
+  border-radius: 14px !important;
+  box-shadow: none !important;
+}
+
+.eduguard-card:hover {
+  border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+.eduguard-card-interactive:hover {
+  border-color: var(--dm-accent-border) !important;
+  transform: translateY(-1px) !important;
+  box-shadow: var(--dm-shadow-sm) !important;
+}
+
+.eduguard-hero-card {
+  background: #242320 !important;
+  border: 1px solid var(--dm-accent-border) !important;
+  border-radius: 14px !important;
+  box-shadow: none !important;
+}
+
+.eduguard-btn-primary {
+  background: var(--dm-accent) !important;
+  color: #141414 !important;
+  border: 1px solid transparent !important;
+  border-radius: 10px !important;
+  box-shadow: none !important;
+  font-weight: 600 !important;
+}
+
+.eduguard-btn-primary:hover {
+  background: var(--dm-accent-hover) !important;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+.eduguard-btn-secondary {
+  background: var(--dm-surface) !important;
+  color: #E4E4E7 !important;
+  border: 1px solid var(--dm-border-strong) !important;
+  border-radius: 10px !important;
+  box-shadow: none !important;
+}
+
+.eduguard-btn-secondary:hover {
+  background: var(--dm-surface-hover) !important;
+  color: #FFFFFF !important;
+}
+
+/* ── Lockout Screen ── */
+.lockout-screen {
+  background: rgba(16, 16, 16, 0.90) !important;
+}
+
+.lockout-card {
+  background: #222222 !important;
+  border: 1px solid var(--dm-border-strong) !important;
+  border-radius: 18px !important;
+  box-shadow: var(--dm-shadow-lg) !important;
+}
+
+/* ── Scrollbars ── */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(192, 160, 98, 0.45);
+}

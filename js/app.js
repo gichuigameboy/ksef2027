@@ -8,9 +8,13 @@ import { windowManager } from './os/windowManager.js';
 import { shelf } from './os/shelf.js';
 import { launcher } from './os/launcher.js';
 import { quickSettings } from './os/quickSettings.js';
+import { commandPalette } from './os/commandPalette.js';
+import { notificationCenter } from './os/notificationCenter.js';
 import { dawamuDialogs } from './os/dialogs.js';
 import { desktopContextMenu } from './os/contextMenu.js';
 
+import { createHomeDashboardApp, mountDesktopHomeCanvas } from './apps/homeDashboard.js';
+import { createLearningHubApp } from './apps/learningHub.js';
 import { createBrowserApp } from './apps/browser.js';
 import { createOfflineBrowserApp } from './apps/offlineBrowser.js';
 import { createDocsApp } from './apps/docs.js';
@@ -88,9 +92,11 @@ function startDawamuOS() {
     stateStore.setActiveUser(null);
     currentStudent = null;
 
-    // Remove personalized welcome widget additions
+    // Remove personalized welcome widget additions & clear desktop home canvas
     const greetingEl = document.getElementById('desktop-user-greeting');
     if (greetingEl) greetingEl.remove();
+    const homeCanvas = document.getElementById('desktop-home-canvas');
+    if (homeCanvas) homeCanvas.innerHTML = '';
 
     if (loginAdm) loginAdm.value = '';
     if (loginPass) loginPass.value = '';
@@ -128,6 +134,8 @@ function startDawamuOS() {
       document.getElementById('curfew-lockout-screen')?.classList.remove('active');
       document.getElementById('launcher-overlay')?.classList.remove('open');
       document.getElementById('quick-settings-overlay')?.classList.remove('open');
+      document.getElementById('notification-center-overlay')?.classList.remove('open');
+      document.getElementById('command-palette-backdrop')?.classList.remove('open');
       if (loginScreen) {
         loginScreen.style.display = 'none';
         loginScreen.classList.add('hidden');
@@ -549,8 +557,79 @@ function startDawamuOS() {
       registryIconEl.style.display = isPrivileged ? '' : 'none';
     }
 
-  // App Registry Definition
+  // App Registry Definition (4 Core Destinations + Essential OS Utilities)
   const appRegistry = [
+    {
+      id: 'home',
+      title: 'Home Dashboard',
+      icon: '<i class="fas fa-compass" style="color: #C0A062;"></i>',
+      bgColor: 'bg-[#2B2B2B]',
+      keywords: ['home', 'dashboard', 'overview', 'welcome', 'announcements', 'schedule', 'progress'],
+      launch: () => {
+        windowManager.createWindow({
+          id: 'home',
+          title: 'Home — DawamuOS',
+          icon: '<i class="fas fa-compass" style="color: #C0A062;"></i>',
+          content: () => createHomeDashboardApp(),
+          width: 1060,
+          height: 680
+        });
+      }
+    },
+    {
+      id: 'eduguard',
+      title: 'Dawamu AI',
+      icon: '<i class="fas fa-wand-magic-sparkles" style="color: #C0A062;"></i>',
+      bgColor: 'bg-[#2B2B2B]',
+      keywords: ['dawamu ai', 'eduguard', 'ai', 'tutor', 'assistant', 'homework', 'explain', 'revision', 'diagnostic', 'exam', 'proctor', 'kcse'],
+      launch: (opts = {}) => {
+        windowManager.createWindow({
+          id: 'eduguard',
+          title: 'Dawamu AI — Academic Assistant & EduGuard',
+          icon: '<i class="fas fa-wand-magic-sparkles" style="color: #C0A062;"></i>',
+          content: () => createEduGuardApp(currentStudent, opts),
+          appOptions: opts && Object.keys(opts).length ? opts : undefined,
+          width: 1140,
+          height: 720
+        });
+      }
+    },
+    {
+      id: 'learningHub',
+      title: 'Learning Hub',
+      icon: '<i class="fas fa-book-open" style="color: #C0A062;"></i>',
+      bgColor: 'bg-[#2B2B2B]',
+      keywords: ['learning hub', 'notes', 'books', '844', 'revision', 'past papers', 'resources', 'subjects', 'kcse', 'library'],
+      launch: (opts = {}) => {
+        windowManager.createWindow({
+          id: 'learningHub',
+          title: 'Learning Hub — DawamuOS',
+          icon: '<i class="fas fa-book-open" style="color: #C0A062;"></i>',
+          content: () => createLearningHubApp(opts),
+          appOptions: opts && Object.keys(opts).length ? opts : undefined,
+          width: 1080,
+          height: 680
+        });
+      }
+    },
+    {
+      id: 'classroom',
+      title: 'Assignments & Schedule',
+      icon: '<i class="fas fa-calendar-check" style="color: #C0A062;"></i>',
+      bgColor: 'bg-[#2B2B2B]',
+      keywords: ['assignments', 'schedule', 'timetable', 'lessons', 'classroom', 'deadlines', 'homework', 'events'],
+      launch: (opts = {}) => {
+        windowManager.createWindow({
+          id: 'classroom',
+          title: 'Assignments & Schedule — DawamuOS',
+          icon: '<i class="fas fa-calendar-check" style="color: #C0A062;"></i>',
+          content: () => createClassroomApp(opts),
+          appOptions: opts && Object.keys(opts).length ? opts : undefined,
+          width: 960,
+          height: 620
+        });
+      }
+    },
     {
       id: 'explorer',
       title: 'This PC / My PC (File Explorer)',
@@ -606,34 +685,18 @@ function startDawamuOS() {
     {
       id: 'books844',
       title: '8-4-4 Coursebooks (F3 & F4)',
-      icon: '<i class="fas fa-book-reader text-emerald-400"></i>',
-      bgColor: 'bg-emerald-800',
+      icon: '<i class="fas fa-book-reader" style="color: #C0A062;"></i>',
+      bgColor: 'bg-[#2B2B2B]',
       keywords: ['books', '844', 'form 3', 'form 4', 'kcse', 'curriculum', 'mathematics', 'biology', 'chemistry', 'physics', 'history', 'geography', 'business', 'literature', 'fasihi'],
       launch: () => {
         windowManager.createWindow({
-          id: 'books844',
-          title: '8-4-4 Form 3 & Form 4 Coursebook Library',
-          icon: '<i class="fas fa-book-reader text-emerald-400"></i>',
-          content: () => createOfflineBrowserApp('dawamu://books-844'),
+          id: 'learningHub',
+          title: 'Learning Hub — DawamuOS',
+          icon: '<i class="fas fa-book-open" style="color: #C0A062;"></i>',
+          content: () => createLearningHubApp({ category: 'revision' }),
+          appOptions: { category: 'revision' },
           width: 1080,
           height: 680
-        });
-      }
-    },
-    {
-      id: 'eduguard',
-      title: 'EduGuard AI',
-      icon: '<i class="fas fa-shield-halved text-emerald-400"></i>',
-      bgColor: 'bg-emerald-700',
-      keywords: ['eduguard', 'ai', 'tutor', 'exam', 'proctor', 'diagnostic', 'curriculum', 'revision', 'kcse', 'learning', 'integrity'],
-      launch: () => {
-        windowManager.createWindow({
-          id: 'eduguard',
-          title: 'EduGuard - AI Learning Intelligence & Exam Guard',
-          icon: '<i class="fas fa-shield-halved text-emerald-400"></i>',
-          content: () => createEduGuardApp(currentStudent),
-          width: 1140,
-          height: 720
         });
       }
     },
@@ -714,23 +777,6 @@ function startDawamuOS() {
           content: () => createDatabaseApp(opts),
           width: 960,
           height: 600
-        });
-      }
-    },
-    {
-      id: 'classroom',
-      title: 'Classroom Tracker',
-      icon: '<i class="fas fa-graduation-cap text-emerald-400"></i>',
-      bgColor: 'bg-emerald-600',
-      keywords: ['classroom', 'assignments', 'due dates', 'subjects', 'homework'],
-      launch: () => {
-        windowManager.createWindow({
-          id: 'classroom',
-          title: 'Classroom Assignment Dashboard',
-          icon: '<i class="fas fa-graduation-cap text-emerald-400"></i>',
-          content: () => createClassroomApp(),
-          width: 820,
-          height: 560
         });
       }
     },
@@ -1333,6 +1379,8 @@ function startDawamuOS() {
     // Initialize OS Shell Modules
     shelf.init(shelfEl, appRegistry);
     launcher.init(launcherEl, appRegistry);
+    commandPalette.init(document.getElementById('command-palette-backdrop'), appRegistry);
+    notificationCenter.init(document.getElementById('notification-center-overlay'));
     quickSettings.init(quickSettingsEl, () => {
       // Open Parental & District Policy inside Settings
       const settingsApp = appRegistry.find((a) => a.id === 'settings');
@@ -1417,6 +1465,12 @@ function startDawamuOS() {
 
   // Check initial curfew rules
   restrictionManager.evaluateSecurityRules();
+
+  // Mount clean non-blocking Desktop Home Dashboard
+  const homeCanvasEl = document.getElementById('desktop-home-canvas');
+  if (homeCanvasEl) {
+    mountDesktopHomeCanvas(homeCanvasEl);
+  }
 
 
 

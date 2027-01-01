@@ -124,7 +124,7 @@ class Launcher {
     }
 
     if (this.activeCategory === 'study') {
-      const studyIds = ['eduguard', 'books844', 'docs', 'classroom', 'offlineBrowser', 'focusTimer'];
+      const studyIds = ['home', 'eduguard', 'learningHub', 'books844', 'docs', 'classroom', 'offlineBrowser', 'focusTimer'];
       list = list.filter((a) => studyIds.includes(a.id));
     } else if (this.activeCategory === 'office') {
       const officeIds = ['word', 'spreadsheet', 'database', 'calculator', 'explorer', 'browser', 'settings', 'adminPanel', 'registry'];
@@ -149,11 +149,11 @@ class Launcher {
     return appList
       .map(
         (app) => `
-      <button class="app-grid-item launcher-app-item p-2.5 rounded-2xl hover:bg-white/10 border border-transparent hover:border-white/15 flex flex-col items-center gap-1.5 text-center transition-all duration-150 active:scale-95 cursor-pointer group shadow-sm" data-app-id="${app.id}" title="Launch ${app.title}">
-        <div class="w-11 h-11 rounded-2xl ${app.bgColor || 'bg-emerald-800'} flex items-center justify-center text-xl text-white shadow-lg shadow-black/30 group-hover:scale-105 transition-transform duration-150 border border-white/20">
+      <button class="app-grid-item launcher-app-item p-2.5 rounded-xl hover:bg-white/5 border border-transparent hover:border-white/10 flex flex-col items-center gap-1.5 text-center transition-all duration-150 cursor-pointer group" data-app-id="${app.id}" title="Launch ${app.title}">
+        <div class="w-10 h-10 rounded-xl flex items-center justify-center text-base text-white transition-transform duration-150" style="background: #2B2B2B; border: 1px solid rgba(255,255,255,0.09);">
           ${app.icon}
         </div>
-        <span class="text-[11px] font-medium text-slate-200 group-hover:text-white line-clamp-1 truncate w-full leading-tight transition-colors">${app.title}</span>
+        <span class="text-[11px] font-medium text-slate-300 group-hover:text-white line-clamp-1 truncate w-full leading-tight transition-colors">${app.title}</span>
       </button>
     `
       )
