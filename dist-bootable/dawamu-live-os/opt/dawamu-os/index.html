@@ -26,7 +26,7 @@
     <div class="p-8 rounded-3xl flex flex-col items-center min-w-[360px] max-w-md w-full mx-4 relative overflow-hidden">
       <img src="assets/dawamu-logo.png" alt="Dawamu Logo" class="h-16 w-auto object-contain mb-4">
       <h2 class="text-white text-2xl font-semibold tracking-tight mb-1">Welcome to DawamuOS</h2>
-      <p class="font-medium text-[11px] uppercase tracking-[0.2em] mb-6" style="color: #C0A062;">Dawamu School &bull; Academic Environment</p>
+      <p class="font-medium text-[11px] uppercase tracking-[0.2em] mb-6" style="color: var(--dm-accent);">Dawamu School &bull; Academic Environment</p>
 
       <form id="os-login-form" class="w-full flex flex-col gap-4" onsubmit="return false;">
         <div class="flex flex-col gap-1.5">
@@ -56,7 +56,7 @@
         </button>
 
         <div class="mt-0.5 text-center">
-          <button type="button" id="btn-open-activation-modal" class="text-xs font-medium cursor-pointer transition-colors flex items-center justify-center gap-1.5 mx-auto py-1" style="color: #C0A062;">
+          <button type="button" id="btn-open-activation-modal" class="text-xs font-medium cursor-pointer transition-colors flex items-center justify-center gap-1.5 mx-auto py-1" style="color: var(--dm-accent);">
             <i class="fas fa-key text-[10px]"></i>
             <span>First-Time Student Setup / Activate Account</span>
           </button>
@@ -70,16 +70,16 @@
       <!-- 1-Click Quick Login Student & Staff Accounts -->
       <div class="mt-5 text-[11px] text-slate-400 border-t border-white/10 pt-4 w-full text-center">
         <div class="mb-2.5 font-medium text-slate-400 flex items-center justify-center gap-1.5">
-          <span class="w-1.5 h-1.5 rounded-full" style="background: #C0A062;"></span>
+          <span class="w-1.5 h-1.5 rounded-full" style="background: var(--dm-accent);"></span>
           <span>Quick Access Profiles</span>
         </div>
         <div class="grid grid-cols-2 gap-2">
           <button type="button" data-quick-login data-adm="1001" data-pass="dawamu2026" class="dm-quick-account-btn truncate">
-            <i class="fas fa-user-graduate text-[11px]" style="color: #C0A062;"></i>
+            <i class="fas fa-user-graduate text-[11px]" style="color: var(--dm-accent);"></i>
             <span>Brian O. (1001)</span>
           </button>
           <button type="button" data-quick-login data-adm="1002" data-pass="dawamu2026" class="dm-quick-account-btn truncate">
-            <i class="fas fa-user-graduate text-[11px]" style="color: #C0A062;"></i>
+            <i class="fas fa-user-graduate text-[11px]" style="color: var(--dm-accent);"></i>
             <span>Kevin M. (1002)</span>
           </button>
           <button type="button" data-quick-login data-adm="teacher" data-pass="teacher2026" class="dm-quick-account-btn truncate">

@@ -214,9 +214,9 @@ export function createEduGuardApp(student = null, options = {}) {
 
     root.innerHTML = `
       <!-- Top Application Header Bar (Dawamu Obsidian & Gold) -->
-      <header class="px-5 py-3 flex items-center justify-between shrink-0 z-20" style="background: #181818; border-bottom: 1px solid rgba(255,255,255,0.08);">
+      <header class="px-5 py-3 flex items-center justify-between shrink-0 z-20" style="background: var(--dm-bg-deep); border-bottom: 1px solid var(--dm-border);">
         <div class="flex items-center gap-3">
-          <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style="background: rgba(192,160,98,0.14); border: 1px solid rgba(192,160,98,0.34); color: #C0A062;">
+          <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style="background: var(--dm-accent-muted); border: 1px solid var(--dm-accent-border); color: var(--dm-accent);">
             <i class="fas fa-wand-magic-sparkles text-sm"></i>
           </div>
           <div>
@@ -224,31 +224,31 @@ export function createEduGuardApp(student = null, options = {}) {
               <span class="font-semibold text-sm tracking-tight text-white">Dawamu AI</span>
               <span class="dm-pill dm-pill-gold text-[10px]">Academic Studio</span>
             </div>
-            <div class="text-[11px]" style="color: #9A9AA2;">Concept explanations, homework breakdowns, revision &amp; EduGuard diagnostics</div>
+            <div class="text-[11px]" style="color: var(--dm-text-secondary);">Concept explanations, homework breakdowns, revision &amp; EduGuard diagnostics</div>
           </div>
         </div>
 
         <!-- Backend Connectivity & Profile -->
         <div class="flex items-center gap-2.5 text-xs">
-          <button id="eduguard-retry-conn-btn" type="button" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg cursor-pointer transition-colors" style="background: #232323; border: 1px solid rgba(255,255,255,0.09); color: ${isBackendOnline ? '#6EE7B7' : '#D4D4D8'};" title="Check Dawamu AI backend connection (localhost:8000)">
+          <button id="eduguard-retry-conn-btn" type="button" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg cursor-pointer transition-colors" style="background: var(--dm-card-bg); border: 1px solid var(--dm-border); color: ${isBackendOnline ? '#6EE7B7' : 'var(--dm-text-secondary)'};" title="Check Dawamu AI backend connection (localhost:8000)">
             <span class="w-2 h-2 rounded-full" style="background: ${isBackendOnline ? '#34D399' : '#E5A93C'};"></span>
             <span class="text-[11px] font-medium">${isCheckingBackend ? 'Checking server…' : (isBackendOnline ? 'AI Backend Online · :8000' : 'AI Backend Offline · Retry')}</span>
           </button>
 
           <!-- Mode Switcher Toggle: Native OS UI vs Flutter Web Canvas -->
           <button id="eduguard-canvas-toggle" class="dm-btn-secondary py-1.5 px-3 text-[11px]" title="Toggle Flutter Canvas Engine">
-            <i class="fas ${isCanvasMode ? 'fa-desktop' : 'fa-layer-group'}" style="color: #C0A062;"></i>
+            <i class="fas ${isCanvasMode ? 'fa-desktop' : 'fa-layer-group'}" style="color: var(--dm-accent);"></i>
             <span>${isCanvasMode ? 'Native View' : 'Canvas View'}</span>
           </button>
 
           <!-- User Badge -->
-          <div class="flex items-center gap-2 pl-2.5" style="border-left: 1px solid rgba(255,255,255,0.08);">
-            <div class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-semibold" style="background: #2B2B2B; border: 1px solid rgba(192,160,98,0.3); color: #C0A062;">
+          <div class="flex items-center gap-2 pl-2.5" style="border-left: 1px solid var(--dm-border);">
+            <div class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-semibold" style="background: var(--dm-surface); border: 1px solid var(--dm-accent-border); color: var(--dm-accent);">
               ${initials}
             </div>
             <div class="hidden md:flex flex-col text-left leading-tight">
               <span class="text-white font-medium text-xs">${esc(currentStudent.name)}</span>
-              <span class="text-[10px] font-mono" style="color: #9A9AA2;">Adm ${esc(currentStudent.admNo)} &middot; ${esc(currentStudent.grade)}</span>
+              <span class="text-[10px] font-mono" style="color: var(--dm-text-secondary);">Adm ${esc(currentStudent.admNo)} &middot; ${esc(currentStudent.grade)}</span>
             </div>
           </div>
         </div>
@@ -258,17 +258,17 @@ export function createEduGuardApp(student = null, options = {}) {
       <div class="flex-1 flex overflow-hidden relative">
         ${isCanvasMode ? `
           <!-- Flutter Web Live Canvas Mode Embed -->
-          <div class="w-full h-full flex flex-col" style="background: #1A1A1A;">
-            <div class="px-4 py-2 flex items-center justify-between text-xs" style="background: #222222; border-bottom: 1px solid rgba(255,255,255,0.08); color: #D4D4D8;">
+          <div class="w-full h-full flex flex-col" style="background: var(--dm-bg);">
+            <div class="px-4 py-2 flex items-center justify-between text-xs" style="background: #222222; border-bottom: 1px solid var(--dm-border); color: var(--dm-text-secondary);">
               <div class="flex items-center gap-2">
-                <i class="fas fa-layer-group" style="color: #C0A062;"></i>
+                <i class="fas fa-layer-group" style="color: var(--dm-accent);"></i>
                 <span class="font-medium text-white">EduGuard Flutter Web Canvas Engine</span>
               </div>
               <button id="exit-canvas-mode-btn" class="dm-btn-secondary py-1 px-3 text-[11px]">
                 Back to Native View
               </button>
             </div>
-            <iframe id="flutter-web-frame" src="EduGuard/frontend/build/web/index.html" class="w-full flex-1 border-0" style="background: #1A1A1A;"></iframe>
+            <iframe id="flutter-web-frame" src="EduGuard/frontend/build/web/index.html" class="w-full flex-1 border-0" style="background: var(--dm-bg);"></iframe>
           </div>
         ` : `
           <!-- Desktop Navigation Sidebar -->
@@ -277,14 +277,14 @@ export function createEduGuardApp(student = null, options = {}) {
 
               <!-- Section: DAWAMU AI -->
               <div>
-                <div class="px-3 mb-2 text-[10px] font-semibold tracking-wider uppercase" style="color: #71717A;">Dawamu AI</div>
+                <div class="px-3 mb-2 text-[10px] font-semibold tracking-wider uppercase" style="color: var(--dm-text-muted);">Dawamu AI</div>
                 <div class="space-y-1">
                   <button class="eduguard-nav-item w-full ${activeTab === 'tutor' ? 'active' : ''}" data-tab="tutor">
-                    <i class="fas fa-wand-magic-sparkles w-4 text-center" style="color: ${activeTab === 'tutor' ? '#C0A062' : '#71717A'};"></i>
+                    <i class="fas fa-wand-magic-sparkles w-4 text-center" style="color: ${activeTab === 'tutor' ? 'var(--dm-accent)' : 'var(--dm-text-muted)'};"></i>
                     <span>AI Study Assistant</span>
                   </button>
                   <button class="eduguard-nav-item w-full ${activeTab === 'notes' ? 'active' : ''}" data-tab="notes">
-                    <i class="fas fa-file-lines w-4 text-center" style="color: ${activeTab === 'notes' ? '#C0A062' : '#71717A'};"></i>
+                    <i class="fas fa-file-lines w-4 text-center" style="color: ${activeTab === 'notes' ? 'var(--dm-accent)' : 'var(--dm-text-muted)'};"></i>
                     <span>Notes Summariser</span>
                   </button>
                 </div>
@@ -292,34 +292,34 @@ export function createEduGuardApp(student = null, options = {}) {
 
               <!-- Section: LEARNING INTELLIGENCE -->
               <div>
-                <div class="px-3 mb-2 text-[10px] font-semibold tracking-wider uppercase" style="color: #71717A;">Revision &amp; Diagnostics</div>
+                <div class="px-3 mb-2 text-[10px] font-semibold tracking-wider uppercase" style="color: var(--dm-text-muted);">Revision &amp; Diagnostics</div>
                 <div class="space-y-1">
                   <button class="eduguard-nav-item w-full ${activeTab === 'dashboard' ? 'active' : ''}" data-tab="dashboard">
-                    <i class="fas fa-gauge-high w-4 text-center" style="color: ${activeTab === 'dashboard' ? '#C0A062' : '#71717A'};"></i>
+                    <i class="fas fa-gauge-high w-4 text-center" style="color: ${activeTab === 'dashboard' ? 'var(--dm-accent)' : 'var(--dm-text-muted)'};"></i>
                     <span>Mastery Overview</span>
                   </button>
                   <button class="eduguard-nav-item w-full ${activeTab === 'curriculum' ? 'active' : ''}" data-tab="curriculum">
-                    <i class="fas fa-book-bookmark w-4 text-center" style="color: ${activeTab === 'curriculum' ? '#C0A062' : '#71717A'};"></i>
+                    <i class="fas fa-book-bookmark w-4 text-center" style="color: ${activeTab === 'curriculum' ? 'var(--dm-accent)' : 'var(--dm-text-muted)'};"></i>
                     <span>Curriculum Explorer</span>
                   </button>
                   <button class="eduguard-nav-item w-full ${activeTab === 'diagnostic' ? 'active' : ''}" data-tab="diagnostic">
-                    <i class="fas fa-stethoscope w-4 text-center" style="color: ${activeTab === 'diagnostic' ? '#C0A062' : '#71717A'};"></i>
+                    <i class="fas fa-stethoscope w-4 text-center" style="color: ${activeTab === 'diagnostic' ? 'var(--dm-accent)' : 'var(--dm-text-muted)'};"></i>
                     <span>Diagnostic Test</span>
                   </button>
                   <button class="eduguard-nav-item w-full ${activeTab === 'whystruggling' ? 'active' : ''}" data-tab="whystruggling">
-                    <i class="fas fa-magnifying-glass-chart w-4 text-center" style="color: ${activeTab === 'whystruggling' ? '#C0A062' : '#71717A'};"></i>
+                    <i class="fas fa-magnifying-glass-chart w-4 text-center" style="color: ${activeTab === 'whystruggling' ? 'var(--dm-accent)' : 'var(--dm-text-muted)'};"></i>
                     <span>Gap Diagnosis</span>
                   </button>
                   <button class="eduguard-nav-item w-full ${activeTab === 'retention' ? 'active' : ''}" data-tab="retention">
-                    <i class="fas fa-rotate-right w-4 text-center" style="color: ${activeTab === 'retention' ? '#C0A062' : '#71717A'};"></i>
+                    <i class="fas fa-rotate-right w-4 text-center" style="color: ${activeTab === 'retention' ? 'var(--dm-accent)' : 'var(--dm-text-muted)'};"></i>
                     <span>Retention Center</span>
                   </button>
                   <button class="eduguard-nav-item w-full ${activeTab === 'knowledgemap' ? 'active' : ''}" data-tab="knowledgemap">
-                    <i class="fas fa-circle-nodes w-4 text-center" style="color: ${activeTab === 'knowledgemap' ? '#C0A062' : '#71717A'};"></i>
+                    <i class="fas fa-circle-nodes w-4 text-center" style="color: ${activeTab === 'knowledgemap' ? 'var(--dm-accent)' : 'var(--dm-text-muted)'};"></i>
                     <span>Knowledge Map</span>
                   </button>
                   <button class="eduguard-nav-item w-full ${activeTab === 'timeline' ? 'active' : ''}" data-tab="timeline">
-                    <i class="fas fa-timeline w-4 text-center" style="color: ${activeTab === 'timeline' ? '#C0A062' : '#71717A'};"></i>
+                    <i class="fas fa-timeline w-4 text-center" style="color: ${activeTab === 'timeline' ? 'var(--dm-accent)' : 'var(--dm-text-muted)'};"></i>
                     <span>Learning Timeline</span>
                   </button>
                 </div>
@@ -327,14 +327,14 @@ export function createEduGuardApp(student = null, options = {}) {
 
               <!-- Section: EDUCATOR & INTEGRITY -->
               <div>
-                <div class="px-3 mb-2 text-[10px] font-semibold tracking-wider uppercase" style="color: #71717A;">Educator &amp; Exam</div>
+                <div class="px-3 mb-2 text-[10px] font-semibold tracking-wider uppercase" style="color: var(--dm-text-muted);">Educator &amp; Exam</div>
                 <div class="space-y-1">
                   <button class="eduguard-nav-item w-full ${activeTab === 'teacher' ? 'active' : ''}" data-tab="teacher">
-                    <i class="fas fa-chalkboard-user w-4 text-center" style="color: ${activeTab === 'teacher' ? '#C0A062' : '#71717A'};"></i>
+                    <i class="fas fa-chalkboard-user w-4 text-center" style="color: ${activeTab === 'teacher' ? 'var(--dm-accent)' : 'var(--dm-text-muted)'};"></i>
                     <span>Teacher Class Hub</span>
                   </button>
                   <button class="eduguard-nav-item w-full ${activeTab === 'proctor' ? 'active' : ''}" data-tab="proctor">
-                    <i class="fas fa-shield-halved w-4 text-center" style="color: ${proctorActive ? '#F87171' : (activeTab === 'proctor' ? '#C0A062' : '#71717A')};"></i>
+                    <i class="fas fa-shield-halved w-4 text-center" style="color: ${proctorActive ? '#F87171' : (activeTab === 'proctor' ? 'var(--dm-accent)' : 'var(--dm-text-muted)')};"></i>
                     <span>Exam Guard Shield</span>
                   </button>
                 </div>
@@ -342,20 +342,20 @@ export function createEduGuardApp(student = null, options = {}) {
             </div>
 
             <!-- Sidebar Footer: Offline Sync -->
-            <div class="p-3.5 text-xs" style="border-top: 1px solid rgba(255,255,255,0.08); background: #141414;">
+            <div class="p-3.5 text-xs" style="border-top: 1px solid var(--dm-border); background: var(--dm-bg-deep);">
               <div class="flex items-center justify-between mb-2">
-                <span class="text-[11px]" style="color: #9A9AA2;">Offline Queue</span>
-                <span class="font-mono text-[11px] font-semibold" style="color: #C0A062;">${client.getPendingQueueCount()} cached</span>
+                <span class="text-[11px]" style="color: var(--dm-text-secondary);">Offline Queue</span>
+                <span class="font-mono text-[11px] font-semibold" style="color: var(--dm-accent);">${client.getPendingQueueCount()} cached</span>
               </div>
               <button id="eduguard-sync-btn" class="dm-btn-secondary w-full py-2 text-xs">
-                <i class="fas fa-arrows-rotate text-[11px]" style="color: #C0A062;"></i>
+                <i class="fas fa-arrows-rotate text-[11px]" style="color: var(--dm-accent);"></i>
                 <span>Sync with Server</span>
               </button>
             </div>
           </aside>
 
           <!-- Main Dynamic Content Workspace -->
-          <main id="eduguard-content-area" class="flex-1 overflow-y-auto p-6 md:p-8 relative" style="background: #1A1A1A;">
+          <main id="eduguard-content-area" class="flex-1 overflow-y-auto p-6 md:p-8 relative" style="background: var(--dm-bg);">
             <!-- Dynamic Tab Content Rendered Here -->
           </main>
         `}
@@ -1436,9 +1436,9 @@ export function createEduGuardApp(student = null, options = {}) {
     const activeSubjectObj = LOCAL_SUBJECTS.find((s) => s.id === selectedSubjectId) || LOCAL_SUBJECTS[0];
 
     container.innerHTML = `
-      <div class="flex flex-col h-full -m-6 md:-m-8 p-6 md:p-7" style="background: #1A1A1A;">
+      <div class="flex flex-col h-full -m-6 md:-m-8 p-6 md:p-7" style="background: var(--dm-bg);">
         <!-- Dawamu AI Study Studio Top Controls -->
-        <div class="flex flex-wrap items-center justify-between gap-2.5 pb-3.5 shrink-0" style="border-bottom: 1px solid rgba(255,255,255,0.08);">
+        <div class="flex flex-wrap items-center justify-between gap-2.5 pb-3.5 shrink-0" style="border-bottom: 1px solid var(--dm-border);">
           <div class="flex flex-wrap items-center gap-2">
             <select id="dawamu-ai-subject-select" class="dm-input dm-select-inline py-1.5 px-3 text-xs">
               ${LOCAL_SUBJECTS.map((s) => `<option value="${s.id}" ${s.id === selectedSubjectId ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}
@@ -1450,10 +1450,10 @@ export function createEduGuardApp(student = null, options = {}) {
 
           <div class="flex items-center gap-2">
             <button type="button" id="dawamu-ai-summarise-btn" class="dm-btn-secondary py-1.5 px-3 text-[11px]">
-              <i class="fas fa-file-lines" style="color: #C0A062;"></i> Summarise Notes
+              <i class="fas fa-file-lines" style="color: var(--dm-accent);"></i> Summarise Notes
             </button>
             <button type="button" id="dawamu-ai-resources-btn" class="dm-btn-secondary py-1.5 px-3 text-[11px]">
-              <i class="fas fa-book-open" style="color: #C0A062;"></i> Find Resources
+              <i class="fas fa-book-open" style="color: var(--dm-accent);"></i> Find Resources
             </button>
             ${chatMessages.length > 0 ? `
               <button type="button" id="dawamu-ai-clear-btn" class="dm-btn-ghost py-1.5 px-2.5 text-[11px]" title="Clear conversation">
@@ -1464,10 +1464,10 @@ export function createEduGuardApp(student = null, options = {}) {
         </div>
 
         <!-- Study Mode Selector Bar -->
-        <div class="flex items-center flex-wrap gap-1.5 py-2.5 shrink-0" style="border-bottom: 1px solid rgba(255,255,255,0.06);">
+        <div class="flex items-center flex-wrap gap-1.5 py-2.5 shrink-0" style="border-bottom: 1px solid var(--dm-border);">
           ${studyModes.map((m) => `
             <button type="button" class="dawamu-ai-mode-btn dm-tab-btn shrink-0 ${tutorMode === m.id ? 'active' : ''}" style="padding: 5px 10px; font-size: 11px;" data-mode="${m.id}">
-              <i class="fas ${m.icon} text-[10px]" style="color: ${tutorMode === m.id ? '#C0A062' : '#71717A'};"></i>
+              <i class="fas ${m.icon} text-[10px]" style="color: ${tutorMode === m.id ? 'var(--dm-accent)' : 'var(--dm-text-muted)'};"></i>
               <span>${m.label}</span>
             </button>
           `).join('')}
@@ -1475,12 +1475,12 @@ export function createEduGuardApp(student = null, options = {}) {
 
         <!-- Honest Backend Connection Status Notice (only when backend is offline) -->
         ${!isBackendOnline ? `
-          <div class="mt-3 px-4 py-3 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0" style="background: #24221E; border: 1px solid rgba(192,160,98,0.28);">
+          <div class="mt-3 px-4 py-3 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0" style="background: var(--dm-accent-muted); border: 1px solid var(--dm-accent-border);">
             <div class="flex items-start gap-3">
-              <i class="fas fa-plug-circle-exclamation mt-0.5 text-sm" style="color: #C0A062;"></i>
+              <i class="fas fa-plug-circle-exclamation mt-0.5 text-sm" style="color: var(--dm-accent);"></i>
               <div class="space-y-0.5">
                 <div class="text-xs font-semibold text-white">Dawamu AI Backend Not Connected</div>
-                <p class="text-[11px] leading-relaxed" style="color: #A1A1AA;">
+                <p class="text-[11px] leading-relaxed" style="color: var(--dm-text-secondary);">
                   Live AI tutoring connects to <code class="font-mono text-white">http://127.0.0.1:8000</code> (EduGuard FastAPI + Gemini). Start the backend server for live AI responses, or use your offline Learning Hub coursebooks &amp; Diagnostics below.
                 </p>
               </div>
@@ -1501,11 +1501,11 @@ export function createEduGuardApp(student = null, options = {}) {
           ${chatMessages.length === 0 ? `
             <div class="max-w-2xl mx-auto py-6 space-y-6">
               <div class="text-center space-y-2">
-                <div class="w-12 h-12 rounded-2xl mx-auto flex items-center justify-center" style="background: rgba(192,160,98,0.12); border: 1px solid rgba(192,160,98,0.3); color: #C0A062;">
+                <div class="w-12 h-12 rounded-2xl mx-auto flex items-center justify-center" style="background: var(--dm-accent-muted); border: 1px solid var(--dm-accent-border); color: var(--dm-accent);">
                   <i class="fas fa-wand-magic-sparkles text-lg"></i>
                 </div>
                 <h2 class="text-lg font-semibold text-white tracking-tight">How can I help with ${esc(tutorTopicTitle)}?</h2>
-                <p class="text-xs max-w-md mx-auto leading-relaxed" style="color: #9A9AA2;">
+                <p class="text-xs max-w-md mx-auto leading-relaxed" style="color: var(--dm-text-secondary);">
                   Ask a question in ${esc(activeSubjectObj.name)}, paste a homework problem to break down step by step, or pick a study prompt below.
                 </p>
               </div>
@@ -1514,10 +1514,10 @@ export function createEduGuardApp(student = null, options = {}) {
                 ${studyModes.slice(0, 4).map((m) => `
                   <button type="button" class="tutor-quick-prompt-btn dm-card dm-card-interactive p-3.5 text-left space-y-1" data-mode="${m.id}" data-prompt="${esc(m.prompt)}">
                     <div class="flex items-center gap-2 text-xs font-semibold text-white">
-                      <i class="fas ${m.icon} text-[11px]" style="color: #C0A062;"></i>
+                      <i class="fas ${m.icon} text-[11px]" style="color: var(--dm-accent);"></i>
                       <span>${m.label}</span>
                     </div>
-                    <div class="text-[11px] leading-snug" style="color: #9A9AA2;">${esc(m.prompt)}</div>
+                    <div class="text-[11px] leading-snug" style="color: var(--dm-text-secondary);">${esc(m.prompt)}</div>
                   </button>
                 `).join('')}
               </div>
@@ -1526,9 +1526,9 @@ export function createEduGuardApp(student = null, options = {}) {
             if (msg.sender === 'user') {
               return `
                 <div class="flex justify-end">
-                  <div class="max-w-xl rounded-2xl px-4 py-3 text-xs leading-relaxed" style="background: #2B2B2B; border: 1px solid rgba(192,160,98,0.30); color: #FFFFFF;">
+                  <div class="max-w-xl rounded-2xl px-4 py-3 text-xs leading-relaxed" style="background: var(--dm-surface); border: 1px solid var(--dm-accent-border); color: #FFFFFF;">
                     <div class="whitespace-pre-wrap selectable-text">${esc(msg.text)}</div>
-                    <div class="flex items-center justify-end gap-2 mt-1.5 text-[10px] font-mono" style="color: #9A9AA2;">
+                    <div class="flex items-center justify-end gap-2 mt-1.5 text-[10px] font-mono" style="color: var(--dm-text-secondary);">
                       <span>${esc(msg.mode || '')}</span>
                       <span>&middot;</span>
                       <span>${esc(msg.time)}</span>
@@ -1541,7 +1541,7 @@ export function createEduGuardApp(student = null, options = {}) {
             if (msg.offlineError) {
               return `
                 <div class="flex items-start gap-3">
-                  <div class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0" style="background: #2B2B2B; border: 1px solid rgba(229,169,60,0.35); color: #E5A93C;">
+                  <div class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0" style="background: var(--dm-surface); border: 1px solid rgba(229,169,60,0.35); color: #E5A93C;">
                     <i class="fas fa-plug-circle-xmark text-xs"></i>
                   </div>
                   <div class="max-w-2xl dm-card p-4 space-y-3 text-xs">
@@ -1549,8 +1549,8 @@ export function createEduGuardApp(student = null, options = {}) {
                       <span class="font-semibold text-white">Unable to Reach Dawamu AI Server</span>
                       <span class="dm-pill dm-pill-warn text-[10px]">Offline</span>
                     </div>
-                    <p class="leading-relaxed" style="color: #A1A1AA;">${esc(msg.error)}</p>
-                    <p class="text-[11px]" style="color: #71717A;">
+                    <p class="leading-relaxed" style="color: var(--dm-text-secondary);">${esc(msg.error)}</p>
+                    <p class="text-[11px]" style="color: var(--dm-text-muted);">
                       Dawamu AI does not generate simulated responses when disconnected. Start the local backend (<code class="font-mono text-slate-300">uvicorn app.main:app --port 8000</code> inside <code class="font-mono text-slate-300">EduGuard/backend</code>) and retry, or study directly using your offline curriculum tools:
                     </p>
                     <div class="flex flex-wrap gap-2 pt-1">
@@ -1558,10 +1558,10 @@ export function createEduGuardApp(student = null, options = {}) {
                         <i class="fas fa-rotate"></i> Retry Prompt
                       </button>
                       <button type="button" class="dawamu-ai-open-hub-topic dm-btn-secondary py-1.5 px-3 text-[11px]" data-subject="${esc(activeSubjectObj.name)}">
-                        <i class="fas fa-book-open" style="color: #C0A062;"></i> Open ${esc(activeSubjectObj.name)} in Learning Hub
+                        <i class="fas fa-book-open" style="color: var(--dm-accent);"></i> Open ${esc(activeSubjectObj.name)} in Learning Hub
                       </button>
                       <button type="button" class="dawamu-ai-start-diag dm-btn-secondary py-1.5 px-3 text-[11px]">
-                        <i class="fas fa-stethoscope" style="color: #C0A062;"></i> Take Offline Diagnostic
+                        <i class="fas fa-stethoscope" style="color: var(--dm-accent);"></i> Take Offline Diagnostic
                       </button>
                     </div>
                   </div>
@@ -1572,7 +1572,7 @@ export function createEduGuardApp(student = null, options = {}) {
             const s = msg.structured;
             return `
               <div class="flex items-start gap-3">
-                <div class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0" style="background: rgba(192,160,98,0.14); border: 1px solid rgba(192,160,98,0.34); color: #C0A062;">
+                <div class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0" style="background: var(--dm-accent-muted); border: 1px solid var(--dm-accent-border); color: var(--dm-accent);">
                   <i class="fas fa-wand-magic-sparkles text-xs"></i>
                 </div>
                 <div class="max-w-2xl dm-card p-4 space-y-3 text-xs leading-relaxed">
@@ -1586,25 +1586,25 @@ export function createEduGuardApp(student = null, options = {}) {
                         <i class="far fa-copy"></i> Copy
                       </button>
                     </div>
-                    ${s.explanation ? `<p class="whitespace-pre-wrap selectable-text" style="color: #E4E4E7;">${esc(s.explanation)}</p>` : ''}
+                    ${s.explanation ? `<p class="whitespace-pre-wrap selectable-text" style="color: var(--dm-text);">${esc(s.explanation)}</p>` : ''}
                     ${s.steps && s.steps.length ? `
-                      <div class="p-3 rounded-xl space-y-1.5" style="background: #1C1C1C; border: 1px solid rgba(255,255,255,0.06);">
-                        <div class="text-[10px] font-semibold uppercase tracking-wider" style="color: #C0A062;">Step-by-Step</div>
-                        <ol class="space-y-1 list-decimal list-inside selectable-text" style="color: #D4D4D8;">
+                      <div class="p-3 rounded-xl space-y-1.5" style="background: var(--dm-surface-soft); border: 1px solid var(--dm-border);">
+                        <div class="text-[10px] font-semibold uppercase tracking-wider" style="color: var(--dm-accent);">Step-by-Step</div>
+                        <ol class="space-y-1 list-decimal list-inside selectable-text" style="color: var(--dm-text-secondary);">
                           ${s.steps.map((st) => `<li>${esc(st)}</li>`).join('')}
                         </ol>
                       </div>
                     ` : ''}
                     ${s.example ? `
-                      <div class="p-3 rounded-xl space-y-1" style="background: #1C1C1C; border-left: 2px solid #C0A062;">
-                        <div class="text-[10px] font-semibold uppercase tracking-wider" style="color: #C0A062;">Worked Example</div>
-                        <div class="whitespace-pre-wrap selectable-text" style="color: #E4E4E7;">${esc(s.example)}</div>
+                      <div class="p-3 rounded-xl space-y-1" style="background: var(--dm-surface-soft); border-left: 2px solid var(--dm-accent);">
+                        <div class="text-[10px] font-semibold uppercase tracking-wider" style="color: var(--dm-accent);">Worked Example</div>
+                        <div class="whitespace-pre-wrap selectable-text" style="color: var(--dm-text);">${esc(s.example)}</div>
                       </div>
                     ` : ''}
                     ${s.checkQuestion ? `
-                      <div class="p-3 rounded-xl flex flex-col md:flex-row md:items-center justify-between gap-2" style="background: #282621; border: 1px solid rgba(192,160,98,0.25);">
+                      <div class="p-3 rounded-xl flex flex-col md:flex-row md:items-center justify-between gap-2" style="background: var(--dm-accent-muted); border: 1px solid var(--dm-accent-border);">
                         <div>
-                          <div class="text-[10px] font-semibold uppercase tracking-wider" style="color: #C0A062;">Check Your Understanding</div>
+                          <div class="text-[10px] font-semibold uppercase tracking-wider" style="color: var(--dm-accent);">Check Your Understanding</div>
                           <div class="text-white mt-0.5 selectable-text">${esc(s.checkQuestion)}</div>
                         </div>
                         <button type="button" class="dawamu-ai-answer-check dm-btn-secondary py-1 px-2.5 text-[11px] shrink-0" data-question="${esc(s.checkQuestion)}">
@@ -1612,9 +1612,9 @@ export function createEduGuardApp(student = null, options = {}) {
                         </button>
                       </div>
                     ` : ''}
-                    ${s.encouragement ? `<div class="text-[11px] italic" style="color: #9A9AA2;">${esc(s.encouragement)}</div>` : ''}
-                  ` : `<div class="whitespace-pre-wrap selectable-text" style="color: #E4E4E7;">${esc(msg.text)}</div>`}
-                  <div class="text-[10px] font-mono text-right" style="color: #71717A;">${esc(msg.time)}</div>
+                    ${s.encouragement ? `<div class="text-[11px] italic" style="color: var(--dm-text-secondary);">${esc(s.encouragement)}</div>` : ''}
+                  ` : `<div class="whitespace-pre-wrap selectable-text" style="color: var(--dm-text);">${esc(msg.text)}</div>`}
+                  <div class="text-[10px] font-mono text-right" style="color: var(--dm-text-muted);">${esc(msg.time)}</div>
                 </div>
               </div>
             `;
@@ -1622,16 +1622,16 @@ export function createEduGuardApp(student = null, options = {}) {
 
           ${tutorIsLoading ? `
             <div class="flex items-center gap-3">
-              <div class="w-8 h-8 rounded-xl flex items-center justify-center text-xs" style="background: rgba(192,160,98,0.14); color: #C0A062;">
+              <div class="w-8 h-8 rounded-xl flex items-center justify-center text-xs" style="background: var(--dm-accent-muted); color: var(--dm-accent);">
                 <i class="fas fa-circle-notch fa-spin"></i>
               </div>
-              <div class="text-xs" style="color: #A1A1AA;">Dawamu AI is preparing a structured explanation for ${esc(tutorTopicTitle)}…</div>
+              <div class="text-xs" style="color: var(--dm-text-secondary);">Dawamu AI is preparing a structured explanation for ${esc(tutorTopicTitle)}…</div>
             </div>
           ` : ''}
         </div>
 
         <!-- Composer Bar -->
-        <div class="pt-3 shrink-0" style="border-top: 1px solid rgba(255,255,255,0.08);">
+        <div class="pt-3 shrink-0" style="border-top: 1px solid var(--dm-border);">
           <form id="tutor-chat-form" class="flex items-center gap-2.5">
             <input type="text" id="tutor-chat-input" placeholder="Ask Dawamu AI to explain a concept, break down homework, or quiz you on ${esc(tutorTopicTitle)}…"
               autocomplete="off" class="dm-input flex-1 py-2.5 px-4 text-xs">
@@ -1883,12 +1883,12 @@ export function createEduGuardApp(student = null, options = {}) {
       if (notesErrorMessage) {
         const errBox = document.createElement('div');
         errBox.className = 'max-w-3xl mx-auto mt-4 p-4 rounded-xl text-xs flex items-start gap-3';
-        errBox.style.cssText = 'background: #24221E; border: 1px solid rgba(192,160,98,0.34); color: #E4E4E7;';
+        errBox.style.cssText = 'background: var(--dm-accent-muted); border: 1px solid var(--dm-accent-border); color: var(--dm-text);';
         errBox.innerHTML = `
-          <i class="fas fa-plug-circle-exclamation mt-0.5" style="color: #C0A062;"></i>
+          <i class="fas fa-plug-circle-exclamation mt-0.5" style="color: var(--dm-accent);"></i>
           <div>
             <div class="font-semibold text-white">Live AI Server Required for Notes Analysis</div>
-            <p class="mt-1" style="color: #A1A1AA;">${esc(notesErrorMessage)} Start <code class="font-mono text-white">EduGuard/backend</code> on port 8000 and try again.</p>
+            <p class="mt-1" style="color: var(--dm-text-secondary);">${esc(notesErrorMessage)} Start <code class="font-mono text-white">EduGuard/backend</code> on port 8000 and try again.</p>
           </div>
         `;
         container.appendChild(errBox);

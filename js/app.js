@@ -562,14 +562,14 @@ function startDawamuOS() {
     {
       id: 'home',
       title: 'Home Dashboard',
-      icon: '<i class="fas fa-compass" style="color: #C0A062;"></i>',
+      icon: '<i class="fas fa-compass" style="color: var(--dm-accent);"></i>',
       bgColor: 'bg-[#2B2B2B]',
       keywords: ['home', 'dashboard', 'overview', 'welcome', 'announcements', 'schedule', 'progress'],
       launch: () => {
         windowManager.createWindow({
           id: 'home',
           title: 'Home — DawamuOS',
-          icon: '<i class="fas fa-compass" style="color: #C0A062;"></i>',
+          icon: '<i class="fas fa-compass" style="color: var(--dm-accent);"></i>',
           content: () => createHomeDashboardApp(),
           width: 1060,
           height: 680
@@ -579,14 +579,14 @@ function startDawamuOS() {
     {
       id: 'eduguard',
       title: 'Dawamu AI',
-      icon: '<i class="fas fa-wand-magic-sparkles" style="color: #C0A062;"></i>',
+      icon: '<i class="fas fa-wand-magic-sparkles" style="color: var(--dm-accent);"></i>',
       bgColor: 'bg-[#2B2B2B]',
       keywords: ['dawamu ai', 'eduguard', 'ai', 'tutor', 'assistant', 'homework', 'explain', 'revision', 'diagnostic', 'exam', 'proctor', 'kcse'],
       launch: (opts = {}) => {
         windowManager.createWindow({
           id: 'eduguard',
           title: 'Dawamu AI — Academic Assistant & EduGuard',
-          icon: '<i class="fas fa-wand-magic-sparkles" style="color: #C0A062;"></i>',
+          icon: '<i class="fas fa-wand-magic-sparkles" style="color: var(--dm-accent);"></i>',
           content: () => createEduGuardApp(currentStudent, opts),
           appOptions: opts && Object.keys(opts).length ? opts : undefined,
           width: 1140,
@@ -597,14 +597,14 @@ function startDawamuOS() {
     {
       id: 'learningHub',
       title: 'Learning Hub',
-      icon: '<i class="fas fa-book-open" style="color: #C0A062;"></i>',
+      icon: '<i class="fas fa-book-open" style="color: var(--dm-accent);"></i>',
       bgColor: 'bg-[#2B2B2B]',
       keywords: ['learning hub', 'notes', 'books', '844', 'revision', 'past papers', 'resources', 'subjects', 'kcse', 'library'],
       launch: (opts = {}) => {
         windowManager.createWindow({
           id: 'learningHub',
           title: 'Learning Hub — DawamuOS',
-          icon: '<i class="fas fa-book-open" style="color: #C0A062;"></i>',
+          icon: '<i class="fas fa-book-open" style="color: var(--dm-accent);"></i>',
           content: () => createLearningHubApp(opts),
           appOptions: opts && Object.keys(opts).length ? opts : undefined,
           width: 1080,
@@ -615,14 +615,14 @@ function startDawamuOS() {
     {
       id: 'classroom',
       title: 'Assignments & Schedule',
-      icon: '<i class="fas fa-calendar-check" style="color: #C0A062;"></i>',
+      icon: '<i class="fas fa-calendar-check" style="color: var(--dm-accent);"></i>',
       bgColor: 'bg-[#2B2B2B]',
       keywords: ['assignments', 'schedule', 'timetable', 'lessons', 'classroom', 'deadlines', 'homework', 'events'],
       launch: (opts = {}) => {
         windowManager.createWindow({
           id: 'classroom',
           title: 'Assignments & Schedule — DawamuOS',
-          icon: '<i class="fas fa-calendar-check" style="color: #C0A062;"></i>',
+          icon: '<i class="fas fa-calendar-check" style="color: var(--dm-accent);"></i>',
           content: () => createClassroomApp(opts),
           appOptions: opts && Object.keys(opts).length ? opts : undefined,
           width: 960,
@@ -685,14 +685,14 @@ function startDawamuOS() {
     {
       id: 'books844',
       title: '8-4-4 Coursebooks (F3 & F4)',
-      icon: '<i class="fas fa-book-reader" style="color: #C0A062;"></i>',
+      icon: '<i class="fas fa-book-reader" style="color: var(--dm-accent);"></i>',
       bgColor: 'bg-[#2B2B2B]',
       keywords: ['books', '844', 'form 3', 'form 4', 'kcse', 'curriculum', 'mathematics', 'biology', 'chemistry', 'physics', 'history', 'geography', 'business', 'literature', 'fasihi'],
       launch: () => {
         windowManager.createWindow({
           id: 'learningHub',
           title: 'Learning Hub — DawamuOS',
-          icon: '<i class="fas fa-book-open" style="color: #C0A062;"></i>',
+          icon: '<i class="fas fa-book-open" style="color: var(--dm-accent);"></i>',
           content: () => createLearningHubApp({ category: 'revision' }),
           appOptions: { category: 'revision' },
           width: 1080,
@@ -860,8 +860,9 @@ function startDawamuOS() {
           title: 'Settings - Dawamu OS',
           icon: '<i class="fas fa-cog text-slate-300"></i>',
           content: () => createSettingsApp(options),
-          width: 860,
-          height: 580
+          appOptions: options && Object.keys(options).length ? options : undefined,
+          width: 960,
+          height: 680
         });
       }
     },

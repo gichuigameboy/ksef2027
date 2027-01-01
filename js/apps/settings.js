@@ -4,20 +4,32 @@
  */
 
 import { stateStore, WALLPAPER_PRESETS, DEFAULT_PERSONALIZATION } from '../os/state.js';
+import {
+  themeEngine,
+  THEME_PRESETS,
+  CURATED_ACCENTS,
+  DEFAULT_THEME_CONFIG,
+  buildResolvedTokens,
+  getThemePreset,
+  getSystemAppearance,
+  normalizeHex
+} from '../os/themeEngine.js';
 import { dawamuDialogs } from '../os/dialogs.js';
 
 export function createSettingsApp(options = {}) {
   const root = document.createElement('div');
-  root.className = 'flex flex-col h-full bg-[#181818] text-white font-sans select-none overflow-hidden';
+  root.className = 'flex flex-col h-full font-sans select-none overflow-hidden';
+  root.style.cssText = 'background: var(--dm-bg); color: var(--dm-text);';
 
   let currentCategory = options.category || 'personalization';
   let isAdminUnlocked = Boolean(options.isAdminUnlocked);
   let cachedNetworkInfo = null;
   let isTestingLatency = false;
   let latencyResult = null;
+  let livePreviewHover = null; // temporary hovered theme config for live preview
 
   const categories = [
-    { id: 'personalization', name: 'Personalization & Theme', icon: 'fas fa-palette' },
+    { id: 'personalization', name: 'Theme Studio', icon: 'fas fa-palette' },
     { id: 'network', name: 'Network & Internet', icon: 'fas fa-wifi' },
     { id: 'system', name: 'System & Hardware', icon: 'fas fa-laptop' },
     { id: 'display', name: 'Display & Brightness', icon: 'fas fa-sun' },
@@ -27,15 +39,7 @@ export function createSettingsApp(options = {}) {
   ];
 
   const WALLPAPERS = WALLPAPER_PRESETS;
-
-  const ACCENTS = [
-    { name: 'Dawamu Gold', hex: '#C0A062' },
-    { name: 'Emerald', hex: '#10b981' },
-    { name: 'Sapphire', hex: '#3b82f6' },
-    { name: 'Amethyst', hex: '#8b5cf6' },
-    { name: 'Amber', hex: '#f59e0b' },
-    { name: 'Rose', hex: '#f43f5e' }
-  ];
+  const ACCENTS = CURATED_ACCENTS;
 
   function getSavedPersonalization() {
     return stateStore.getPersonalization();
@@ -126,47 +130,47 @@ export function createSettingsApp(options = {}) {
 
     root.innerHTML = `
       <!-- Header -->
-      <div class="bg-[#141414] border-b border-white/5 px-6 py-3.5 flex items-center justify-between shrink-0">
+      <div class="px-6 py-3.5 flex items-center justify-between shrink-0" style="background: var(--dm-bg-deep); border-bottom: 1px solid var(--dm-border);">
         <div class="flex items-center gap-2.5">
-          <div class="w-7 h-7 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xs border border-emerald-500/30">
-            <i class="fas fa-cog"></i>
+          <div class="w-8 h-8 rounded-xl flex items-center justify-center text-xs" style="background: var(--dm-accent-muted); border: 1px solid var(--dm-accent-border); color: var(--dm-accent);">
+            <i class="fas fa-sliders"></i>
           </div>
           <div>
-            <h1 class="text-sm font-bold text-white tracking-wide">Dawamu OS Settings</h1>
-            <div class="text-[10px] text-slate-400">System Preferences & Network Configuration</div>
+            <h1 class="text-sm font-semibold tracking-tight" style="color: var(--dm-text);">DawamuOS Settings</h1>
+            <div class="text-[10px]" style="color: var(--dm-text-secondary);">Theme Studio, System Preferences &amp; Policy</div>
           </div>
         </div>
         <div class="flex items-center gap-2 text-xs">
-          <span class="w-2 h-2 rounded-full ${navigator.onLine ? 'bg-emerald-400' : 'bg-rose-400'} animate-pulse"></span>
-          <span class="text-slate-300 font-mono text-[11px]">${navigator.onLine ? 'Online' : 'Offline'}</span>
+          <span class="w-2 h-2 rounded-full" style="background: ${navigator.onLine ? 'var(--dm-success)' : 'var(--dm-danger)'};"></span>
+          <span class="font-mono text-[11px]" style="color: var(--dm-text-secondary);">${navigator.onLine ? 'Online' : 'Offline'}</span>
         </div>
       </div>
 
       <!-- Main Layout -->
       <div class="flex-1 flex overflow-hidden">
         <!-- Sidebar Navigation -->
-        <div class="w-60 bg-[#161616] border-r border-white/5 p-3 space-y-1.5 overflow-y-auto shrink-0 text-xs">
+        <div class="w-60 p-3 space-y-1.5 overflow-y-auto shrink-0 text-xs" style="background: var(--dm-bg-deep); border-right: 1px solid var(--dm-border);">
           <!-- Student Mini Card -->
-          <div class="p-3 bg-[#202020] rounded-2xl mb-3 flex items-center gap-3 border border-white/5 shadow-inner">
-            <div class="w-9 h-9 rounded-xl bg-emerald-600/30 border border-emerald-500/30 flex items-center justify-center text-emerald-400 font-bold text-sm">
-              <i class="fas ${user.role === 'admin' ? 'fa-user-shield' : (user.role === 'teacher' ? 'fa-chalkboard-user' : 'fa-user-graduate')}"></i>
+          <div class="p-3 rounded-xl mb-3 flex items-center gap-3" style="background: var(--dm-surface-soft); border: 1px solid var(--dm-border);">
+            <div class="w-9 h-9 rounded-xl flex items-center justify-center font-bold text-sm" style="background: var(--dm-accent-muted); border: 1px solid var(--dm-accent-border); color: var(--dm-accent);">
+              <i class="fas ${user.role === 'admin' || user.role === 'it_admin' ? 'fa-user-shield' : (user.role === 'teacher' ? 'fa-chalkboard-user' : 'fa-user-graduate')}"></i>
             </div>
             <div class="truncate">
-              <div class="font-bold text-white text-xs truncate">${user.name}</div>
-              <div class="text-[10px] text-slate-400">${user.admNo} • ${user.grade || user.role}</div>
+              <div class="font-semibold text-xs truncate" style="color: var(--dm-text);">${user.name}</div>
+              <div class="text-[10px]" style="color: var(--dm-text-secondary);">${user.admNo} &middot; ${user.grade || user.role}</div>
             </div>
           </div>
 
           ${categories.map(c => `
-            <button class="settings-nav-btn w-full text-left flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all ${currentCategory === c.id ? 'bg-[#252525] text-white border-l-4 border-emerald-500 shadow-sm' : 'text-slate-400 hover:text-white hover:bg-white/5'}" data-cat="${c.id}">
-              <i class="${c.icon} w-4 text-center ${currentCategory === c.id ? 'text-emerald-400' : 'text-slate-400'}"></i>
+            <button class="settings-nav-btn w-full text-left flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-medium transition-all cursor-pointer" style="${currentCategory === c.id ? 'background: var(--dm-surface); color: var(--dm-text); border: 1px solid var(--dm-accent-border);' : 'background: transparent; color: var(--dm-text-secondary); border: 1px solid transparent;'}" data-cat="${c.id}">
+              <i class="${c.icon} w-4 text-center" style="color: ${currentCategory === c.id ? 'var(--dm-accent)' : 'var(--dm-text-muted)'};"></i>
               <span>${c.name}</span>
             </button>
           `).join('')}
         </div>
 
         <!-- Content Area -->
-        <div class="flex-1 bg-[#1a1a1a] p-8 overflow-y-auto">
+        <div class="flex-1 p-6 md:p-8 overflow-y-auto" style="background: var(--dm-bg);">
           ${renderCategoryContent(settings, user)}
         </div>
       </div>
@@ -289,126 +293,282 @@ export function createSettingsApp(options = {}) {
         const wpFit = personalization.wallpaperFit || 'cover';
         const wpDim = typeof personalization.wallpaperDim === 'number' ? personalization.wallpaperDim : 20;
 
+        const activeThemeId = personalization.themeId || DEFAULT_THEME_CONFIG.themeId;
+        const activeAppearance = personalization.appearanceMode || personalization.themeMode || DEFAULT_THEME_CONFIG.appearanceMode;
+        const activeAccent = normalizeHex(personalization.accentHex || getThemePreset(activeThemeId).defaultAccent);
+        const activePresetObj = getThemePreset(activeThemeId);
+        const systemModeLabel = getSystemAppearance() === 'light' ? 'Light' : 'Dark';
+
+        const previewTokens = buildResolvedTokens(livePreviewHover || {
+          themeId: activeThemeId,
+          appearanceMode: activeAppearance,
+          accentHex: activeAccent
+        });
+        const pv = previewTokens.palette;
+
         return `
-          <div class="max-w-2xl space-y-6">
-            <div class="flex items-start justify-between gap-4">
+          <div class="max-w-3xl space-y-6">
+            <!-- Studio Title Bar -->
+            <div class="flex flex-wrap items-start justify-between gap-4">
               <div>
-                <h2 class="text-2xl font-bold text-white flex items-center gap-2.5">
-                  <i class="fas fa-palette text-emerald-400 text-xl"></i>
-                  Personalization & Appearance
+                <h2 class="text-xl font-semibold flex items-center gap-2.5" style="color: var(--dm-text);">
+                  <i class="fas fa-palette text-base" style="color: var(--dm-accent);"></i>
+                  Theme Studio
                 </h2>
-                <p class="text-xs text-slate-400 mt-1">Customize your desktop wallpaper, custom image background, and system accent color.</p>
+                <p class="text-xs mt-1" style="color: var(--dm-text-secondary);">
+                  Choose a system theme, switch appearance mode, or craft a custom accent colour. Saved automatically for ${user.name}.
+                </p>
               </div>
-              <div class="px-3 py-1.5 rounded-xl bg-emerald-950/30 border border-emerald-500/30 text-[11px] text-emerald-300 font-semibold flex items-center gap-2 shrink-0">
-                <i class="fas fa-user-lock text-emerald-400"></i>
-                <span>Saved for ${user.name} (${user.admNo})</span>
+              <button type="button" id="theme-reset-top-btn" class="dm-btn-secondary py-1.5 px-3 text-xs shrink-0" title="Reset to Obsidian Gold default">
+                <i class="fas fa-rotate-left text-[11px]" style="color: var(--dm-accent);"></i>
+                <span>Reset to Default</span>
+              </button>
+            </div>
+
+            <!-- Live Theme Preview Stage -->
+            <div class="dm-card p-4 space-y-3">
+              <div class="flex items-center justify-between text-xs">
+                <div class="flex items-center gap-2">
+                  <span class="font-semibold" style="color: var(--dm-text);">Live Preview</span>
+                  <span id="ts-preview-badge" class="dm-pill dm-pill-gold text-[10px]">
+                    ${previewTokens.preset.name} &middot; ${previewTokens.effectiveAppearance === 'light' ? 'Light' : 'Dark'}
+                  </span>
+                </div>
+                <span class="text-[11px]" style="color: var(--dm-text-muted);">Hover any theme card to preview live across DawamuOS</span>
+              </div>
+
+              <!-- Interactive Mini-OS Preview Canvas -->
+              <div id="ts-live-stage" class="rounded-xl p-3 flex flex-col justify-between gap-2.5 overflow-hidden" style="background: ${pv.desktopBg}; border: 1px solid ${pv.borderStrong}; min-height: 132px;">
+                <!-- Mini Window -->
+                <div class="rounded-xl overflow-hidden shadow-md mx-auto w-full max-w-md" style="background: ${pv.bg}; border: 1px solid ${pv.borderStrong};">
+                  <div class="px-3 py-2 flex items-center justify-between" style="background: ${pv.windowHeaderFocused}; border-bottom: 1px solid ${pv.border};">
+                    <div class="flex items-center gap-1.5">
+                      <span class="w-2.5 h-2.5 rounded-full" style="background: #ff5f56;"></span>
+                      <span class="w-2.5 h-2.5 rounded-full" style="background: #ffbd2e;"></span>
+                      <span class="w-2.5 h-2.5 rounded-full" style="background: #28c840;"></span>
+                    </div>
+                    <span class="text-[10px] font-medium" style="color: ${pv.text};">DawamuOS — ${previewTokens.preset.name}</span>
+                    <span class="w-8"></span>
+                  </div>
+                  <div class="p-3 flex items-center justify-between gap-3">
+                    <div class="space-y-1 min-w-0">
+                      <div class="text-xs font-semibold truncate" style="color: ${pv.text};">Good morning, ${user.name.split(' ')[0]}</div>
+                      <div class="text-[10px] truncate" style="color: ${pv.textSecondary};">Unified design tokens applied across windows, dock &amp; alerts.</div>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                      <span class="px-2.5 py-1 rounded-lg text-[10px] font-medium" style="background: ${pv.surface}; color: ${pv.text}; border: 1px solid ${pv.borderStrong};">Notes</span>
+                      <span class="px-2.5 py-1 rounded-lg text-[10px] font-semibold" style="background: ${previewTokens.accent}; color: ${previewTokens.accentContrast};">Dawamu AI</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Mini Dock -->
+                <div class="mx-auto px-3 py-1.5 rounded-xl flex items-center gap-2" style="background: ${pv.dockBg}; border: 1px solid ${pv.borderStrong};">
+                  <span class="w-5 h-5 rounded-md flex items-center justify-center text-[9px]" style="background: ${previewTokens.accentMuted}; color: ${previewTokens.accent}; border: 1px solid ${previewTokens.accentBorder};"><i class="fas fa-compass"></i></span>
+                  <span class="w-5 h-5 rounded-md flex items-center justify-center text-[9px]" style="background: ${pv.surface}; color: ${previewTokens.accent};"><i class="fas fa-wand-magic-sparkles"></i></span>
+                  <span class="w-5 h-5 rounded-md flex items-center justify-center text-[9px]" style="background: ${pv.surface}; color: ${pv.textSecondary};"><i class="fas fa-book-open"></i></span>
+                  <span class="w-5 h-5 rounded-md flex items-center justify-center text-[9px]" style="background: ${pv.surface}; color: ${pv.textSecondary};"><i class="fas fa-calendar-check"></i></span>
+                  <span class="w-[1px] h-3.5" style="background: ${pv.borderStrong};"></span>
+                  <span class="px-1.5 py-0.5 rounded-full text-[9px] font-mono font-semibold" style="background: ${previewTokens.accent}; color: ${previewTokens.accentContrast};">2</span>
+                </div>
               </div>
             </div>
 
-            <!-- Custom Wallpaper Upload & Image URL Card -->
-            <div class="bg-[#242424] border border-white/5 rounded-2xl p-5 space-y-4">
+            <!-- Appearance Mode Selector (Light / Dark / System) -->
+            <div class="dm-card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <div class="text-sm font-semibold" style="color: var(--dm-text);">Appearance Mode</div>
+                <p class="text-xs mt-0.5" style="color: var(--dm-text-secondary);">
+                  Switch between Dark, Light, or automatically match your device (${systemModeLabel}).
+                </p>
+              </div>
+              <div class="dm-segment-group shrink-0" role="radiogroup" aria-label="Appearance Mode">
+                <button type="button" class="ts-appearance-btn dm-segment-btn ${activeAppearance === 'dark' ? 'active' : ''}" data-mode="dark">
+                  <i class="fas fa-moon text-[11px]" style="color: ${activeAppearance === 'dark' ? 'var(--dm-accent)' : 'var(--dm-text-muted)'};"></i>
+                  <span>Dark</span>
+                </button>
+                <button type="button" class="ts-appearance-btn dm-segment-btn ${activeAppearance === 'light' ? 'active' : ''}" data-mode="light">
+                  <i class="fas fa-sun text-[11px]" style="color: ${activeAppearance === 'light' ? 'var(--dm-accent)' : 'var(--dm-text-muted)'};"></i>
+                  <span>Light</span>
+                </button>
+                <button type="button" class="ts-appearance-btn dm-segment-btn ${activeAppearance === 'system' ? 'active' : ''}" data-mode="system">
+                  <i class="fas fa-desktop text-[11px]" style="color: ${activeAppearance === 'system' ? 'var(--dm-accent)' : 'var(--dm-text-muted)'};"></i>
+                  <span>System</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- 5 Curated Preset Themes -->
+            <div class="dm-card p-5 space-y-4">
               <div class="flex items-center justify-between">
                 <div>
-                  <div class="font-bold text-xs text-white uppercase tracking-wider flex items-center gap-2">
-                    <i class="fas fa-image text-emerald-400"></i>
-                    Custom Image Wallpaper
-                  </div>
-                  <div class="text-[11px] text-slate-400 mt-0.5">Choose any photo or image from your computer or paste an image path/URL. Saved exclusively to your student profile (${user.admNo}).</div>
+                  <div class="text-sm font-semibold" style="color: var(--dm-text);">Preset Themes</div>
+                  <div class="text-xs mt-0.5" style="color: var(--dm-text-secondary);">5 handcrafted themes designed for clarity, comfort, and focus.</div>
                 </div>
+                <span class="dm-pill">5 presets</span>
               </div>
 
-              <div class="flex flex-wrap items-center gap-3">
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                ${THEME_PRESETS.map((theme) => {
+                  const isActive = activeThemeId === theme.id;
+                  const samplePal = theme.defaultAppearance === 'light' ? theme.light : theme.dark;
+                  return `
+                    <button type="button" class="ts-theme-preset-card dm-theme-card ${isActive ? 'active' : ''}" data-theme-id="${theme.id}">
+                      <!-- Miniature Visual Preview -->
+                      <div class="dm-theme-mini-os" style="background: ${samplePal.desktopBg};">
+                        <div class="rounded-md p-2 flex flex-col gap-1.5" style="background: ${samplePal.bg}; border: 1px solid ${samplePal.borderStrong};">
+                          <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-1">
+                              <span class="w-1.5 h-1.5 rounded-full" style="background: #ff5f56;"></span>
+                              <span class="w-1.5 h-1.5 rounded-full" style="background: #ffbd2e;"></span>
+                              <span class="w-1.5 h-1.5 rounded-full" style="background: #28c840;"></span>
+                            </div>
+                            <span class="w-8 h-1.5 rounded-full" style="background: ${theme.defaultAccent};"></span>
+                          </div>
+                          <div class="flex items-center gap-1.5">
+                            <span class="flex-1 h-2 rounded" style="background: ${samplePal.surface};"></span>
+                            <span class="w-7 h-2 rounded" style="background: ${theme.defaultAccent};"></span>
+                          </div>
+                        </div>
+                        <div class="mx-auto w-20 h-2.5 rounded-full" style="background: ${samplePal.dockBg}; border: 1px solid ${samplePal.borderStrong};"></div>
+                      </div>
+
+                      <!-- Label & Swatches -->
+                      <div class="space-y-1">
+                        <div class="flex items-center justify-between gap-2">
+                          <span class="text-xs font-semibold truncate" style="color: var(--dm-text);">${theme.name}</span>
+                          ${isActive
+                            ? `<span class="w-4 h-4 rounded-full flex items-center justify-center text-[9px] shrink-0" style="background: var(--dm-accent); color: var(--dm-accent-contrast);"><i class="fas fa-check"></i></span>`
+                            : (theme.id === 'obsidian-gold' ? `<span class="text-[9px] font-medium px-1.5 py-0.5 rounded" style="background: var(--dm-surface); color: var(--dm-text-secondary);">Default</span>` : '')}
+                        </div>
+                        <div class="text-[11px] leading-snug line-clamp-1" style="color: var(--dm-text-secondary);">${theme.tagline}</div>
+                        <div class="flex items-center justify-between pt-1">
+                          <div class="flex items-center gap-1">
+                            ${theme.swatches.map((hex) => `<span class="w-3 h-3 rounded-full" style="background: ${hex}; border: 1px solid rgba(128,128,128,0.35);"></span>`).join('')}
+                          </div>
+                          <span class="text-[10px] capitalize" style="color: var(--dm-text-muted);">${theme.defaultAppearance}</span>
+                        </div>
+                      </div>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <!-- Custom Accent Colour Picker -->
+            <div class="dm-card p-5 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div class="text-sm font-semibold" style="color: var(--dm-text);">Accent Colour</div>
+                  <div class="text-xs mt-0.5" style="color: var(--dm-text-secondary);">Applies to active controls, dock indicators, focus rings, and badges.</div>
+                </div>
+                ${activeAccent !== activePresetObj.defaultAccent ? `
+                  <button type="button" id="ts-match-preset-accent-btn" class="dm-btn-ghost text-xs py-1 px-2.5" style="color: var(--dm-accent);">
+                    Use ${activePresetObj.name} Accent (${activePresetObj.defaultAccent})
+                  </button>
+                ` : ''}
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-4">
+                <!-- Curated Swatches -->
+                <div class="flex flex-wrap items-center gap-2.5">
+                  ${ACCENTS.map((acc) => {
+                    const isSelected = activeAccent === normalizeHex(acc.hex);
+                    return `
+                      <button type="button" class="accent-color-btn dm-accent-swatch ${isSelected ? 'active' : ''}" style="background-color: ${acc.hex};" data-hex="${acc.hex}" title="${acc.name} (${acc.hex})">
+                        ${isSelected ? `<i class="fas fa-check text-[10px]" style="color: ${buildResolvedTokens({ accentHex: acc.hex }).accentContrast};"></i>` : ''}
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+
+                <!-- Custom Colour Wheel + Hex Input -->
+                <div class="flex items-center gap-2">
+                  <label class="text-[11px] font-medium" style="color: var(--dm-text-secondary);" for="theme-custom-accent-picker">Custom:</label>
+                  <input type="color" id="theme-custom-accent-picker" class="dm-color-well" value="${activeAccent}" title="Pick custom accent colour">
+                  <input type="text" id="theme-custom-accent-hex" class="dm-input font-mono text-xs py-1.5 px-2.5 uppercase" style="width: 96px;" maxlength="7" value="${activeAccent}" aria-label="Custom accent hex code">
+                </div>
+              </div>
+            </div>
+
+            <!-- Desktop Wallpaper (Preserved Existing Feature) -->
+            <div class="dm-card p-5 space-y-4">
+              <div class="flex items-center justify-between flex-wrap gap-2">
+                <div>
+                  <div class="text-sm font-semibold" style="color: var(--dm-text);">Desktop Backdrop &amp; Custom Wallpaper</div>
+                  <div class="text-xs mt-0.5" style="color: var(--dm-text-secondary);">Use your active theme's native backdrop or upload a personal photo.</div>
+                </div>
+                ${personalization.wallpaperId && personalization.wallpaperId !== 'theme_default' ? `
+                  <button type="button" id="wp-use-theme-backdrop-btn" class="dm-btn-secondary py-1.5 px-3 text-xs">
+                    Use Theme Backdrop
+                  </button>
+                ` : `<span class="dm-pill dm-pill-gold text-[10px]">Theme Backdrop Active</span>`}
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2.5">
                 <input type="file" id="wp-file-input" accept="image/*" class="hidden" />
-                <button id="wp-upload-btn" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center gap-2 shadow-lg transition-all cursor-pointer">
-                  <i class="fas fa-upload"></i>
-                  <span>Choose Image from Computer...</span>
+                <button type="button" id="wp-upload-btn" class="dm-btn-primary py-2 px-3.5 text-xs">
+                  <i class="fas fa-upload text-[11px]"></i>
+                  <span>Choose Image…</span>
                 </button>
 
                 <div class="flex-1 min-w-[220px] flex items-center gap-2">
                   <input
                     type="text"
                     id="wp-url-input"
-                    placeholder="Or paste image URL / path (e.g. assets/dawamu-logo.png)..."
+                    placeholder="Or paste image URL / path…"
                     value="${hasCustomWp && !personalization.customWallpaperDataUrl.startsWith('data:') ? personalization.customWallpaperDataUrl : ''}"
-                    class="flex-1 px-3 py-2 rounded-xl bg-[#181818] border border-white/10 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500"
+                    class="dm-input py-1.5 px-3 text-xs flex-1"
                   />
-                  <button id="wp-url-apply-btn" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-xs font-semibold text-white transition-all cursor-pointer shrink-0">
+                  <button type="button" id="wp-url-apply-btn" class="dm-btn-secondary py-1.5 px-3 text-xs shrink-0">
                     Use Image
                   </button>
                 </div>
               </div>
 
               ${hasCustomWp ? `
-                <div class="p-3.5 rounded-2xl bg-[#1a1a1a] border ${isCustomActive ? 'border-emerald-500 ring-2 ring-emerald-500/20' : 'border-white/10'} flex flex-col gap-3">
+                <div class="p-3.5 rounded-xl flex flex-col gap-3" style="background: var(--dm-surface-soft); border: 1px solid ${isCustomActive ? 'var(--dm-accent)' : 'var(--dm-border)'};">
                   <div class="flex items-center justify-between gap-3">
                     <div class="flex items-center gap-3 min-w-0 cursor-pointer wallpaper-option" data-wp-id="custom">
-                      <img src="${personalization.customWallpaperDataUrl}" alt="Custom Wallpaper Preview" class="w-20 h-12 rounded-xl object-cover border border-white/15 shrink-0 bg-black" />
+                      <img src="${personalization.customWallpaperDataUrl}" alt="Custom Wallpaper Preview" class="w-16 h-10 rounded-lg object-cover shrink-0 bg-black" style="border: 1px solid var(--dm-border-strong);" />
                       <div class="min-w-0">
                         <div class="flex items-center gap-2">
-                          <span class="text-xs font-bold text-white truncate">${customName}</span>
-                          ${isCustomActive ? '<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[10px] font-bold">Active</span>' : '<span class="text-[10px] text-slate-400 underline">Click to activate</span>'}
+                          <span class="text-xs font-semibold truncate" style="color: var(--dm-text);">${customName}</span>
+                          ${isCustomActive ? '<span class="dm-pill dm-pill-gold text-[10px]">Active</span>' : '<span class="text-[10px] underline" style="color: var(--dm-text-secondary);">Click to activate</span>'}
                         </div>
-                        <div class="text-[10px] text-slate-400 mt-0.5">Personal wallpaper bound to Adm No. ${user.admNo}</div>
+                        <div class="text-[10px] mt-0.5" style="color: var(--dm-text-muted);">Saved to profile ${user.admNo}</div>
                       </div>
                     </div>
-                    <button id="wp-remove-custom-btn" class="px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 text-[11px] font-semibold transition-all cursor-pointer shrink-0">
-                      <i class="fas fa-trash-alt mr-1"></i> Remove
+                    <button type="button" id="wp-remove-custom-btn" class="dm-btn-secondary py-1 px-2.5 text-[11px]" style="color: var(--dm-danger);">
+                      <i class="fas fa-trash-can text-[10px]"></i> Remove
                     </button>
                   </div>
 
-                  <div class="grid grid-cols-2 gap-3 pt-2 border-t border-white/5 text-xs">
+                  <div class="grid grid-cols-2 gap-3 pt-2 text-xs" style="border-top: 1px solid var(--dm-border);">
                     <div class="flex items-center justify-between gap-2">
-                      <span class="text-slate-400 text-[11px]">Picture Fit:</span>
-                      <select id="wp-fit-select" class="px-2.5 py-1 rounded-lg bg-[#252525] border border-white/10 text-white text-xs focus:outline-none focus:border-emerald-500 cursor-pointer">
+                      <span class="text-[11px]" style="color: var(--dm-text-secondary);">Picture Fit:</span>
+                      <select id="wp-fit-select" class="dm-input dm-select-inline py-1 px-2 text-xs">
                         <option value="cover" ${wpFit === 'cover' ? 'selected' : ''}>Fill Screen (Cover)</option>
                         <option value="contain" ${wpFit === 'contain' ? 'selected' : ''}>Fit Inside (Contain)</option>
                         <option value="center" ${wpFit === 'center' ? 'selected' : ''}>Centered</option>
                       </select>
                     </div>
                     <div class="flex items-center justify-between gap-2">
-                      <span class="text-slate-400 text-[11px]">Contrast Dim: <b id="wp-dim-val" class="text-slate-200">${wpDim}%</b></span>
-                      <input type="range" id="wp-dim-range" min="0" max="70" value="${wpDim}" class="w-24 accent-emerald-500 cursor-pointer" />
+                      <span class="text-[11px]" style="color: var(--dm-text-secondary);">Dim: <b id="wp-dim-val" style="color: var(--dm-text);">${wpDim}%</b></span>
+                      <input type="range" id="wp-dim-range" min="0" max="70" value="${wpDim}" class="w-24 cursor-pointer" style="accent-color: var(--dm-accent);" />
                     </div>
                   </div>
                 </div>
               ` : ''}
             </div>
 
-            <!-- Built-in Wallpaper Presets -->
-            <div class="bg-[#242424] border border-white/5 rounded-2xl p-5 space-y-4">
-              <div class="flex items-center justify-between">
-                <div class="font-bold text-xs text-white uppercase tracking-wider">Dawamu OS Theme Wallpapers</div>
-                <span class="text-[10px] text-emerald-400 font-semibold">Changes take effect immediately</span>
-              </div>
-              <div class="grid grid-cols-3 gap-3.5">
-                ${WALLPAPERS.map(wp => `
-                  <div class="wallpaper-option p-3 rounded-2xl border transition-all cursor-pointer text-center group ${personalization.wallpaperId === wp.id ? 'border-emerald-500 bg-emerald-950/30 shadow-lg ring-2 ring-emerald-500/20' : 'border-white/5 bg-[#1a1a1a] hover:border-white/20'}" data-wp-id="${wp.id}">
-                    <div class="h-16 rounded-xl mb-2.5 border border-white/10 group-hover:scale-[1.02] transition-transform shadow-inner" style="background: ${wp.bgCss}"></div>
-                    <div class="text-xs font-semibold text-slate-200 group-hover:text-white truncate">${wp.name}</div>
-                  </div>
-                `).join('')}
-              </div>
-            </div>
-
-            <!-- Accent Color Picker -->
-            <div class="bg-[#242424] border border-white/5 rounded-2xl p-5 space-y-4">
-              <div class="font-bold text-xs text-white uppercase tracking-wider">System Accent Color</div>
-              <div class="flex items-center gap-4">
-                ${ACCENTS.map(acc => `
-                  <button class="accent-color-btn w-9 h-9 rounded-2xl border-2 transition-transform hover:scale-110 flex items-center justify-center cursor-pointer ${personalization.accentHex === acc.hex ? 'border-white scale-110 shadow-lg' : 'border-transparent'}" style="background-color: ${acc.hex}" data-hex="${acc.hex}" title="${acc.name}">
-                    ${personalization.accentHex === acc.hex ? '<i class="fas fa-check text-white text-xs"></i>' : ''}
-                  </button>
-                `).join('')}
-              </div>
-            </div>
-
-            <!-- Reset to Defaults -->
-            <div class="flex justify-between items-center p-4 rounded-2xl bg-[#202020] border border-white/5 text-xs">
+            <!-- Reset to Default Footer Card -->
+            <div class="dm-card p-4 flex items-center justify-between gap-4 text-xs">
               <div>
-                <div class="font-bold text-white">Restore Standard Theme</div>
-                <div class="text-[10px] text-slate-400">Revert wallpaper and accent colors back to Dawamu official green for ${user.name}.</div>
+                <div class="font-semibold" style="color: var(--dm-text);">Reset Theme Studio to Default</div>
+                <div class="text-[11px] mt-0.5" style="color: var(--dm-text-secondary);">Restore Obsidian Gold, Dark appearance, Dawamu Gold accent (#C0A062), and default backdrop.</div>
               </div>
-              <button id="theme-reset-btn" class="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 font-semibold text-slate-300 hover:text-white transition-all cursor-pointer">
+              <button type="button" id="theme-reset-btn" class="dm-btn-secondary shrink-0">
                 Reset Defaults
               </button>
             </div>
@@ -837,12 +997,18 @@ export function createSettingsApp(options = {}) {
     // Remove Custom Wallpaper
     root.querySelector('#wp-remove-custom-btn')?.addEventListener('click', () => {
       savePersonalization({
-        wallpaperId: 'emerald',
+        wallpaperId: 'theme_default',
         customWallpaperDataUrl: null,
         customWallpaperName: null
       });
       render();
       dawamuDialogs.toast('Custom wallpaper removed.', 'info');
+    });
+
+    root.querySelector('#wp-use-theme-backdrop-btn')?.addEventListener('click', () => {
+      savePersonalization({ wallpaperId: 'theme_default' });
+      render();
+      dawamuDialogs.toast('Switched to active theme backdrop.', 'success');
     });
 
     // Custom Wallpaper Fit & Dimming controls
@@ -865,7 +1031,7 @@ export function createSettingsApp(options = {}) {
       });
     });
 
-    // Personalization Wallpaper click (Presets + Custom preview card)
+    // Personalization Wallpaper click (Custom preview card)
     root.querySelectorAll('.wallpaper-option').forEach(el => {
       el.addEventListener('click', () => {
         const wpId = el.dataset.wpId;
@@ -875,29 +1041,147 @@ export function createSettingsApp(options = {}) {
       });
     });
 
-    // Accent colors
-    root.querySelectorAll('.accent-color-btn').forEach(btn => {
+    // Theme Studio: Appearance Mode (Dark / Light / System)
+    root.querySelectorAll('.ts-appearance-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const hex = btn.dataset.hex;
-        savePersonalization({ accentHex: hex });
+        const mode = btn.getAttribute('data-mode') || 'dark';
+        livePreviewHover = null;
+        savePersonalization({ appearanceMode: mode, themeMode: mode });
         render();
-        dawamuDialogs.toast('Accent color updated for your account.', 'success');
+        const label = mode === 'system' ? `System (${getSystemAppearance()})` : mode.charAt(0).toUpperCase() + mode.slice(1);
+        dawamuDialogs.toast(`Appearance set to ${label}.`, 'success');
       });
     });
 
-    // Theme reset
-    root.querySelector('#theme-reset-btn')?.addEventListener('click', async () => {
+    // Theme Studio: 5 Preset Themes (Live Preview on Hover + Commit on Click)
+    root.querySelectorAll('.ts-theme-preset-card').forEach((card) => {
+      const themeId = card.getAttribute('data-theme-id');
+      const preset = getThemePreset(themeId);
+
+      const triggerPreview = () => {
+        const curPers = getSavedPersonalization();
+        const hasCustomWp = curPers.wallpaperId === 'custom' && Boolean(curPers.customWallpaperDataUrl);
+        const previewCfg = {
+          themeId: preset.id,
+          appearanceMode: preset.defaultAppearance,
+          accentHex: preset.defaultAccent
+        };
+        livePreviewHover = previewCfg;
+        themeEngine.preview(previewCfg, { hasCustomWallpaper: hasCustomWp });
+        const badge = root.querySelector('#ts-preview-badge');
+        if (badge) {
+          badge.textContent = `Previewing: ${preset.name} · ${preset.defaultAppearance === 'light' ? 'Light' : 'Dark'}`;
+        }
+      };
+
+      const cancelPreview = () => {
+        if (!livePreviewHover) return;
+        livePreviewHover = null;
+        const curPers = getSavedPersonalization();
+        const hasCustomWp = curPers.wallpaperId === 'custom' && Boolean(curPers.customWallpaperDataUrl);
+        themeEngine.clearPreview({ hasCustomWallpaper: hasCustomWp });
+        const badge = root.querySelector('#ts-preview-badge');
+        if (badge) {
+          const curTokens = buildResolvedTokens({
+            themeId: curPers.themeId,
+            appearanceMode: curPers.appearanceMode,
+            accentHex: curPers.accentHex
+          });
+          badge.textContent = `${curTokens.preset.name} · ${curTokens.effectiveAppearance === 'light' ? 'Light' : 'Dark'}`;
+        }
+      };
+
+      card.addEventListener('mouseenter', triggerPreview);
+      card.addEventListener('mouseleave', cancelPreview);
+      card.addEventListener('click', () => {
+        livePreviewHover = null;
+        const curPers = getSavedPersonalization();
+        savePersonalization({
+          themeId: preset.id,
+          appearanceMode: preset.defaultAppearance,
+          themeMode: preset.defaultAppearance,
+          accentHex: preset.defaultAccent,
+          wallpaperId: curPers.wallpaperId === 'custom' ? 'custom' : 'theme_default'
+        });
+        render();
+        dawamuDialogs.toast(`Applied ${preset.name} theme.`, 'success');
+      });
+    });
+
+    // Accent swatches
+    root.querySelectorAll('.accent-color-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const hex = normalizeHex(btn.dataset.hex);
+        livePreviewHover = null;
+        savePersonalization({ accentHex: hex });
+        render();
+        dawamuDialogs.toast(`Accent colour set to ${hex}.`, 'success');
+      });
+    });
+
+    // Custom Accent Colour Picker (live preview on drag + persist on change)
+    const colorPicker = root.querySelector('#theme-custom-accent-picker');
+    const hexInput = root.querySelector('#theme-custom-accent-hex');
+
+    colorPicker?.addEventListener('input', (e) => {
+      const hex = normalizeHex(e.target.value);
+      if (hexInput) hexInput.value = hex;
+      const curPers = getSavedPersonalization();
+      themeEngine.preview(
+        {
+          themeId: curPers.themeId,
+          appearanceMode: curPers.appearanceMode,
+          accentHex: hex
+        },
+        { hasCustomWallpaper: curPers.wallpaperId === 'custom' && Boolean(curPers.customWallpaperDataUrl) }
+      );
+    });
+
+    colorPicker?.addEventListener('change', (e) => {
+      const hex = normalizeHex(e.target.value);
+      savePersonalization({ accentHex: hex });
+      render();
+      dawamuDialogs.toast(`Custom accent ${hex} saved.`, 'success');
+    });
+
+    hexInput?.addEventListener('change', (e) => {
+      const raw = String(e.target.value || '').trim();
+      const formatted = raw.startsWith('#') ? raw : `#${raw}`;
+      if (!/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(formatted)) {
+        dawamuDialogs.toast('Enter a valid hex colour (e.g. #C0A062).', 'warning');
+        e.target.value = normalizeHex(getSavedPersonalization().accentHex);
+        return;
+      }
+      const hex = normalizeHex(formatted);
+      savePersonalization({ accentHex: hex });
+      render();
+      dawamuDialogs.toast(`Custom accent ${hex} applied.`, 'success');
+    });
+
+    root.querySelector('#ts-match-preset-accent-btn')?.addEventListener('click', () => {
+      const preset = getThemePreset(getSavedPersonalization().themeId);
+      savePersonalization({ accentHex: preset.defaultAccent });
+      render();
+      dawamuDialogs.toast(`Restored ${preset.name} accent (${preset.defaultAccent}).`, 'info');
+    });
+
+    // Theme reset (header + footer buttons)
+    const handleResetDefaults = async () => {
       const confirmed = await dawamuDialogs.confirm({
-        title: 'Restore Default Theme',
-        message: 'Are you sure you want to revert your personal wallpaper and accent color to Dawamu default?',
-        confirmText: 'Restore'
+        title: 'Reset Theme Studio',
+        message: 'Restore Obsidian Gold, Dark appearance, Dawamu Gold accent (#C0A062), and default backdrop?',
+        confirmText: 'Reset to Default'
       });
       if (confirmed) {
+        livePreviewHover = null;
         savePersonalization({ ...DEFAULT_PERSONALIZATION });
         render();
-        dawamuDialogs.toast('Theme reset to defaults.', 'info');
+        dawamuDialogs.toast('Theme Studio reset to Obsidian Gold default.', 'info');
       }
-    });
+    };
+
+    root.querySelector('#theme-reset-btn')?.addEventListener('click', handleResetDefaults);
+    root.querySelector('#theme-reset-top-btn')?.addEventListener('click', handleResetDefaults);
 
     // Brightness slider
     root.querySelector('#set-bright')?.addEventListener('input', (e) => {
@@ -1052,6 +1336,18 @@ export function createSettingsApp(options = {}) {
 
   // Apply the active user's personalization on startup
   stateStore.applyPersonalization(getSavedPersonalization());
+
+  root.__dawamuAppController = {
+    loadFromOptions(opts = {}) {
+      if (opts.category) {
+        currentCategory = opts.category;
+        render();
+      }
+    },
+    onDestroy() {
+      themeEngine.clearPreview();
+    }
+  };
 
   render();
   return root;

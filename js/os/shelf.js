@@ -202,7 +202,7 @@ class Shelf {
 
         <!-- Command Palette / Global Search Pill -->
         <button id="taskbar-search-btn" class="flex items-center gap-2 text-xs transition-all cursor-pointer" title="Global Search & Command Palette (Ctrl+K)">
-          <i class="fas fa-search text-[11px]" style="color: #C0A062;"></i>
+          <i class="fas fa-search text-[11px]" style="color: var(--dm-accent);"></i>
           <span class="hidden sm:inline text-[11px] font-medium">Search</span>
           <span class="dm-kbd">Ctrl+K</span>
         </button>
@@ -222,33 +222,33 @@ class Shelf {
           <span id="tray-notif-badge" class="dm-notif-dot hidden">0</span>
         </button>
 
-        <div id="status-tray" class="flex items-center gap-2.5 cursor-pointer text-slate-100 transition-all" title="Control Center & User Profile">
+        <div id="status-tray" class="flex items-center gap-2.5 cursor-pointer transition-all" title="Control Center & User Profile">
           <!-- Restriction Badge -->
-          <div id="focus-mode-badge" class="hidden text-[10px] px-2 py-0.5 rounded-full font-semibold flex items-center gap-1" style="background: rgba(192,160,98,0.16); color: #C0A062; border: 1px solid rgba(192,160,98,0.34);">
+          <div id="focus-mode-badge" class="hidden text-[10px] px-2 py-0.5 rounded-full font-semibold flex items-center gap-1" style="background: var(--dm-accent-muted); color: var(--dm-accent); border: 1px solid var(--dm-accent-border);">
             <i class="fas fa-lock text-[9px]"></i> Focus
           </div>
 
-          <div class="flex items-center gap-2 text-xs text-slate-300">
-            <i id="tray-wifi-icon" class="fas fa-wifi text-[11px]" style="color: #C0A062;"></i>
-            <span id="tray-battery" class="hidden sm:flex items-center gap-1 text-[11px] font-medium text-slate-300">
-              <i class="fas fa-battery-full text-[11px]" style="color: #C0A062;"></i> 100%
+          <div class="flex items-center gap-2 text-xs" style="color: var(--dm-text-secondary);">
+            <i id="tray-wifi-icon" class="fas fa-wifi text-[11px]" style="color: var(--dm-accent);"></i>
+            <span id="tray-battery" class="hidden sm:flex items-center gap-1 text-[11px] font-medium">
+              <i class="fas fa-battery-full text-[11px]" style="color: var(--dm-accent);"></i> 100%
             </span>
           </div>
 
           <!-- Stacked Time & Date -->
-          <div class="flex flex-col items-end text-[10px] leading-tight pl-2" style="border-left: 1px solid rgba(255,255,255,0.10);">
-            <span id="tray-clock" class="font-semibold text-white text-[11px] font-mono">10:24 AM</span>
-            <span id="tray-date" class="text-[9px]" style="color: #9A9AA2;">9/29/2026</span>
+          <div class="flex flex-col items-end text-[10px] leading-tight pl-2" style="border-left: 1px solid var(--dm-border-strong);">
+            <span id="tray-clock" class="font-semibold text-[11px] font-mono" style="color: var(--dm-text);">10:24 AM</span>
+            <span id="tray-date" class="text-[9px]" style="color: var(--dm-text-secondary);">9/29/2026</span>
           </div>
 
           <!-- Compact Profile Initials Badge -->
-          <div id="tray-user-avatar" class="w-6 h-6 rounded-lg flex items-center justify-center text-[10px] font-semibold" style="background: rgba(192,160,98,0.16); border: 1px solid rgba(192,160,98,0.34); color: #C0A062;">
+          <div id="tray-user-avatar" class="w-6 h-6 rounded-lg flex items-center justify-center text-[10px] font-semibold" style="background: var(--dm-accent-muted); border: 1px solid var(--dm-accent-border); color: var(--dm-accent);">
             ST
           </div>
         </div>
 
         <!-- Show Desktop Pill -->
-        <button id="win-show-desktop-btn" class="w-2 h-7 rounded-full border border-white/10 bg-white/5 hover:bg-white/20 transition-all ml-0.5 cursor-pointer" title="Show Desktop (Minimize All)"></button>
+        <button id="win-show-desktop-btn" class="w-2 h-7 rounded-full transition-all ml-0.5 cursor-pointer" style="border: 1px solid var(--dm-border-strong); background: var(--dm-surface-soft);" title="Show Desktop (Minimize All)"></button>
       </div>
     `;
 
@@ -419,7 +419,7 @@ class Shelf {
       wifiIcon.className = state.systemSettings.wifiConnected
         ? 'fas fa-wifi text-[11px]'
         : 'fas fa-wifi-slash text-[11px] text-slate-500';
-      wifiIcon.style.color = state.systemSettings.wifiConnected ? '#C0A062' : '';
+      wifiIcon.style.color = state.systemSettings.wifiConnected ? 'var(--dm-accent)' : '';
     }
 
     if (notifBadge && stateStore.getNotifications) {

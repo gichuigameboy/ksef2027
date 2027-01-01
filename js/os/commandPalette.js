@@ -48,7 +48,7 @@ class CommandPalette {
     this.backdropEl.innerHTML = `
       <div class="dm-cmd-modal" role="document">
         <div class="dm-cmd-input-row">
-          <i class="fas fa-search text-xs" style="color: #C0A062;"></i>
+          <i class="fas fa-search text-xs" style="color: var(--dm-accent);"></i>
           <input type="text" id="dm-cmd-input" class="dm-cmd-input" placeholder="Search apps, coursebooks, assignments, notes, or commands…" autocomplete="off">
           <span class="dm-kbd">Esc</span>
         </div>
@@ -158,7 +158,7 @@ class CommandPalette {
         .map((b) => ({
           title: b.title,
           subtitle: `${b.subject} · ${b.form}`,
-          iconHtml: '<i class="fas fa-book-open" style="color: #C0A062;"></i>',
+          iconHtml: '<i class="fas fa-book-open" style="color: var(--dm-accent);"></i>',
           shortcut: 'Learning Hub',
           run: () => window.dawamuOS?.openApp('learningHub', { bookId: b.id })
         }));
@@ -172,7 +172,7 @@ class CommandPalette {
       .map((asg) => ({
         title: asg.title,
         subtitle: `${asg.subject} · Due ${asg.dueDate || 'Unscheduled'}`,
-        iconHtml: `<i class="fas ${asg.completed ? 'fa-circle-check text-emerald-400' : 'fa-calendar-check'}" style="${asg.completed ? '' : 'color:#C0A062;'}"></i>`,
+        iconHtml: `<i class="fas ${asg.completed ? 'fa-circle-check text-emerald-400' : 'fa-calendar-check'}" style="${asg.completed ? '' : 'color: var(--dm-accent);'}"></i>`,
         shortcut: asg.completed ? 'Done' : 'Pending',
         run: () => window.dawamuOS?.openApp('classroom', { initialTab: 'assignments' })
       }));
@@ -184,7 +184,7 @@ class CommandPalette {
         title: 'Ask Dawamu AI a Question',
         subtitle: 'Open AI Study Assistant',
         keywords: 'ai tutor explain homework study',
-        iconHtml: '<i class="fas fa-wand-magic-sparkles" style="color: #C0A062;"></i>',
+        iconHtml: '<i class="fas fa-wand-magic-sparkles" style="color: var(--dm-accent);"></i>',
         shortcut: 'Dawamu AI',
         run: () => window.dawamuOS?.openApp('eduguard', { initialTab: 'tutor' })
       },
@@ -192,7 +192,7 @@ class CommandPalette {
         title: 'View Today’s Lesson Schedule',
         subtitle: 'Open Assignments & Schedule timetable',
         keywords: 'timetable lessons schedule calendar classes',
-        iconHtml: '<i class="fas fa-clock" style="color: #C0A062;"></i>',
+        iconHtml: '<i class="fas fa-clock" style="color: var(--dm-accent);"></i>',
         shortcut: 'Schedule',
         run: () => window.dawamuOS?.openApp('classroom', { initialTab: 'schedule' })
       },
@@ -217,6 +217,14 @@ class CommandPalette {
         run: () => {
           windowManager.windows.forEach((_, id) => windowManager.minimizeWindow(id));
         }
+      },
+      {
+        title: 'Open Theme Studio',
+        subtitle: 'Customize preset themes, appearance mode & accent colour',
+        keywords: 'theme studio dark light arctic midnight violet emerald accent color',
+        iconHtml: '<i class="fas fa-palette" style="color: var(--dm-accent);"></i>',
+        shortcut: 'Themes',
+        run: () => window.dawamuOS?.openApp('settings', { category: 'personalization' })
       },
       {
         title: 'Open System Settings',
@@ -259,12 +267,12 @@ class CommandPalette {
         html += `
           <button type="button" class="dm-cmd-item ${isSel ? 'selected' : ''}" data-idx="${idx}">
             <div class="flex items-center gap-3 min-w-0">
-              <div class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 text-xs" style="background: #2B2B2B; border: 1px solid rgba(255,255,255,0.08);">
+              <div class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 text-xs" style="background: var(--dm-surface); border: 1px solid var(--dm-border);">
                 ${item.iconHtml}
               </div>
               <div class="min-w-0">
-                <div class="text-xs font-medium text-white truncate">${esc(item.title)}</div>
-                <div class="text-[11px] truncate" style="color: #9A9AA2;">${esc(item.subtitle)}</div>
+                <div class="text-xs font-medium truncate" style="color: var(--dm-text);">${esc(item.title)}</div>
+                <div class="text-[11px] truncate" style="color: var(--dm-text-secondary);">${esc(item.subtitle)}</div>
               </div>
             </div>
             ${item.shortcut ? `<span class="dm-kbd shrink-0">${esc(item.shortcut)}</span>` : ''}

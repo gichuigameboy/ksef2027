@@ -1,6 +1,537 @@
 /* Dawamu OS Universal Bundle (works on file://, http://, and Electron) */
 window.__dawamuModules = window.__dawamuModules || {};
 
+// === MODULE: js/os/themeEngine.js ===
+(function() {
+/**
+ * DawamuOS — Theme Studio Engine
+ *
+ * Manages:
+ * - 5 curated preset themes: Obsidian Gold (default), Arctic Light, Midnight Blue, Violet Haze, Emerald Dark
+ * - Light, Dark, and System appearance modes (with live prefers-color-scheme sync)
+ * - Custom accent colour computation (hover, muted, border, WCAG-accessible text contrast)
+ * - Live theme previews (apply temporary preview and cleanly commit or revert)
+ * - Persistent storage via localStorage (both global boot key and per-student stateStore)
+ */
+const THEME_STORAGE_KEY = 'dawamu_theme_studio_v1';
+const THEME_PRESETS = [
+  {
+    id: 'obsidian-gold',
+    name: 'Obsidian Gold',
+    tagline: 'Dawamu signature charcoal & brushed gold',
+    defaultAppearance: 'dark',
+    defaultAccent: '#C0A062',
+    swatches: ['#1A1A1A', '#2B2B2B', '#C0A062'],
+    dark: {
+      bg: '#1A1A1A',
+      bgDeep: '#141414',
+      surface: '#2B2B2B',
+      surfaceSoft: '#222222',
+      surfaceHover: '#333333',
+      windowHeader: '#232323',
+      windowHeaderFocused: '#272727',
+      dockBg: 'rgba(26, 26, 26, 0.92)',
+      popoverBg: '#1F1F1F',
+      cardBg: '#232323',
+      cardTranslucent: 'rgba(31, 31, 31, 0.94)',
+      inputBg: '#161616',
+      text: '#FFFFFF',
+      textSecondary: '#A1A1AA',
+      textMuted: '#71717A',
+      border: 'rgba(255, 255, 255, 0.08)',
+      borderStrong: 'rgba(255, 255, 255, 0.14)',
+      desktopBg: 'radial-gradient(ellipse 80% 55% at 50% 0%, rgba(192, 160, 98, 0.08) 0%, transparent 58%), linear-gradient(180deg, #1E1E1E 0%, #151515 100%)'
+    },
+    light: {
+      bg: '#F6F4EF',
+      bgDeep: '#ECE8DF',
+      surface: '#FFFFFF',
+      surfaceSoft: '#FAF8F4',
+      surfaceHover: '#EFECE4',
+      windowHeader: '#EFECE4',
+      windowHeaderFocused: '#F7F5EF',
+      dockBg: 'rgba(250, 248, 244, 0.92)',
+      popoverBg: '#FFFFFF',
+      cardBg: '#FFFFFF',
+      cardTranslucent: 'rgba(255, 255, 255, 0.92)',
+      inputBg: '#F4F1EA',
+      text: '#18181B',
+      textSecondary: '#52525B',
+      textMuted: '#71717A',
+      border: 'rgba(24, 24, 27, 0.09)',
+      borderStrong: 'rgba(24, 24, 27, 0.16)',
+      desktopBg: 'radial-gradient(ellipse 80% 55% at 50% 0%, rgba(192, 160, 98, 0.16) 0%, transparent 60%), linear-gradient(180deg, #F5F2EB 0%, #E9E4D8 100%)'
+    }
+  },
+  {
+    id: 'arctic-light',
+    name: 'Arctic Light',
+    tagline: 'Crisp porcelain daylight with Nordic blue clarity',
+    defaultAppearance: 'light',
+    defaultAccent: '#2563EB',
+    swatches: ['#F3F6FA', '#FFFFFF', '#2563EB'],
+    dark: {
+      bg: '#131720',
+      bgDeep: '#0E121A',
+      surface: '#1F2633',
+      surfaceSoft: '#19202B',
+      surfaceHover: '#273040',
+      windowHeader: '#1A212D',
+      windowHeaderFocused: '#1E2634',
+      dockBg: 'rgba(19, 23, 32, 0.92)',
+      popoverBg: '#181E29',
+      cardBg: '#1C222E',
+      cardTranslucent: 'rgba(24, 30, 41, 0.94)',
+      inputBg: '#10141D',
+      text: '#F8FAFC',
+      textSecondary: '#94A3B8',
+      textMuted: '#64748B',
+      border: 'rgba(248, 250, 252, 0.09)',
+      borderStrong: 'rgba(248, 250, 252, 0.16)',
+      desktopBg: 'radial-gradient(ellipse 80% 55% at 50% 0%, rgba(37, 99, 235, 0.12) 0%, transparent 58%), linear-gradient(180deg, #161C27 0%, #0F131C 100%)'
+    },
+    light: {
+      bg: '#F3F6FA',
+      bgDeep: '#E7EDF5',
+      surface: '#FFFFFF',
+      surfaceSoft: '#F8FAFC',
+      surfaceHover: '#EEF2F7',
+      windowHeader: '#EEF2F7',
+      windowHeaderFocused: '#F8FAFC',
+      dockBg: 'rgba(255, 255, 255, 0.90)',
+      popoverBg: '#FFFFFF',
+      cardBg: '#FFFFFF',
+      cardTranslucent: 'rgba(255, 255, 255, 0.92)',
+      inputBg: '#F1F5F9',
+      text: '#0F172A',
+      textSecondary: '#475569',
+      textMuted: '#64748B',
+      border: 'rgba(15, 23, 42, 0.09)',
+      borderStrong: 'rgba(15, 23, 42, 0.16)',
+      desktopBg: 'radial-gradient(ellipse 85% 60% at 50% 0%, rgba(37, 99, 235, 0.10) 0%, transparent 60%), linear-gradient(180deg, #F5F8FC 0%, #E6ECF4 100%)'
+    }
+  },
+  {
+    id: 'midnight-blue',
+    name: 'Midnight Blue',
+    tagline: 'Deep ocean slate & crisp sapphire highlights',
+    defaultAppearance: 'dark',
+    defaultAccent: '#38BDF8',
+    swatches: ['#0F172A', '#1E293B', '#38BDF8'],
+    dark: {
+      bg: '#0F172A',
+      bgDeep: '#0B1120',
+      surface: '#1E293B',
+      surfaceSoft: '#162033',
+      surfaceHover: '#263449',
+      windowHeader: '#141E33',
+      windowHeaderFocused: '#18243C',
+      dockBg: 'rgba(15, 23, 42, 0.92)',
+      popoverBg: '#152036',
+      cardBg: '#17233A',
+      cardTranslucent: 'rgba(21, 32, 54, 0.94)',
+      inputBg: '#0C1324',
+      text: '#F8FAFC',
+      textSecondary: '#94A3B8',
+      textMuted: '#64748B',
+      border: 'rgba(148, 163, 184, 0.14)',
+      borderStrong: 'rgba(148, 163, 184, 0.24)',
+      desktopBg: 'radial-gradient(ellipse 80% 55% at 50% 0%, rgba(56, 189, 248, 0.11) 0%, transparent 58%), linear-gradient(180deg, #111C33 0%, #0A101F 100%)'
+    },
+    light: {
+      bg: '#EEF4FA',
+      bgDeep: '#E2EBF5',
+      surface: '#FFFFFF',
+      surfaceSoft: '#F5F9FD',
+      surfaceHover: '#E7F0F9',
+      windowHeader: '#E7F0F9',
+      windowHeaderFocused: '#F4F8FC',
+      dockBg: 'rgba(248, 251, 255, 0.92)',
+      popoverBg: '#FFFFFF',
+      cardBg: '#FFFFFF',
+      cardTranslucent: 'rgba(255, 255, 255, 0.92)',
+      inputBg: '#EDF3F9',
+      text: '#0F172A',
+      textSecondary: '#475569',
+      textMuted: '#64748B',
+      border: 'rgba(15, 23, 42, 0.10)',
+      borderStrong: 'rgba(15, 23, 42, 0.18)',
+      desktopBg: 'radial-gradient(ellipse 80% 55% at 50% 0%, rgba(14, 165, 233, 0.13) 0%, transparent 58%), linear-gradient(180deg, #F0F6FC 0%, #DFEAF5 100%)'
+    }
+  },
+  {
+    id: 'violet-haze',
+    name: 'Violet Haze',
+    tagline: 'Velvet indigo twilight & refined amethyst tone',
+    defaultAppearance: 'dark',
+    defaultAccent: '#A78BFA',
+    swatches: ['#161224', '#241E3A', '#A78BFA'],
+    dark: {
+      bg: '#161224',
+      bgDeep: '#100D1B',
+      surface: '#251F3B',
+      surfaceSoft: '#1D182F',
+      surfaceHover: '#2E2748',
+      windowHeader: '#1B162D',
+      windowHeaderFocused: '#201A34',
+      dockBg: 'rgba(22, 18, 36, 0.92)',
+      popoverBg: '#1D1830',
+      cardBg: '#201B34',
+      cardTranslucent: 'rgba(30, 24, 48, 0.94)',
+      inputBg: '#120E1E',
+      text: '#F5F3FF',
+      textSecondary: '#A8A0C4',
+      textMuted: '#787096',
+      border: 'rgba(196, 181, 253, 0.12)',
+      borderStrong: 'rgba(196, 181, 253, 0.22)',
+      desktopBg: 'radial-gradient(ellipse 80% 55% at 50% 0%, rgba(167, 139, 250, 0.12) 0%, transparent 58%), linear-gradient(180deg, #1B162D 0%, #100D1B 100%)'
+    },
+    light: {
+      bg: '#F6F4FB',
+      bgDeep: '#ECE7F7',
+      surface: '#FFFFFF',
+      surfaceSoft: '#FAF8FD',
+      surfaceHover: '#EFEBF8',
+      windowHeader: '#EFEBF8',
+      windowHeaderFocused: '#F8F6FC',
+      dockBg: 'rgba(250, 248, 253, 0.92)',
+      popoverBg: '#FFFFFF',
+      cardBg: '#FFFFFF',
+      cardTranslucent: 'rgba(255, 255, 255, 0.92)',
+      inputBg: '#F2EEF9',
+      text: '#1E1633',
+      textSecondary: '#574C75',
+      textMuted: '#7B7099',
+      border: 'rgba(30, 22, 51, 0.10)',
+      borderStrong: 'rgba(30, 22, 51, 0.18)',
+      desktopBg: 'radial-gradient(ellipse 80% 55% at 50% 0%, rgba(139, 92, 246, 0.13) 0%, transparent 58%), linear-gradient(180deg, #F6F3FC 0%, #EAE4F6 100%)'
+    }
+  },
+  {
+    id: 'emerald-dark',
+    name: 'Emerald Dark',
+    tagline: 'Calm botanical pine & crisp emerald precision',
+    defaultAppearance: 'dark',
+    defaultAccent: '#10B981',
+    swatches: ['#0E1A16', '#192B24', '#10B981'],
+    dark: {
+      bg: '#0E1A16',
+      bgDeep: '#0A1310',
+      surface: '#1A2D26',
+      surfaceSoft: '#14231D',
+      surfaceHover: '#223830',
+      windowHeader: '#13221C',
+      windowHeaderFocused: '#172821',
+      dockBg: 'rgba(14, 26, 22, 0.92)',
+      popoverBg: '#14231D',
+      cardBg: '#162721',
+      cardTranslucent: 'rgba(20, 35, 29, 0.94)',
+      inputBg: '#0B1511',
+      text: '#ECFDF5',
+      textSecondary: '#94B3A7',
+      textMuted: '#638075',
+      border: 'rgba(167, 243, 208, 0.11)',
+      borderStrong: 'rgba(167, 243, 208, 0.20)',
+      desktopBg: 'radial-gradient(ellipse 80% 55% at 50% 0%, rgba(16, 185, 129, 0.11) 0%, transparent 58%), linear-gradient(180deg, #11201B 0%, #0A1410 100%)'
+    },
+    light: {
+      bg: '#F2F8F5',
+      bgDeep: '#E5F1EB',
+      surface: '#FFFFFF',
+      surfaceSoft: '#F7FBF9',
+      surfaceHover: '#E9F3EE',
+      windowHeader: '#E9F3EE',
+      windowHeaderFocused: '#F5FAF7',
+      dockBg: 'rgba(247, 251, 249, 0.92)',
+      popoverBg: '#FFFFFF',
+      cardBg: '#FFFFFF',
+      cardTranslucent: 'rgba(255, 255, 255, 0.92)',
+      inputBg: '#ECF4F0',
+      text: '#0E241C',
+      textSecondary: '#3F6255',
+      textMuted: '#648578',
+      border: 'rgba(14, 36, 28, 0.10)',
+      borderStrong: 'rgba(14, 36, 28, 0.18)',
+      desktopBg: 'radial-gradient(ellipse 80% 55% at 50% 0%, rgba(16, 185, 129, 0.13) 0%, transparent 58%), linear-gradient(180deg, #F3F9F6 0%, #E3EFE9 100%)'
+    }
+  }
+];
+const CURATED_ACCENTS = [
+  { name: 'Dawamu Gold',  hex: '#C0A062' },
+  { name: 'Nordic Blue',  hex: '#2563EB' },
+  { name: 'Sky Sapphire', hex: '#38BDF8' },
+  { name: 'Violet',       hex: '#A78BFA' },
+  { name: 'Emerald',      hex: '#10B981' },
+  { name: 'Amber',        hex: '#F59E0B' },
+  { name: 'Rose',         hex: '#F43F5E' },
+  { name: 'Teal',         hex: '#14B8A6' }
+];
+const DEFAULT_THEME_CONFIG = {
+  themeId: 'obsidian-gold',
+  appearanceMode: 'dark', // 'dark' | 'light' | 'system'
+  accentHex: '#C0A062'
+};
+function normalizeHex(hex, fallback = '#C0A062') {
+  const raw = String(hex || '').trim();
+  if (/^#[0-9a-fA-F]{6}$/.test(raw)) return raw.toUpperCase();
+  if (/^#[0-9a-fA-F]{3}$/.test(raw)) {
+    return ('#' + raw[1] + raw[1] + raw[2] + raw[2] + raw[3] + raw[3]).toUpperCase();
+  }
+  return fallback;
+}
+
+function hexToRgb(hex) {
+  const clean = normalizeHex(hex).slice(1);
+  return {
+    r: parseInt(clean.slice(0, 2), 16),
+    g: parseInt(clean.slice(2, 4), 16),
+    b: parseInt(clean.slice(4, 6), 16)
+  };
+}
+
+function rgbToHex(r, g, b) {
+  const clamp = (v) => Math.max(0, Math.min(255, Math.round(v)));
+  return '#' + [clamp(r), clamp(g), clamp(b)].map((v) => v.toString(16).padStart(2, '0')).join('').toUpperCase();
+}
+function getAccessibleContrast(hex) {
+  const { r, g, b } = hexToRgb(hex);
+  const toLinear = (c) => {
+    const s = c / 255;
+    return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+  };
+  const lum = 0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(b);
+  return lum > 0.42 ? '#141414' : '#FFFFFF';
+}
+function adjustAccentHover(hex, isLight) {
+  const { r, g, b } = hexToRgb(hex);
+  if (isLight) {
+    // Slightly darker hover in light mode
+    return rgbToHex(r * 0.88, g * 0.88, b * 0.88);
+  }
+  // Slightly lighter hover in dark mode
+  return rgbToHex(r + (255 - r) * 0.16, g + (255 - g) * 0.16, b + (255 - b) * 0.16);
+}
+function getSystemAppearance() {
+  if (typeof window !== 'undefined' && window.matchMedia) {
+    return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+  }
+  return 'dark';
+}
+function getThemePreset(themeId) {
+  return THEME_PRESETS.find((t) => t.id === themeId) || THEME_PRESETS[0];
+}
+function resolveAppearance(appearanceMode = 'dark') {
+  if (appearanceMode === 'light') return 'light';
+  if (appearanceMode === 'system') return getSystemAppearance();
+  return 'dark';
+}
+function buildResolvedTokens(config = {}) {
+  const preset = getThemePreset(config.themeId || DEFAULT_THEME_CONFIG.themeId);
+  const appearanceMode = ['dark', 'light', 'system'].includes(config.appearanceMode)
+    ? config.appearanceMode
+    : preset.defaultAppearance;
+  const effectiveAppearance = resolveAppearance(appearanceMode);
+  const palette = effectiveAppearance === 'light' ? preset.light : preset.dark;
+  const accent = normalizeHex(config.accentHex || preset.defaultAccent, preset.defaultAccent);
+  const { r, g, b } = hexToRgb(accent);
+  const isLight = effectiveAppearance === 'light';
+
+  return {
+    preset,
+    themeId: preset.id,
+    appearanceMode,
+    effectiveAppearance,
+    isLight,
+    accent,
+    accentHover: adjustAccentHover(accent, isLight),
+    accentContrast: getAccessibleContrast(accent),
+    accentMuted: `rgba(${r}, ${g}, ${b}, ${isLight ? 0.12 : 0.15})`,
+    accentBorder: `rgba(${r}, ${g}, ${b}, ${isLight ? 0.34 : 0.36})`,
+    accentGlow: `rgba(${r}, ${g}, ${b}, ${isLight ? 0.20 : 0.26})`,
+    palette
+  };
+}
+
+class ThemeEngine {
+  constructor() {
+    this.activeConfig = this.loadStoredTheme();
+    this.previewConfig = null;
+    this._mediaBound = false;
+    this._transitionTimer = null;
+    this.listeners = new Set();
+  }
+
+  loadStoredTheme() {
+    try {
+      const raw = localStorage.getItem(THEME_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        return {
+          ...DEFAULT_THEME_CONFIG,
+          ...parsed
+        };
+      }
+    } catch (_) {}
+    return { ...DEFAULT_THEME_CONFIG };
+  }
+
+  saveStoredTheme(config) {
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify({
+        themeId: config.themeId,
+        appearanceMode: config.appearanceMode,
+        accentHex: config.accentHex
+      }));
+    } catch (_) {}
+  }
+
+  subscribe(fn) {
+    this.listeners.add(fn);
+    return () => this.listeners.delete(fn);
+  }
+
+  notify(resolved) {
+    this.listeners.forEach((fn) => {
+      try { fn(resolved); } catch (_) {}
+    });
+  }
+
+  bindSystemPreferenceWatcher() {
+    if (this._mediaBound || typeof window === 'undefined' || !window.matchMedia) return;
+    this._mediaBound = true;
+    const mq = window.matchMedia('(prefers-color-scheme: light)');
+    const handler = () => {
+      const cfg = this.previewConfig || this.activeConfig;
+      if (cfg.appearanceMode === 'system') {
+        this.applyToDOM(cfg, { animate: true });
+      }
+    };
+    if (mq.addEventListener) mq.addEventListener('change', handler);
+    else if (mq.addListener) mq.addListener(handler);
+  }
+
+  applyToDOM(config, { animate = true, hasCustomWallpaper = false } = {}) {
+    if (typeof document === 'undefined') return buildResolvedTokens(config);
+    this.bindSystemPreferenceWatcher();
+
+    const resolved = buildResolvedTokens(config);
+    const { palette, effectiveAppearance, themeId, accent, accentHover, accentContrast, accentMuted, accentBorder, accentGlow, isLight } = resolved;
+
+    const root = document.documentElement;
+    const body = document.body;
+
+    if (animate && body) {
+      body.classList.add('dm-theme-transitioning');
+      clearTimeout(this._transitionTimer);
+      this._transitionTimer = setTimeout(() => {
+        body.classList.remove('dm-theme-transitioning');
+      }, 260);
+    }
+
+    root.setAttribute('data-theme', themeId);
+    root.setAttribute('data-appearance', effectiveAppearance);
+    if (body) {
+      body.classList.toggle('dark-mode', !isLight);
+      body.classList.toggle('light-mode', isLight);
+    }
+
+    const s = root.style;
+    s.setProperty('--dm-bg', palette.bg);
+    s.setProperty('--dm-bg-deep', palette.bgDeep);
+    s.setProperty('--dm-surface', palette.surface);
+    s.setProperty('--dm-surface-soft', palette.surfaceSoft);
+    s.setProperty('--dm-surface-hover', palette.surfaceHover);
+    s.setProperty('--dm-window-header', palette.windowHeader);
+    s.setProperty('--dm-window-header-focused', palette.windowHeaderFocused);
+    s.setProperty('--dm-dock-bg', palette.dockBg);
+    s.setProperty('--dm-popover-bg', palette.popoverBg);
+    s.setProperty('--dm-card-bg', palette.cardBg);
+    s.setProperty('--dm-card-translucent', palette.cardTranslucent);
+    s.setProperty('--dm-input-bg', palette.inputBg);
+    s.setProperty('--dm-text', palette.text);
+    s.setProperty('--dm-text-secondary', palette.textSecondary);
+    s.setProperty('--dm-text-muted', palette.textMuted);
+    s.setProperty('--dm-border', palette.border);
+    s.setProperty('--dm-border-strong', palette.borderStrong);
+
+    s.setProperty('--dm-accent', accent);
+    s.setProperty('--dm-accent-hover', accentHover);
+    s.setProperty('--dm-accent-contrast', accentContrast);
+    s.setProperty('--dm-accent-muted', accentMuted);
+    s.setProperty('--dm-accent-border', accentBorder);
+    s.setProperty('--dm-accent-glow', accentGlow);
+
+    // Sync legacy OS CSS tokens so every existing app & component updates together
+    s.setProperty('--primary', accent);
+    s.setProperty('--primary-dim', accentMuted);
+    s.setProperty('--primary-glow', accentGlow);
+    s.setProperty('--surface', palette.surfaceSoft);
+    s.setProperty('--surface-low', palette.bg);
+    s.setProperty('--surface-high', palette.surface);
+    s.setProperty('--text', palette.text);
+    s.setProperty('--text-dim', palette.textSecondary);
+    s.setProperty('--text-muted', palette.textMuted);
+    s.setProperty('--border', palette.border);
+    s.setProperty('--border-med', palette.borderStrong);
+
+    if (!hasCustomWallpaper) {
+      s.setProperty('--desktop-bg', palette.desktopBg);
+      const desktopEl = document.getElementById('desktop');
+      if (desktopEl) {
+        desktopEl.style.background = palette.desktopBg;
+      }
+    }
+
+    this.notify(resolved);
+    return resolved;
+  }
+
+  commit(config, options = {}) {
+    this.previewConfig = null;
+    this.activeConfig = {
+      ...DEFAULT_THEME_CONFIG,
+      ...this.activeConfig,
+      ...config
+    };
+    this.saveStoredTheme(this.activeConfig);
+    return this.applyToDOM(this.activeConfig, options);
+  }
+
+  preview(partialConfig, options = {}) {
+    this.previewConfig = {
+      ...this.activeConfig,
+      ...partialConfig
+    };
+    return this.applyToDOM(this.previewConfig, { animate: true, ...options });
+  }
+
+  clearPreview(options = {}) {
+    if (!this.previewConfig) return null;
+    this.previewConfig = null;
+    return this.applyToDOM(this.activeConfig, { animate: true, ...options });
+  }
+}
+const themeEngine = new ThemeEngine();
+
+// Apply stored theme immediately on script load so the login screen matches the user's saved theme
+if (typeof document !== 'undefined') {
+  themeEngine.applyToDOM(themeEngine.activeConfig, { animate: false });
+}
+
+  window.__dawamuModules.normalizeHex = normalizeHex;
+  window.__dawamuModules.getAccessibleContrast = getAccessibleContrast;
+  window.__dawamuModules.adjustAccentHover = adjustAccentHover;
+  window.__dawamuModules.getSystemAppearance = getSystemAppearance;
+  window.__dawamuModules.getThemePreset = getThemePreset;
+  window.__dawamuModules.resolveAppearance = resolveAppearance;
+  window.__dawamuModules.buildResolvedTokens = buildResolvedTokens;
+  window.__dawamuModules.THEME_STORAGE_KEY = THEME_STORAGE_KEY;
+  window.__dawamuModules.THEME_PRESETS = THEME_PRESETS;
+  window.__dawamuModules.CURATED_ACCENTS = CURATED_ACCENTS;
+  window.__dawamuModules.DEFAULT_THEME_CONFIG = DEFAULT_THEME_CONFIG;
+  window.__dawamuModules.themeEngine = themeEngine;
+})();
+
 // === MODULE: js/os/state.js ===
 (function() {
 /**
@@ -12,6 +543,7 @@ window.__dawamuModules = window.__dawamuModules || {};
  * - Live network event synchronization (reflects real online/offline status).
  * - Isolated persistent storage for student assignments, documents, and study metrics.
  */
+const { themeEngine, DEFAULT_THEME_CONFIG, getThemePreset } = window.__dawamuModules;
 
 const GLOBAL_POLICY_KEY = 'dawamu_os_policy_v2';
 const STUDENT_STORAGE_PREFIX = 'dawamu_student_state_';
@@ -61,12 +593,14 @@ const WALLPAPER_PRESETS = [
   }
 ];
 const DEFAULT_PERSONALIZATION = {
-  wallpaperId: 'dawamu_obsidian',
+  themeId: DEFAULT_THEME_CONFIG.themeId,
+  appearanceMode: DEFAULT_THEME_CONFIG.appearanceMode,
+  wallpaperId: 'theme_default',
   customWallpaperDataUrl: null,
   customWallpaperName: null,
   wallpaperFit: 'cover', // 'cover' | 'contain' | 'center'
   wallpaperDim: 20,      // 0 to 70 (%)
-  accentHex: '#C0A062',
+  accentHex: DEFAULT_THEME_CONFIG.accentHex,
   themeMode: 'dark'
 };
 
@@ -653,8 +1187,19 @@ class OSState {
     const rootStyle = document.documentElement.style;
     const desktopEl = document.getElementById('desktop');
 
-    rootStyle.setProperty('--primary', pers.accentHex || '#C0A062');
-    rootStyle.setProperty('--dm-accent', pers.accentHex || '#C0A062');
+    const hasExplicitWallpaper =
+      (pers.wallpaperId === 'custom' && Boolean(pers.customWallpaperDataUrl)) ||
+      (pers.wallpaperId && pers.wallpaperId !== 'theme_default' && pers.wallpaperId !== 'dawamu_obsidian');
+
+    // Commit full design-token theme via ThemeEngine
+    themeEngine.commit(
+      {
+        themeId: pers.themeId || DEFAULT_THEME_CONFIG.themeId,
+        appearanceMode: pers.appearanceMode || pers.themeMode || DEFAULT_THEME_CONFIG.appearanceMode,
+        accentHex: pers.accentHex || getThemePreset(pers.themeId).defaultAccent
+      },
+      { animate: true, hasCustomWallpaper: hasExplicitWallpaper }
+    );
 
     if (pers.wallpaperId === 'custom' && pers.customWallpaperDataUrl) {
       const dim = typeof pers.wallpaperDim === 'number' ? Math.max(0, Math.min(80, pers.wallpaperDim)) / 100 : 0.2;
@@ -662,20 +1207,24 @@ class OSState {
       const sizeValue = fit === 'contain' ? 'contain' : (fit === 'center' ? 'auto' : 'cover');
       const safeUrl = String(pers.customWallpaperDataUrl).replace(/"/g, '\\"');
       const bgCss = dim > 0
-        ? `linear-gradient(rgba(2, 6, 23, ${dim}), rgba(2, 6, 23, ${Math.min(0.85, dim + 0.1)})), url("${safeUrl}") center / ${sizeValue} no-repeat fixed, #030712`
-        : `url("${safeUrl}") center / ${sizeValue} no-repeat fixed, #030712`;
+        ? `linear-gradient(rgba(2, 6, 23, ${dim}), rgba(2, 6, 23, ${Math.min(0.85, dim + 0.1)})), url("${safeUrl}") center / ${sizeValue} no-repeat fixed, var(--dm-bg-deep)`
+        : `url("${safeUrl}") center / ${sizeValue} no-repeat fixed, var(--dm-bg-deep)`;
       rootStyle.setProperty('--desktop-bg', bgCss);
       if (desktopEl) {
         desktopEl.style.background = bgCss;
         desktopEl.dataset.wallpaperId = 'custom';
       }
-    } else {
-      const wp = WALLPAPER_PRESETS.find(w => w.id === pers.wallpaperId) || WALLPAPER_PRESETS[0];
-      rootStyle.setProperty('--desktop-bg', wp.bgCss);
-      if (desktopEl) {
-        desktopEl.style.background = wp.bgCss;
-        desktopEl.dataset.wallpaperId = wp.id;
+    } else if (hasExplicitWallpaper) {
+      const wp = WALLPAPER_PRESETS.find(w => w.id === pers.wallpaperId);
+      if (wp) {
+        rootStyle.setProperty('--desktop-bg', wp.bgCss);
+        if (desktopEl) {
+          desktopEl.style.background = wp.bgCss;
+          desktopEl.dataset.wallpaperId = wp.id;
+        }
       }
+    } else if (desktopEl) {
+      desktopEl.dataset.wallpaperId = 'theme_default';
     }
 
     this.applyDisplaySettings();
@@ -7799,11 +8348,11 @@ class Launcher {
     return appList
       .map(
         (app) => `
-      <button class="app-grid-item launcher-app-item p-2.5 rounded-xl hover:bg-white/5 border border-transparent hover:border-white/10 flex flex-col items-center gap-1.5 text-center transition-all duration-150 cursor-pointer group" data-app-id="${app.id}" title="Launch ${app.title}">
-        <div class="w-10 h-10 rounded-xl flex items-center justify-center text-base text-white transition-transform duration-150" style="background: #2B2B2B; border: 1px solid rgba(255,255,255,0.09);">
+      <button class="app-grid-item launcher-app-item p-2.5 rounded-xl border border-transparent flex flex-col items-center gap-1.5 text-center transition-all duration-150 cursor-pointer group" data-app-id="${app.id}" title="Launch ${app.title}">
+        <div class="w-10 h-10 rounded-xl flex items-center justify-center text-base transition-transform duration-150" style="background: var(--dm-surface); border: 1px solid var(--dm-border); color: var(--dm-text);">
           ${app.icon}
         </div>
-        <span class="text-[11px] font-medium text-slate-300 group-hover:text-white line-clamp-1 truncate w-full leading-tight transition-colors">${app.title}</span>
+        <span class="text-[11px] font-medium line-clamp-1 truncate w-full leading-tight transition-colors" style="color: var(--dm-text-secondary);">${app.title}</span>
       </button>
     `
       )
@@ -8088,22 +8637,22 @@ class QuickSettings {
       : 'ST';
 
     this.overlayEl.innerHTML = `
-      <div class="flex items-center justify-between pb-3" style="border-bottom: 1px solid rgba(255,255,255,0.08);">
+      <div class="flex items-center justify-between pb-3" style="border-bottom: 1px solid var(--dm-border);">
         <div class="flex items-center gap-3 cursor-pointer" id="qs-user-header" title="Open Account Settings">
-          <div class="w-10 h-10 rounded-xl flex items-center justify-center font-semibold text-sm" style="background: rgba(192,160,98,0.16); border: 1px solid rgba(192,160,98,0.34); color: #C0A062;">
+          <div class="w-10 h-10 rounded-xl flex items-center justify-center font-semibold text-sm" style="background: var(--dm-accent-muted); border: 1px solid var(--dm-accent-border); color: var(--dm-accent);">
             ${initials}
           </div>
           <div>
-            <div class="font-semibold text-sm text-white flex items-center gap-1.5">
+            <div class="font-semibold text-sm flex items-center gap-1.5" style="color: var(--dm-text);">
               <span>${currentUser.name || 'Student Account'}</span>
               <span class="dm-pill dm-pill-gold text-[9px] uppercase">${currentUser.role || 'student'}</span>
             </div>
-            <div class="text-[11px]" style="color: #9A9AA2;">Adm ${currentUser.admNo || '1001'} &bull; ${currentUser.grade || 'Student'}</div>
+            <div class="text-[11px]" style="color: var(--dm-text-secondary);">Adm ${currentUser.admNo || '1001'} &bull; ${currentUser.grade || 'Student'}</div>
           </div>
         </div>
 
         <button id="qs-admin-btn" class="dm-btn-secondary py-1.5 px-2.5 text-[11px]" title="Parental & District Policy">
-          <i class="fas fa-shield-halved text-xs" style="color: #C0A062;"></i>
+          <i class="fas fa-shield-halved text-xs" style="color: var(--dm-accent);"></i>
           <span>Policy</span>
         </button>
       </div>
@@ -8111,95 +8660,95 @@ class QuickSettings {
       <!-- Quick Profile Actions -->
       <div class="grid grid-cols-2 gap-2">
         <button id="qs-account-settings-btn" class="dm-btn-secondary py-2 px-3 text-[11px] justify-start">
-          <i class="fas fa-user-gear text-xs" style="color: #C0A062;"></i>
+          <i class="fas fa-user-gear text-xs" style="color: var(--dm-accent);"></i>
           <span>Profile &amp; Settings</span>
         </button>
         <button id="qs-home-btn" class="dm-btn-secondary py-2 px-3 text-[11px] justify-start">
-          <i class="fas fa-compass text-xs" style="color: #C0A062;"></i>
+          <i class="fas fa-compass text-xs" style="color: var(--dm-accent);"></i>
           <span>Open Home</span>
         </button>
       </div>
 
       <!-- Quick Toggles Grid -->
       <div class="grid grid-cols-2 gap-2">
-        <button id="toggle-wifi" class="qs-tile flex items-center gap-2.5 p-2.5 rounded-xl transition-all cursor-pointer" style="background: ${settings.wifiConnected ? '#282621' : '#262626'}; border: 1px solid ${settings.wifiConnected ? 'rgba(192,160,98,0.34)' : 'rgba(255,255,255,0.08)'};">
-          <div id="toggle-wifi-icon-box" class="w-8 h-8 rounded-lg flex items-center justify-center text-xs" style="background: ${settings.wifiConnected ? '#C0A062' : '#1A1A1A'}; color: ${settings.wifiConnected ? '#141414' : '#71717A'};">
+        <button id="toggle-wifi" class="qs-tile flex items-center gap-2.5 p-2.5 rounded-xl transition-all cursor-pointer" style="background: ${settings.wifiConnected ? 'var(--dm-accent-muted)' : 'var(--dm-surface-soft)'}; border: 1px solid ${settings.wifiConnected ? 'var(--dm-accent-border)' : 'var(--dm-border)'};">
+          <div id="toggle-wifi-icon-box" class="w-8 h-8 rounded-lg flex items-center justify-center text-xs" style="background: ${settings.wifiConnected ? 'var(--dm-accent)' : 'var(--dm-surface)'}; color: ${settings.wifiConnected ? 'var(--dm-accent-contrast)' : 'var(--dm-text-muted)'};">
             <i id="toggle-wifi-icon" class="fas ${settings.wifiConnected ? 'fa-wifi' : 'fa-wifi-slash'}"></i>
           </div>
           <div class="text-left">
-            <div class="text-xs font-semibold leading-tight text-white">Wi-Fi</div>
-            <div id="toggle-wifi-sub" class="text-[10px]" style="color: #9A9AA2;">${settings.wifiConnected ? (navigator.onLine ? 'Connected' : 'Offline') : 'Disabled'}</div>
+            <div class="text-xs font-semibold leading-tight" style="color: var(--dm-text);">Wi-Fi</div>
+            <div id="toggle-wifi-sub" class="text-[10px]" style="color: var(--dm-text-secondary);">${settings.wifiConnected ? (navigator.onLine ? 'Connected' : 'Offline') : 'Disabled'}</div>
           </div>
         </button>
 
-        <button id="toggle-bt" class="qs-tile flex items-center gap-2.5 p-2.5 rounded-xl transition-all cursor-pointer" style="background: ${settings.bluetoothConnected ? '#282621' : '#262626'}; border: 1px solid ${settings.bluetoothConnected ? 'rgba(192,160,98,0.34)' : 'rgba(255,255,255,0.08)'};">
-          <div id="toggle-bt-icon-box" class="w-8 h-8 rounded-lg flex items-center justify-center text-xs" style="background: ${settings.bluetoothConnected ? '#C0A062' : '#1A1A1A'}; color: ${settings.bluetoothConnected ? '#141414' : '#71717A'};">
+        <button id="toggle-bt" class="qs-tile flex items-center gap-2.5 p-2.5 rounded-xl transition-all cursor-pointer" style="background: ${settings.bluetoothConnected ? 'var(--dm-accent-muted)' : 'var(--dm-surface-soft)'}; border: 1px solid ${settings.bluetoothConnected ? 'var(--dm-accent-border)' : 'var(--dm-border)'};">
+          <div id="toggle-bt-icon-box" class="w-8 h-8 rounded-lg flex items-center justify-center text-xs" style="background: ${settings.bluetoothConnected ? 'var(--dm-accent)' : 'var(--dm-surface)'}; color: ${settings.bluetoothConnected ? 'var(--dm-accent-contrast)' : 'var(--dm-text-muted)'};">
             <i class="fab fa-bluetooth-b"></i>
           </div>
           <div class="text-left">
-            <div class="text-xs font-semibold leading-tight text-white">Bluetooth</div>
-            <div id="toggle-bt-sub" class="text-[10px]" style="color: #9A9AA2;">${settings.bluetoothConnected ? 'On' : 'Off'}</div>
+            <div class="text-xs font-semibold leading-tight" style="color: var(--dm-text);">Bluetooth</div>
+            <div id="toggle-bt-sub" class="text-[10px]" style="color: var(--dm-text-secondary);">${settings.bluetoothConnected ? 'On' : 'Off'}</div>
           </div>
         </button>
 
-        <button id="toggle-night" class="qs-tile flex items-center gap-2.5 p-2.5 rounded-xl transition-all cursor-pointer" style="background: ${settings.nightLight ? '#282621' : '#262626'}; border: 1px solid ${settings.nightLight ? 'rgba(192,160,98,0.34)' : 'rgba(255,255,255,0.08)'};">
-          <div id="toggle-night-icon-box" class="w-8 h-8 rounded-lg flex items-center justify-center text-xs" style="background: ${settings.nightLight ? '#C0A062' : '#1A1A1A'}; color: ${settings.nightLight ? '#141414' : '#71717A'};">
+        <button id="toggle-night" class="qs-tile flex items-center gap-2.5 p-2.5 rounded-xl transition-all cursor-pointer" style="background: ${settings.nightLight ? 'var(--dm-accent-muted)' : 'var(--dm-surface-soft)'}; border: 1px solid ${settings.nightLight ? 'var(--dm-accent-border)' : 'var(--dm-border)'};">
+          <div id="toggle-night-icon-box" class="w-8 h-8 rounded-lg flex items-center justify-center text-xs" style="background: ${settings.nightLight ? 'var(--dm-accent)' : 'var(--dm-surface)'}; color: ${settings.nightLight ? 'var(--dm-accent-contrast)' : 'var(--dm-text-muted)'};">
             <i class="fas fa-moon"></i>
           </div>
           <div class="text-left">
-            <div class="text-xs font-semibold leading-tight text-white">Night Shift</div>
-            <div id="toggle-night-sub" class="text-[10px]" style="color: #9A9AA2;">${settings.nightLight ? 'Warm' : 'Off'}</div>
+            <div class="text-xs font-semibold leading-tight" style="color: var(--dm-text);">Night Shift</div>
+            <div id="toggle-night-sub" class="text-[10px]" style="color: var(--dm-text-secondary);">${settings.nightLight ? 'Warm' : 'Off'}</div>
           </div>
         </button>
 
-        <button id="lock-screen-btn" class="qs-tile flex items-center gap-2.5 p-2.5 rounded-xl transition-all cursor-pointer" style="background: #262626; border: 1px solid rgba(255,255,255,0.08);">
-          <div class="w-8 h-8 rounded-lg flex items-center justify-center text-xs text-rose-300" style="background: rgba(248,113,113,0.14);">
+        <button id="lock-screen-btn" class="qs-tile flex items-center gap-2.5 p-2.5 rounded-xl transition-all cursor-pointer" style="background: var(--dm-surface-soft); border: 1px solid var(--dm-border);">
+          <div class="w-8 h-8 rounded-lg flex items-center justify-center text-xs" style="background: rgba(248,113,113,0.14); color: var(--dm-danger);">
             <i class="fas fa-lock"></i>
           </div>
           <div class="text-left">
-            <div class="text-xs font-semibold leading-tight text-white">Lock Screen</div>
-            <div class="text-[10px]" style="color: #9A9AA2;">Curfew Shield</div>
+            <div class="text-xs font-semibold leading-tight" style="color: var(--dm-text);">Lock Screen</div>
+            <div class="text-[10px]" style="color: var(--dm-text-secondary);">Curfew Shield</div>
           </div>
         </button>
       </div>
 
       <!-- Audio & Brightness Sliders -->
-      <div class="space-y-2.5 pt-2" style="border-top: 1px solid rgba(255,255,255,0.08);">
-        <div class="p-2.5 rounded-xl space-y-1.5" style="background: #262626; border: 1px solid rgba(255,255,255,0.06);">
-          <div class="flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider px-1" style="color: #9A9AA2;">
+      <div class="space-y-2.5 pt-2" style="border-top: 1px solid var(--dm-border);">
+        <div class="p-2.5 rounded-xl space-y-1.5" style="background: var(--dm-surface-soft); border: 1px solid var(--dm-border);">
+          <div class="flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider px-1" style="color: var(--dm-text-secondary);">
             <span>Sound</span>
-            <span id="qs-volume-label" class="font-mono" style="color: #C0A062;">${settings.volume}%</span>
+            <span id="qs-volume-label" class="font-mono" style="color: var(--dm-accent);">${settings.volume}%</span>
           </div>
           <div class="flex items-center gap-2.5 text-xs px-1">
-            <i class="fas fa-volume-up w-4 text-center" style="color: #C0A062;"></i>
-            <input type="range" id="volume-slider" min="0" max="100" value="${settings.volume}" class="w-full cursor-pointer h-1.5 rounded-lg" style="accent-color: #C0A062;">
+            <i class="fas fa-volume-up w-4 text-center" style="color: var(--dm-accent);"></i>
+            <input type="range" id="volume-slider" min="0" max="100" value="${settings.volume}" class="w-full cursor-pointer h-1.5 rounded-lg" style="accent-color: var(--dm-accent);">
           </div>
         </div>
 
-        <div class="p-2.5 rounded-xl space-y-1.5" style="background: #262626; border: 1px solid rgba(255,255,255,0.06);">
-          <div class="flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider px-1" style="color: #9A9AA2;">
+        <div class="p-2.5 rounded-xl space-y-1.5" style="background: var(--dm-surface-soft); border: 1px solid var(--dm-border);">
+          <div class="flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider px-1" style="color: var(--dm-text-secondary);">
             <span>Display</span>
-            <span id="qs-brightness-label" class="font-mono" style="color: #C0A062;">${settings.brightness}%</span>
+            <span id="qs-brightness-label" class="font-mono" style="color: var(--dm-accent);">${settings.brightness}%</span>
           </div>
           <div class="flex items-center gap-2.5 text-xs px-1">
-            <i class="fas fa-sun w-4 text-center" style="color: #C0A062;"></i>
-            <input type="range" id="brightness-slider" min="20" max="100" value="${settings.brightness}" class="w-full cursor-pointer h-1.5 rounded-lg" style="accent-color: #C0A062;">
+            <i class="fas fa-sun w-4 text-center" style="color: var(--dm-accent);"></i>
+            <input type="range" id="brightness-slider" min="20" max="100" value="${settings.brightness}" class="w-full cursor-pointer h-1.5 rounded-lg" style="accent-color: var(--dm-accent);">
           </div>
         </div>
       </div>
 
       <!-- Power & Session Controls -->
-      <div class="grid grid-cols-3 gap-2 pt-2.5" style="border-top: 1px solid rgba(255,255,255,0.08);">
+      <div class="grid grid-cols-3 gap-2 pt-2.5" style="border-top: 1px solid var(--dm-border);">
         <button id="qs-signout-btn" class="dm-btn-secondary py-2 px-2 flex-col gap-1" title="Sign Out">
-          <i class="fas fa-sign-out-alt text-xs" style="color: #C0A062;"></i>
+          <i class="fas fa-sign-out-alt text-xs" style="color: var(--dm-accent);"></i>
           <span class="text-[10px]">Sign Out</span>
         </button>
         <button id="qs-reboot-btn" class="dm-btn-secondary py-2 px-2 flex-col gap-1" title="Restart OS">
-          <i class="fas fa-redo text-xs text-slate-300"></i>
+          <i class="fas fa-redo text-xs" style="color: var(--dm-text-secondary);"></i>
           <span class="text-[10px]">Restart</span>
         </button>
-        <button id="qs-shutdown-btn" class="dm-btn-secondary py-2 px-2 flex-col gap-1" style="border-color: rgba(248,113,113,0.28); color: #FCA5A5;" title="Shut Down OS">
-          <i class="fas fa-power-off text-xs text-rose-400"></i>
+        <button id="qs-shutdown-btn" class="dm-btn-secondary py-2 px-2 flex-col gap-1" style="border-color: rgba(248,113,113,0.3); color: var(--dm-danger);" title="Shut Down OS">
+          <i class="fas fa-power-off text-xs"></i>
           <span class="text-[10px]">Power Off</span>
         </button>
       </div>
@@ -8420,7 +8969,7 @@ class CommandPalette {
     this.backdropEl.innerHTML = `
       <div class="dm-cmd-modal" role="document">
         <div class="dm-cmd-input-row">
-          <i class="fas fa-search text-xs" style="color: #C0A062;"></i>
+          <i class="fas fa-search text-xs" style="color: var(--dm-accent);"></i>
           <input type="text" id="dm-cmd-input" class="dm-cmd-input" placeholder="Search apps, coursebooks, assignments, notes, or commands…" autocomplete="off">
           <span class="dm-kbd">Esc</span>
         </div>
@@ -8530,7 +9079,7 @@ class CommandPalette {
         .map((b) => ({
           title: b.title,
           subtitle: `${b.subject} · ${b.form}`,
-          iconHtml: '<i class="fas fa-book-open" style="color: #C0A062;"></i>',
+          iconHtml: '<i class="fas fa-book-open" style="color: var(--dm-accent);"></i>',
           shortcut: 'Learning Hub',
           run: () => window.dawamuOS?.openApp('learningHub', { bookId: b.id })
         }));
@@ -8544,7 +9093,7 @@ class CommandPalette {
       .map((asg) => ({
         title: asg.title,
         subtitle: `${asg.subject} · Due ${asg.dueDate || 'Unscheduled'}`,
-        iconHtml: `<i class="fas ${asg.completed ? 'fa-circle-check text-emerald-400' : 'fa-calendar-check'}" style="${asg.completed ? '' : 'color:#C0A062;'}"></i>`,
+        iconHtml: `<i class="fas ${asg.completed ? 'fa-circle-check text-emerald-400' : 'fa-calendar-check'}" style="${asg.completed ? '' : 'color: var(--dm-accent);'}"></i>`,
         shortcut: asg.completed ? 'Done' : 'Pending',
         run: () => window.dawamuOS?.openApp('classroom', { initialTab: 'assignments' })
       }));
@@ -8556,7 +9105,7 @@ class CommandPalette {
         title: 'Ask Dawamu AI a Question',
         subtitle: 'Open AI Study Assistant',
         keywords: 'ai tutor explain homework study',
-        iconHtml: '<i class="fas fa-wand-magic-sparkles" style="color: #C0A062;"></i>',
+        iconHtml: '<i class="fas fa-wand-magic-sparkles" style="color: var(--dm-accent);"></i>',
         shortcut: 'Dawamu AI',
         run: () => window.dawamuOS?.openApp('eduguard', { initialTab: 'tutor' })
       },
@@ -8564,7 +9113,7 @@ class CommandPalette {
         title: 'View Today’s Lesson Schedule',
         subtitle: 'Open Assignments & Schedule timetable',
         keywords: 'timetable lessons schedule calendar classes',
-        iconHtml: '<i class="fas fa-clock" style="color: #C0A062;"></i>',
+        iconHtml: '<i class="fas fa-clock" style="color: var(--dm-accent);"></i>',
         shortcut: 'Schedule',
         run: () => window.dawamuOS?.openApp('classroom', { initialTab: 'schedule' })
       },
@@ -8589,6 +9138,14 @@ class CommandPalette {
         run: () => {
           windowManager.windows.forEach((_, id) => windowManager.minimizeWindow(id));
         }
+      },
+      {
+        title: 'Open Theme Studio',
+        subtitle: 'Customize preset themes, appearance mode & accent colour',
+        keywords: 'theme studio dark light arctic midnight violet emerald accent color',
+        iconHtml: '<i class="fas fa-palette" style="color: var(--dm-accent);"></i>',
+        shortcut: 'Themes',
+        run: () => window.dawamuOS?.openApp('settings', { category: 'personalization' })
       },
       {
         title: 'Open System Settings',
@@ -8631,12 +9188,12 @@ class CommandPalette {
         html += `
           <button type="button" class="dm-cmd-item ${isSel ? 'selected' : ''}" data-idx="${idx}">
             <div class="flex items-center gap-3 min-w-0">
-              <div class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 text-xs" style="background: #2B2B2B; border: 1px solid rgba(255,255,255,0.08);">
+              <div class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 text-xs" style="background: var(--dm-surface); border: 1px solid var(--dm-border);">
                 ${item.iconHtml}
               </div>
               <div class="min-w-0">
-                <div class="text-xs font-medium text-white truncate">${esc(item.title)}</div>
-                <div class="text-[11px] truncate" style="color: #9A9AA2;">${esc(item.subtitle)}</div>
+                <div class="text-xs font-medium truncate" style="color: var(--dm-text);">${esc(item.title)}</div>
+                <div class="text-[11px] truncate" style="color: var(--dm-text-secondary);">${esc(item.subtitle)}</div>
               </div>
             </div>
             ${item.shortcut ? `<span class="dm-kbd shrink-0">${esc(item.shortcut)}</span>` : ''}
@@ -8740,14 +9297,14 @@ class NotificationCenter {
     const unreadCount = items.filter((n) => !n.read).length;
 
     this.overlayEl.innerHTML = `
-      <div class="px-4 py-3.5 flex items-center justify-between" style="border-bottom: 1px solid rgba(255,255,255,0.08);">
+      <div class="px-4 py-3.5 flex items-center justify-between" style="border-bottom: 1px solid var(--dm-border);">
         <div class="flex items-center gap-2">
-          <i class="fas fa-bell text-xs" style="color: #C0A062;"></i>
-          <span class="text-sm font-semibold text-white">Notifications</span>
+          <i class="fas fa-bell text-xs" style="color: var(--dm-accent);"></i>
+          <span class="text-sm font-semibold" style="color: var(--dm-text);">Notifications</span>
           ${unreadCount > 0 ? `<span class="dm-pill dm-pill-gold text-[10px]">${unreadCount} new</span>` : ''}
         </div>
         ${unreadCount > 0 ? `
-          <button type="button" id="dm-notif-mark-all" class="dm-btn-ghost text-[11px] py-1 px-2" style="color: #C0A062;">
+          <button type="button" id="dm-notif-mark-all" class="dm-btn-ghost text-[11px] py-1 px-2" style="color: var(--dm-accent);">
             Mark all read
           </button>
         ` : ''}
@@ -8756,30 +9313,30 @@ class NotificationCenter {
       <div class="flex-1 overflow-y-auto p-3 space-y-2">
         ${items.length === 0 ? `
           <div class="dm-empty-state py-10 text-xs space-y-1.5">
-            <i class="far fa-bell-slash text-xl" style="color: #71717A;"></i>
-            <div class="font-medium text-white">All caught up</div>
-            <div style="color: #9A9AA2;">No pending deadline alerts or new announcements.</div>
+            <i class="far fa-bell-slash text-xl" style="color: var(--dm-text-muted);"></i>
+            <div class="font-medium" style="color: var(--dm-text);">All caught up</div>
+            <div style="color: var(--dm-text-secondary);">No pending deadline alerts or new announcements.</div>
           </div>
         ` : items.map((n) => {
           const icon = n.type === 'urgent'
-            ? 'fa-circle-exclamation text-rose-400'
+            ? 'fa-circle-exclamation'
             : n.type === 'deadline'
             ? 'fa-calendar-check'
             : 'fa-bullhorn';
-          const iconColor = n.type === 'urgent' ? '' : 'color: #C0A062;';
+          const iconColor = n.type === 'urgent' ? 'color: var(--dm-danger);' : 'color: var(--dm-accent);';
           return `
-            <button type="button" class="dm-notif-item w-full text-left p-3 rounded-xl transition-colors cursor-pointer flex items-start gap-3" data-notif-id="${esc(n.id)}" data-target-app="${esc(n.targetApp || 'home')}" style="background: ${n.read ? '#1C1C1C' : '#282622'}; border: 1px solid ${n.read ? 'rgba(255,255,255,0.06)' : 'rgba(192,160,98,0.28)'};">
-              <div class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 mt-0.5" style="background: #2B2B2B;">
+            <button type="button" class="dm-notif-item w-full text-left p-3 rounded-xl transition-colors cursor-pointer flex items-start gap-3" data-notif-id="${esc(n.id)}" data-target-app="${esc(n.targetApp || 'home')}" style="background: ${n.read ? 'var(--dm-surface-soft)' : 'var(--dm-accent-muted)'}; border: 1px solid ${n.read ? 'var(--dm-border)' : 'var(--dm-accent-border)'};">
+              <div class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 mt-0.5" style="background: var(--dm-surface);">
                 <i class="fas ${icon} text-[11px]" style="${iconColor}"></i>
               </div>
               <div class="min-w-0 flex-1 space-y-0.5">
                 <div class="flex items-center justify-between gap-2">
-                  <span class="text-xs font-semibold ${n.read ? 'text-slate-300' : 'text-white'} truncate">${esc(n.title)}</span>
-                  <span class="text-[10px] shrink-0" style="color: #9A9AA2;">${esc(n.timeLabel)}</span>
+                  <span class="text-xs font-semibold truncate" style="color: ${n.read ? 'var(--dm-text-secondary)' : 'var(--dm-text)'};">${esc(n.title)}</span>
+                  <span class="text-[10px] shrink-0" style="color: var(--dm-text-secondary);">${esc(n.timeLabel)}</span>
                 </div>
-                <p class="text-[11px] leading-snug" style="color: #A1A1AA;">${esc(n.body)}</p>
+                <p class="text-[11px] leading-snug" style="color: var(--dm-text-secondary);">${esc(n.body)}</p>
               </div>
-              ${!n.read ? `<span class="w-1.5 h-1.5 rounded-full shrink-0 mt-1.5" style="background: #C0A062;"></span>` : ''}
+              ${!n.read ? `<span class="w-1.5 h-1.5 rounded-full shrink-0 mt-1.5" style="background: var(--dm-accent);"></span>` : ''}
             </button>
           `;
         }).join('')}
@@ -9048,7 +9605,7 @@ class Shelf {
 
         <!-- Command Palette / Global Search Pill -->
         <button id="taskbar-search-btn" class="flex items-center gap-2 text-xs transition-all cursor-pointer" title="Global Search & Command Palette (Ctrl+K)">
-          <i class="fas fa-search text-[11px]" style="color: #C0A062;"></i>
+          <i class="fas fa-search text-[11px]" style="color: var(--dm-accent);"></i>
           <span class="hidden sm:inline text-[11px] font-medium">Search</span>
           <span class="dm-kbd">Ctrl+K</span>
         </button>
@@ -9068,33 +9625,33 @@ class Shelf {
           <span id="tray-notif-badge" class="dm-notif-dot hidden">0</span>
         </button>
 
-        <div id="status-tray" class="flex items-center gap-2.5 cursor-pointer text-slate-100 transition-all" title="Control Center & User Profile">
+        <div id="status-tray" class="flex items-center gap-2.5 cursor-pointer transition-all" title="Control Center & User Profile">
           <!-- Restriction Badge -->
-          <div id="focus-mode-badge" class="hidden text-[10px] px-2 py-0.5 rounded-full font-semibold flex items-center gap-1" style="background: rgba(192,160,98,0.16); color: #C0A062; border: 1px solid rgba(192,160,98,0.34);">
+          <div id="focus-mode-badge" class="hidden text-[10px] px-2 py-0.5 rounded-full font-semibold flex items-center gap-1" style="background: var(--dm-accent-muted); color: var(--dm-accent); border: 1px solid var(--dm-accent-border);">
             <i class="fas fa-lock text-[9px]"></i> Focus
           </div>
 
-          <div class="flex items-center gap-2 text-xs text-slate-300">
-            <i id="tray-wifi-icon" class="fas fa-wifi text-[11px]" style="color: #C0A062;"></i>
-            <span id="tray-battery" class="hidden sm:flex items-center gap-1 text-[11px] font-medium text-slate-300">
-              <i class="fas fa-battery-full text-[11px]" style="color: #C0A062;"></i> 100%
+          <div class="flex items-center gap-2 text-xs" style="color: var(--dm-text-secondary);">
+            <i id="tray-wifi-icon" class="fas fa-wifi text-[11px]" style="color: var(--dm-accent);"></i>
+            <span id="tray-battery" class="hidden sm:flex items-center gap-1 text-[11px] font-medium">
+              <i class="fas fa-battery-full text-[11px]" style="color: var(--dm-accent);"></i> 100%
             </span>
           </div>
 
           <!-- Stacked Time & Date -->
-          <div class="flex flex-col items-end text-[10px] leading-tight pl-2" style="border-left: 1px solid rgba(255,255,255,0.10);">
-            <span id="tray-clock" class="font-semibold text-white text-[11px] font-mono">10:24 AM</span>
-            <span id="tray-date" class="text-[9px]" style="color: #9A9AA2;">9/29/2026</span>
+          <div class="flex flex-col items-end text-[10px] leading-tight pl-2" style="border-left: 1px solid var(--dm-border-strong);">
+            <span id="tray-clock" class="font-semibold text-[11px] font-mono" style="color: var(--dm-text);">10:24 AM</span>
+            <span id="tray-date" class="text-[9px]" style="color: var(--dm-text-secondary);">9/29/2026</span>
           </div>
 
           <!-- Compact Profile Initials Badge -->
-          <div id="tray-user-avatar" class="w-6 h-6 rounded-lg flex items-center justify-center text-[10px] font-semibold" style="background: rgba(192,160,98,0.16); border: 1px solid rgba(192,160,98,0.34); color: #C0A062;">
+          <div id="tray-user-avatar" class="w-6 h-6 rounded-lg flex items-center justify-center text-[10px] font-semibold" style="background: var(--dm-accent-muted); border: 1px solid var(--dm-accent-border); color: var(--dm-accent);">
             ST
           </div>
         </div>
 
         <!-- Show Desktop Pill -->
-        <button id="win-show-desktop-btn" class="w-2 h-7 rounded-full border border-white/10 bg-white/5 hover:bg-white/20 transition-all ml-0.5 cursor-pointer" title="Show Desktop (Minimize All)"></button>
+        <button id="win-show-desktop-btn" class="w-2 h-7 rounded-full transition-all ml-0.5 cursor-pointer" style="border: 1px solid var(--dm-border-strong); background: var(--dm-surface-soft);" title="Show Desktop (Minimize All)"></button>
       </div>
     `;
 
@@ -9265,7 +9822,7 @@ class Shelf {
       wifiIcon.className = state.systemSettings.wifiConnected
         ? 'fas fa-wifi text-[11px]'
         : 'fas fa-wifi-slash text-[11px] text-slate-500';
-      wifiIcon.style.color = state.systemSettings.wifiConnected ? '#C0A062' : '';
+      wifiIcon.style.color = state.systemSettings.wifiConnected ? 'var(--dm-accent)' : '';
     }
 
     if (notifBadge && stateStore.getNotifications) {
@@ -12550,7 +13107,7 @@ function renderHomeMarkup({ compact = false } = {}) {
   return `
     <div class="${compact ? 'dm-home-surface' : 'p-6 md:p-8 max-w-6xl mx-auto w-full space-y-6'}">
       <!-- Top Greeting & Clock Row -->
-      <div class="dm-card p-5 flex flex-col md:flex-row md:items-center justify-between gap-4" style="background: rgba(31, 31, 31, 0.94);">
+      <div class="dm-card p-5 flex flex-col md:flex-row md:items-center justify-between gap-4" style="background: var(--dm-card-translucent);">
         <div class="space-y-1">
           <div class="flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.14em]" style="color: var(--dm-accent);">
             <span>Dawamu School</span>
@@ -12594,7 +13151,7 @@ function renderHomeMarkup({ compact = false } = {}) {
         <!-- Left Column (7 cols): Today's Schedule + Upcoming Assignments -->
         <div class="lg:col-span-7 space-y-4">
           <!-- Today's Lesson Schedule -->
-          <div class="dm-card p-5 space-y-3.5" style="background: rgba(31, 31, 31, 0.94);">
+          <div class="dm-card p-5 space-y-3.5" style="background: var(--dm-card-translucent);">
             <div class="flex items-center justify-between">
               <div class="flex items-center gap-2">
                 <i class="fas fa-clock text-xs" style="color: var(--dm-accent);"></i>
@@ -12619,7 +13176,7 @@ function renderHomeMarkup({ compact = false } = {}) {
                   const isNext = !isCurrent && isToday && startM > nowMins &&
                     dayLessons.find((l) => parseMinutes(l.startTime) > nowMins)?.id === lesson.id;
                   return `
-                    <div class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl border ${isCurrent ? 'border-[#C0A062]/40 bg-[#2A2721]' : 'border-white/5 bg-[#242424]'}">
+                    <div class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl" style="background: ${isCurrent ? 'var(--dm-accent-muted)' : 'var(--dm-surface-soft)'}; border: 1px solid ${isCurrent ? 'var(--dm-accent-border)' : 'var(--dm-border)'};">
                       <div class="flex items-center gap-3 min-w-0">
                         <span class="text-[11px] font-mono shrink-0" style="color: ${isCurrent ? 'var(--dm-accent)' : 'var(--dm-text-secondary)'};">
                           ${esc(lesson.startTime)} – ${esc(lesson.endTime)}
@@ -12642,7 +13199,7 @@ function renderHomeMarkup({ compact = false } = {}) {
           </div>
 
           <!-- Upcoming Assignments -->
-          <div class="dm-card p-5 space-y-3.5" style="background: rgba(31, 31, 31, 0.94);">
+          <div class="dm-card p-5 space-y-3.5" style="background: var(--dm-card-translucent);">
             <div class="flex items-center justify-between">
               <div class="flex items-center gap-2">
                 <i class="fas fa-list-check text-xs" style="color: var(--dm-accent);"></i>
@@ -12663,9 +13220,9 @@ function renderHomeMarkup({ compact = false } = {}) {
                 ${upcomingAssignments.map((asg) => {
                   const badge = getDueBadge(asg.dueDate);
                   return `
-                    <div class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-[#242424] border border-white/5 hover:border-white/10 transition-colors">
+                    <div class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl transition-colors" style="background: var(--dm-surface-soft); border: 1px solid var(--dm-border);">
                       <div class="flex items-center gap-3 min-w-0">
-                        <input type="checkbox" class="dm-home-asg-chk w-4 h-4 rounded cursor-pointer shrink-0" style="accent-color: #C0A062;" data-asg-id="${esc(asg.id)}" title="Mark completed">
+                        <input type="checkbox" class="dm-home-asg-chk w-4 h-4 rounded cursor-pointer shrink-0" style="accent-color: var(--dm-accent);" data-asg-id="${esc(asg.id)}" title="Mark completed">
                         <div class="min-w-0">
                           <div class="text-xs font-medium text-white truncate">${esc(asg.title)}</div>
                           <div class="text-[11px] truncate" style="color: var(--dm-text-muted);">${esc(asg.subject)}</div>
@@ -12683,7 +13240,7 @@ function renderHomeMarkup({ compact = false } = {}) {
         <!-- Right Column (5 cols): Academic Progress + School Announcements -->
         <div class="lg:col-span-5 space-y-4">
           <!-- Small Academic Progress Overview -->
-          <div class="dm-card p-5 space-y-4" style="background: rgba(31, 31, 31, 0.94);">
+          <div class="dm-card p-5 space-y-4" style="background: var(--dm-card-translucent);">
             <div class="flex items-center justify-between">
               <div class="flex items-center gap-2">
                 <i class="fas fa-chart-simple text-xs" style="color: var(--dm-accent);"></i>
@@ -12696,19 +13253,19 @@ function renderHomeMarkup({ compact = false } = {}) {
 
             <div class="space-y-3">
               <!-- Coursework completion -->
-              <div class="p-3.5 rounded-xl bg-[#242424] border border-white/5 space-y-2">
+              <div class="p-3.5 rounded-xl space-y-2" style="background: var(--dm-surface-soft); border: 1px solid var(--dm-border);">
                 <div class="flex items-center justify-between text-xs">
                   <span style="color: var(--dm-text-secondary);">Assignments completed</span>
                   <span class="font-semibold text-white font-mono">${progress.doneAsg}/${progress.totalAsg} (${progress.asgPct}%)</span>
                 </div>
-                <div class="w-full h-1.5 rounded-full overflow-hidden" style="background: #1A1A1A;">
+                <div class="w-full h-1.5 rounded-full overflow-hidden" style="background: var(--dm-bg-deep);">
                   <div class="h-full rounded-full transition-all duration-300" style="width: ${progress.asgPct}%; background: var(--dm-accent);"></div>
                 </div>
               </div>
 
               <!-- Mastery snapshot -->
               <div class="grid grid-cols-2 gap-2.5">
-                <div class="p-3.5 rounded-xl bg-[#242424] border border-white/5">
+                <div class="p-3.5 rounded-xl" style="background: var(--dm-surface-soft); border: 1px solid var(--dm-border);">
                   <div class="text-[11px]" style="color: var(--dm-text-muted);">Diagnostic Mastery</div>
                   <div class="text-lg font-semibold text-white mt-0.5 font-mono">
                     ${progress.avgMastery !== null ? `${progress.avgMastery}%` : '—'}
@@ -12717,7 +13274,7 @@ function renderHomeMarkup({ compact = false } = {}) {
                     ${progress.attemptsCount > 0 ? `${progress.assessedTopics} topic${progress.assessedTopics === 1 ? '' : 's'} assessed` : 'No quiz taken yet'}
                   </div>
                 </div>
-                <div class="p-3.5 rounded-xl bg-[#242424] border border-white/5">
+                <div class="p-3.5 rounded-xl" style="background: var(--dm-surface-soft); border: 1px solid var(--dm-border);">
                   <div class="text-[11px]" style="color: var(--dm-text-muted);">Study Notes</div>
                   <div class="text-lg font-semibold text-white mt-0.5 font-mono">
                     ${(state.documents || []).length + (stateStore.getFolderFiles ? stateStore.getFolderFiles('documents').length : 0)}
@@ -12729,7 +13286,7 @@ function renderHomeMarkup({ compact = false } = {}) {
           </div>
 
           <!-- Important School Announcements -->
-          <div class="dm-card p-5 space-y-3.5" style="background: rgba(31, 31, 31, 0.94);">
+          <div class="dm-card p-5 space-y-3.5" style="background: var(--dm-card-translucent);">
             <div class="flex items-center justify-between">
               <div class="flex items-center gap-2">
                 <i class="fas fa-bullhorn text-xs" style="color: var(--dm-accent);"></i>
@@ -12743,7 +13300,7 @@ function renderHomeMarkup({ compact = false } = {}) {
             ` : `
               <div class="space-y-2.5">
                 ${announcements.map((ann) => `
-                  <div class="p-3.5 rounded-xl bg-[#242424] border border-white/5 space-y-1">
+                  <div class="p-3.5 rounded-xl space-y-1" style="background: var(--dm-surface-soft); border: 1px solid var(--dm-border);">
                     <div class="flex items-center justify-between gap-2">
                       <span class="text-xs font-semibold text-white">${esc(ann.title)}</span>
                       <span class="text-[10px] shrink-0" style="color: var(--dm-text-muted);">${esc(ann.dateLabel || '')}</span>
@@ -13100,7 +13657,7 @@ function createLearningHubApp(options = {}) {
             </button>
             <div class="min-w-0">
               <div class="text-sm font-semibold text-white truncate">${esc(readerView.title)}</div>
-              <div class="text-[11px] truncate" style="color: #9A9AA2;">${esc(readerView.subtitle)}</div>
+              <div class="text-[11px] truncate" style="color: var(--dm-text-secondary);">${esc(readerView.subtitle)}</div>
             </div>
           </div>
 
@@ -13110,24 +13667,24 @@ function createLearningHubApp(options = {}) {
             </button>
             ${readerView.bookRef ? `
               <button type="button" id="hub-save-note-btn" class="dm-btn-secondary py-1.5 px-3 text-xs">
-                <i class="fas fa-bookmark text-[11px]" style="color: #C0A062;"></i> Save to Notes
+                <i class="fas fa-bookmark text-[11px]" style="color: var(--dm-accent);"></i> Save to Notes
               </button>
             ` : ''}
           </div>
         </div>
 
         <!-- Reader Body -->
-        <div class="flex-1 overflow-y-auto p-6" style="background: #1A1A1A;">
+        <div class="flex-1 overflow-y-auto p-6" style="background: var(--dm-bg);">
           ${readerView.kind === 'paper' ? `
             <div class="max-w-3xl mx-auto space-y-4">
               <div class="dm-card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                  <div class="text-xs uppercase tracking-wider font-semibold" style="color: #C0A062;">KCSE Practice Set</div>
+                  <div class="text-xs uppercase tracking-wider font-semibold" style="color: var(--dm-accent);">KCSE Practice Set</div>
                   <h2 class="text-base font-semibold text-white mt-0.5">${esc(readerView.title)}</h2>
-                  <p class="text-xs mt-1" style="color: #9A9AA2;">Work through each question independently, then reveal the official marking scheme explanation.</p>
+                  <p class="text-xs mt-1" style="color: var(--dm-text-secondary);">Work through each question independently, then reveal the official marking scheme explanation.</p>
                 </div>
                 <button type="button" id="hub-launch-diag-btn" class="dm-btn-secondary shrink-0">
-                  <i class="fas fa-stethoscope" style="color: #C0A062;"></i> Timed Diagnostic
+                  <i class="fas fa-stethoscope" style="color: var(--dm-accent);"></i> Timed Diagnostic
                 </button>
               </div>
 
@@ -13143,20 +13700,20 @@ function createLearningHubApp(options = {}) {
                     <div class="space-y-1.5">
                       ${(q.options || []).map((opt, oi) => `
                         <div class="px-3.5 py-2.5 rounded-xl text-xs border ${isRev && opt.is_correct ? 'border-emerald-500/50 bg-emerald-950/30 text-emerald-200 font-medium' : 'border-white/5 bg-[#1C1C1C] text-slate-300'}">
-                          <span class="font-mono mr-2" style="color: #9A9AA2;">${String.fromCharCode(65 + oi)}.</span>${esc(opt.text)}
+                          <span class="font-mono mr-2" style="color: var(--dm-text-secondary);">${String.fromCharCode(65 + oi)}.</span>${esc(opt.text)}
                         </div>
                       `).join('')}
                     </div>
                     <div class="flex items-center justify-between pt-1">
                       <button type="button" class="hub-reveal-answer-btn dm-btn-secondary py-1.5 px-3 text-xs" data-qid="${esc(q.id)}">
-                        <i class="fas ${isRev ? 'fa-eye-slash' : 'fa-eye'} text-[11px]" style="color: #C0A062;"></i>
+                        <i class="fas ${isRev ? 'fa-eye-slash' : 'fa-eye'} text-[11px]" style="color: var(--dm-accent);"></i>
                         <span>${isRev ? 'Hide Marking Scheme' : 'Reveal Marking Scheme'}</span>
                       </button>
-                      ${q.hint && !isRev ? `<span class="text-[11px]" style="color: #9A9AA2;">Hint: ${esc(q.hint)}</span>` : ''}
+                      ${q.hint && !isRev ? `<span class="text-[11px]" style="color: var(--dm-text-secondary);">Hint: ${esc(q.hint)}</span>` : ''}
                     </div>
                     ${isRev ? `
-                      <div class="p-3.5 rounded-xl text-xs leading-relaxed selectable-text" style="background: #1C1C1C; border-left: 2px solid #C0A062; color: #E4E4E7;">
-                        <div class="text-[10px] font-semibold uppercase tracking-wider mb-1" style="color: #C0A062;">Worked Solution</div>
+                      <div class="p-3.5 rounded-xl text-xs leading-relaxed selectable-text" style="background: #1C1C1C; border-left: 2px solid var(--dm-accent); color: #E4E4E7;">
+                        <div class="text-[10px] font-semibold uppercase tracking-wider mb-1" style="color: var(--dm-accent);">Worked Solution</div>
                         ${esc(q.explanation)}
                       </div>
                     ` : ''}
@@ -13207,20 +13764,20 @@ function createLearningHubApp(options = {}) {
       <!-- Top Header -->
       <header class="dm-app-header">
         <div class="flex items-center gap-3">
-          <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style="background: rgba(192,160,98,0.14); border: 1px solid rgba(192,160,98,0.34); color: #C0A062;">
+          <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style="background: var(--dm-accent-muted); border: 1px solid var(--dm-accent-border); color: var(--dm-accent);">
             <i class="fas fa-book-open text-sm"></i>
           </div>
           <div>
             <h1 class="text-sm font-semibold text-white tracking-tight">Learning Hub</h1>
-            <p class="text-[11px]" style="color: #9A9AA2;">Class notes, KLB revision books, KCSE past papers &amp; curated references</p>
+            <p class="text-[11px]" style="color: var(--dm-text-secondary);">Class notes, KLB revision books, KCSE past papers &amp; curated references</p>
           </div>
         </div>
 
         <div class="flex items-center gap-2.5">
           <div class="relative w-56 sm:w-72">
-            <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-[11px]" style="color: #71717A;"></i>
+            <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-[11px]" style="color: var(--dm-text-muted);"></i>
             <input type="text" id="hub-search-input" class="dm-input dm-input-icon pr-8 py-1.5 text-xs" placeholder="Search notes, subjects, books…" value="${esc(searchQuery)}">
-            ${searchQuery ? `<button type="button" id="hub-search-clear" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs" style="color: #9A9AA2;"><i class="fas fa-times-circle"></i></button>` : ''}
+            ${searchQuery ? `<button type="button" id="hub-search-clear" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs" style="color: var(--dm-text-secondary);"><i class="fas fa-times-circle"></i></button>` : ''}
           </div>
           <button type="button" id="hub-new-note-btn" class="dm-btn-primary py-1.5 px-3 text-xs shrink-0">
             <i class="fas fa-plus text-[10px]"></i> New Note
@@ -13231,38 +13788,38 @@ function createLearningHubApp(options = {}) {
       <!-- Main Split Layout: Subject Sidebar + Resource Workspace -->
       <div class="flex-1 flex overflow-hidden">
         <!-- Subject Sidebar -->
-        <aside class="w-52 shrink-0 overflow-y-auto p-3 space-y-1" style="background: #161616; border-right: 1px solid rgba(255,255,255,0.08);">
-          <div class="px-2.5 pb-1.5 text-[10px] font-semibold uppercase tracking-wider" style="color: #71717A;">Subjects</div>
+        <aside class="w-52 shrink-0 overflow-y-auto p-3 space-y-1" style="background: var(--dm-bg-deep); border-right: 1px solid var(--dm-border);">
+          <div class="px-2.5 pb-1.5 text-[10px] font-semibold uppercase tracking-wider" style="color: var(--dm-text-muted);">Subjects</div>
           ${SUBJECT_LIST.map((subj) => {
             const count = subj.id === 'All'
               ? baseList.length
               : baseList.filter((i) => i.subject === subj.id).length;
             const isActive = activeSubject === subj.id;
             return `
-              <button type="button" class="hub-subject-btn w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-xs transition-colors cursor-pointer ${isActive ? 'text-white font-medium' : 'text-slate-400 hover:text-white hover:bg-white/5'}" style="${isActive ? 'background: #2B2B2B; border: 1px solid rgba(192,160,98,0.32);' : 'border: 1px solid transparent;'}" data-subject="${esc(subj.id)}">
+              <button type="button" class="hub-subject-btn w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-xs transition-colors cursor-pointer ${isActive ? 'text-white font-medium' : 'text-slate-400 hover:text-white hover:bg-white/5'}" style="${isActive ? 'background: var(--dm-surface); border: 1px solid var(--dm-accent-border);' : 'border: 1px solid transparent;'}" data-subject="${esc(subj.id)}">
                 <span class="flex items-center gap-2.5 truncate">
-                  <i class="fas ${subj.icon} w-3.5 text-center text-[11px]" style="color: ${isActive ? '#C0A062' : '#71717A'};"></i>
+                  <i class="fas ${subj.icon} w-3.5 text-center text-[11px]" style="color: ${isActive ? 'var(--dm-accent)' : 'var(--dm-text-muted)'};"></i>
                   <span class="truncate">${esc(subj.label)}</span>
                 </span>
-                <span class="text-[10px] font-mono" style="color: ${isActive ? '#C0A062' : '#71717A'};">${count}</span>
+                <span class="text-[10px] font-mono" style="color: ${isActive ? 'var(--dm-accent)' : 'var(--dm-text-muted)'};">${count}</span>
               </button>
             `;
           }).join('')}
         </aside>
 
         <!-- Content Area -->
-        <main class="flex-1 flex flex-col overflow-hidden" style="background: #1A1A1A;">
+        <main class="flex-1 flex flex-col overflow-hidden" style="background: var(--dm-bg);">
           <!-- Category Tabs -->
-          <div class="px-6 py-3 flex items-center justify-between gap-3 flex-wrap shrink-0" style="border-bottom: 1px solid rgba(255,255,255,0.06);">
+          <div class="px-6 py-3 flex items-center justify-between gap-3 flex-wrap shrink-0" style="border-bottom: 1px solid var(--dm-border);">
             <div class="flex items-center gap-1.5 overflow-x-auto">
               ${categories.map((c) => `
                 <button type="button" class="hub-cat-btn dm-tab-btn shrink-0 ${activeCategory === c.id ? 'active' : ''}" data-cat="${c.id}">
                   <span>${c.label}</span>
-                  <span class="text-[10px] font-mono" style="color: ${activeCategory === c.id ? '#C0A062' : '#71717A'};">${c.count}</span>
+                  <span class="text-[10px] font-mono" style="color: ${activeCategory === c.id ? 'var(--dm-accent)' : 'var(--dm-text-muted)'};">${c.count}</span>
                 </button>
               `).join('')}
             </div>
-            <div class="text-[11px]" style="color: #9A9AA2;">
+            <div class="text-[11px]" style="color: var(--dm-text-secondary);">
               Showing <span class="text-white font-medium">${filtered.length}</span> resource${filtered.length === 1 ? '' : 's'}
             </div>
           </div>
@@ -13271,9 +13828,9 @@ function createLearningHubApp(options = {}) {
           <div class="flex-1 overflow-y-auto p-6">
             ${filtered.length === 0 ? `
               <div class="dm-empty-state max-w-md mx-auto mt-8 space-y-3">
-                <i class="fas fa-book-open text-2xl" style="color: #71717A;"></i>
+                <i class="fas fa-book-open text-2xl" style="color: var(--dm-text-muted);"></i>
                 <div class="text-sm font-semibold text-white">No learning materials found</div>
-                <p class="text-xs leading-relaxed" style="color: #9A9AA2;">
+                <p class="text-xs leading-relaxed" style="color: var(--dm-text-secondary);">
                   Try clearing your search or switching subjects to explore all notes, coursebooks, and past papers.
                 </p>
                 <button type="button" id="hub-reset-filters-btn" class="dm-btn-secondary mt-2">
@@ -13298,14 +13855,14 @@ function createLearningHubApp(options = {}) {
                           <span class="dm-pill dm-pill-gold text-[10px]">
                             <i class="fas ${typeIcon} text-[9px]"></i> ${typeLabel}
                           </span>
-                          <span class="text-[10px] font-medium" style="color: #9A9AA2;">${esc(item.subject)}</span>
+                          <span class="text-[10px] font-medium" style="color: var(--dm-text-secondary);">${esc(item.subject)}</span>
                         </div>
                         <h3 class="text-sm font-semibold text-white leading-snug">${esc(item.title)}</h3>
-                        <p class="text-xs leading-relaxed line-clamp-2" style="color: #9A9AA2;">${esc(item.summary)}</p>
+                        <p class="text-xs leading-relaxed line-clamp-2" style="color: var(--dm-text-secondary);">${esc(item.summary)}</p>
                       </div>
-                      <div class="flex items-center justify-between pt-2 text-[11px]" style="border-top: 1px solid rgba(255,255,255,0.06); color: #71717A;">
+                      <div class="flex items-center justify-between pt-2 text-[11px]" style="border-top: 1px solid var(--dm-border); color: var(--dm-text-muted);">
                         <span class="truncate">${esc(item.meta)}</span>
-                        <span class="font-medium shrink-0 ml-2" style="color: #C0A062;">Open <i class="fas fa-arrow-right text-[9px] ml-0.5"></i></span>
+                        <span class="font-medium shrink-0 ml-2" style="color: var(--dm-accent);">Open <i class="fas fa-arrow-right text-[9px] ml-0.5"></i></span>
                       </div>
                     </article>
                   `;
@@ -18518,31 +19075,31 @@ function createClassroomApp(options = {}) {
       <!-- Header -->
       <header class="dm-app-header">
         <div class="flex items-center gap-3">
-          <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style="background: rgba(192,160,98,0.14); border: 1px solid rgba(192,160,98,0.34); color: #C0A062;">
+          <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style="background: var(--dm-accent-muted); border: 1px solid var(--dm-accent-border); color: var(--dm-accent);">
             <i class="fas fa-calendar-check text-sm"></i>
           </div>
           <div>
             <h1 class="text-sm font-semibold text-white tracking-tight">Assignments &amp; Schedule</h1>
-            <p class="text-[11px]" style="color: #9A9AA2;">Coursework deadlines, daily lesson timetable &amp; school calendar</p>
+            <p class="text-[11px]" style="color: var(--dm-text-secondary);">Coursework deadlines, daily lesson timetable &amp; school calendar</p>
           </div>
         </div>
 
         <!-- Primary View Switcher -->
-        <div class="flex items-center gap-1.5 p-1 rounded-xl" style="background: #232323; border: 1px solid rgba(255,255,255,0.08);">
+        <div class="flex items-center gap-1.5 p-1 rounded-xl" style="background: var(--dm-card-bg); border: 1px solid var(--dm-border);">
           <button type="button" class="asg-view-tab dm-tab-btn py-1.5 px-3 ${activeView === 'assignments' ? 'active' : ''}" data-view="assignments">
-            <i class="fas fa-list-check text-[11px]" style="color: ${activeView === 'assignments' ? '#C0A062' : '#71717A'};"></i>
+            <i class="fas fa-list-check text-[11px]" style="color: ${activeView === 'assignments' ? 'var(--dm-accent)' : 'var(--dm-text-muted)'};"></i>
             <span>Assignments</span>
-            <span class="text-[10px] font-mono" style="color: ${activeView === 'assignments' ? '#C0A062' : '#71717A'};">${pendingCount}</span>
+            <span class="text-[10px] font-mono" style="color: ${activeView === 'assignments' ? 'var(--dm-accent)' : 'var(--dm-text-muted)'};">${pendingCount}</span>
           </button>
           <button type="button" class="asg-view-tab dm-tab-btn py-1.5 px-3 ${activeView === 'schedule' ? 'active' : ''}" data-view="schedule">
-            <i class="fas fa-calendar-days text-[11px]" style="color: ${activeView === 'schedule' ? '#C0A062' : '#71717A'};"></i>
+            <i class="fas fa-calendar-days text-[11px]" style="color: ${activeView === 'schedule' ? 'var(--dm-accent)' : 'var(--dm-text-muted)'};"></i>
             <span>Schedule &amp; Events</span>
           </button>
         </div>
       </header>
 
       <!-- Workspace Body -->
-      <div class="flex-1 overflow-y-auto p-6" style="background: #1A1A1A;">
+      <div class="flex-1 overflow-y-auto p-6" style="background: var(--dm-bg);">
         ${activeView === 'assignments'
           ? renderAssignmentsView(assignments, { total, completedCount, pendingCount, urgentCount, percent })
           : renderScheduleView(schedule, events)}
@@ -18581,25 +19138,25 @@ function createClassroomApp(options = {}) {
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div class="dm-card p-4 flex items-center justify-between">
             <div>
-              <div class="text-[11px]" style="color: #9A9AA2;">Pending Tasks</div>
+              <div class="text-[11px]" style="color: var(--dm-text-secondary);">Pending Tasks</div>
               <div class="text-xl font-semibold text-white font-mono mt-0.5">${stats.pendingCount}</div>
             </div>
             <span class="dm-pill">${stats.total} total</span>
           </div>
           <div class="dm-card p-4 flex items-center justify-between">
             <div>
-              <div class="text-[11px]" style="color: #9A9AA2;">Approaching Deadlines</div>
+              <div class="text-[11px]" style="color: var(--dm-text-secondary);">Approaching Deadlines</div>
               <div class="text-xl font-semibold font-mono mt-0.5" style="color: ${stats.urgentCount > 0 ? '#E5A93C' : '#FFFFFF'};">${stats.urgentCount}</div>
             </div>
             <span class="${stats.urgentCount > 0 ? 'dm-pill dm-pill-warn' : 'dm-pill'}">Within 3 days</span>
           </div>
           <div class="dm-card p-4 space-y-2">
             <div class="flex items-center justify-between text-[11px]">
-              <span style="color: #9A9AA2;">Completion</span>
+              <span style="color: var(--dm-text-secondary);">Completion</span>
               <span class="font-mono text-white font-semibold">${stats.percent}%</span>
             </div>
-            <div class="w-full h-1.5 rounded-full overflow-hidden" style="background: #1A1A1A;">
-              <div class="h-full rounded-full transition-all duration-300" style="width: ${stats.percent}%; background: #C0A062;"></div>
+            <div class="w-full h-1.5 rounded-full overflow-hidden" style="background: var(--dm-bg);">
+              <div class="h-full rounded-full transition-all duration-300" style="width: ${stats.percent}%; background: var(--dm-accent);"></div>
             </div>
           </div>
         </div>
@@ -18608,9 +19165,9 @@ function createClassroomApp(options = {}) {
         <div class="dm-card p-3.5 space-y-3">
           <div class="flex items-center justify-between flex-wrap gap-2.5 text-xs">
             <div class="relative flex-1 min-w-[200px] max-w-xs">
-              <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-[11px]" style="color: #71717A;"></i>
+              <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-[11px]" style="color: var(--dm-text-muted);"></i>
               <input type="text" id="asg-search" class="dm-input dm-input-icon pr-8 py-1.5 text-xs" placeholder="Search assignments…" value="${esc(searchQuery)}">
-              ${searchQuery ? `<button type="button" id="clear-search-btn" class="absolute right-2.5 top-1/2 -translate-y-1/2" style="color: #9A9AA2;"><i class="fas fa-times-circle"></i></button>` : ''}
+              ${searchQuery ? `<button type="button" id="clear-search-btn" class="absolute right-2.5 top-1/2 -translate-y-1/2" style="color: var(--dm-text-secondary);"><i class="fas fa-times-circle"></i></button>` : ''}
             </div>
 
             <div class="flex items-center flex-wrap gap-2">
@@ -18651,28 +19208,28 @@ function createClassroomApp(options = {}) {
         </div>
 
         <!-- Add Assignment Form -->
-        <div id="asg-form-container" class="${isAsgFormOpen ? '' : 'hidden'} dm-card p-5 space-y-4" style="border-color: rgba(192,160,98,0.34);">
-          <div class="flex items-center justify-between pb-2" style="border-bottom: 1px solid rgba(255,255,255,0.08);">
+        <div id="asg-form-container" class="${isAsgFormOpen ? '' : 'hidden'} dm-card p-5 space-y-4" style="border-color: var(--dm-accent-border);">
+          <div class="flex items-center justify-between pb-2" style="border-bottom: 1px solid var(--dm-border);">
             <h3 class="text-sm font-semibold text-white">New Assignment</h3>
             <button type="button" id="close-form-btn" class="dm-btn-ghost p-1"><i class="fas fa-times"></i></button>
           </div>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-xs">
             <div>
-              <label class="block mb-1 font-medium" style="color: #A1A1AA;">Title <span style="color: #F87171;">*</span></label>
+              <label class="block mb-1 font-medium" style="color: var(--dm-text-secondary);">Title <span style="color: #F87171;">*</span></label>
               <input type="text" id="new-asg-title" class="dm-input text-xs" placeholder="e.g. Form 4 Calculus Problem Set">
             </div>
             <div>
-              <label class="block mb-1 font-medium" style="color: #A1A1AA;">Subject</label>
+              <label class="block mb-1 font-medium" style="color: var(--dm-text-secondary);">Subject</label>
               <select id="new-asg-subject" class="dm-input text-xs">
                 ${KENYAN_SUBJECTS.map((sub) => `<option value="${esc(sub)}">${esc(sub)}</option>`).join('')}
               </select>
             </div>
             <div>
-              <label class="block mb-1 font-medium" style="color: #A1A1AA;">Due Date</label>
+              <label class="block mb-1 font-medium" style="color: var(--dm-text-secondary);">Due Date</label>
               <input type="date" id="new-asg-date" class="dm-input text-xs" value="${new Date(Date.now() + 86400000).toISOString().split('T')[0]}">
             </div>
             <div>
-              <label class="block mb-1 font-medium" style="color: #A1A1AA;">Priority</label>
+              <label class="block mb-1 font-medium" style="color: var(--dm-text-secondary);">Priority</label>
               <select id="new-asg-priority" class="dm-input text-xs">
                 <option value="low">Low</option>
                 <option value="medium" selected>Medium</option>
@@ -18681,7 +19238,7 @@ function createClassroomApp(options = {}) {
             </div>
           </div>
           <div class="text-xs">
-            <label class="block mb-1 font-medium" style="color: #A1A1AA;">Description / Instructions</label>
+            <label class="block mb-1 font-medium" style="color: var(--dm-text-secondary);">Description / Instructions</label>
             <textarea id="new-asg-notes" rows="2" class="dm-input text-xs resize-none" placeholder="Key exercises, page references, or submission notes…"></textarea>
           </div>
           <div class="flex justify-end gap-2">
@@ -18694,16 +19251,16 @@ function createClassroomApp(options = {}) {
         <div class="space-y-2.5">
           ${filtered.length === 0 ? `
             <div class="dm-empty-state space-y-2">
-              <i class="fas fa-clipboard-check text-2xl" style="color: #71717A;"></i>
+              <i class="fas fa-clipboard-check text-2xl" style="color: var(--dm-text-muted);"></i>
               <div class="text-sm font-semibold text-white">No assignments match your filters</div>
-              <p class="text-xs" style="color: #9A9AA2;">Add a new assignment or reset your search filters.</p>
+              <p class="text-xs" style="color: var(--dm-text-secondary);">Add a new assignment or reset your search filters.</p>
             </div>
           ` : filtered.map((asg) => {
             const dl = getDeadlineMeta(asg.dueDate, asg.completed);
             return `
               <div class="asg-card dm-card p-4 flex items-start justify-between gap-4" style="${dl.urgent && !asg.completed ? 'border-color: rgba(229,169,60,0.34);' : ''} ${asg.completed ? 'opacity: 0.72;' : ''}">
                 <div class="flex items-start gap-3.5 flex-1 min-w-0">
-                  <input type="checkbox" class="asg-chk w-4 h-4 mt-1 cursor-pointer rounded shrink-0" style="accent-color: #C0A062;" data-id="${esc(asg.id)}" ${asg.completed ? 'checked' : ''} title="Toggle completion">
+                  <input type="checkbox" class="asg-chk w-4 h-4 mt-1 cursor-pointer rounded shrink-0" style="accent-color: var(--dm-accent);" data-id="${esc(asg.id)}" ${asg.completed ? 'checked' : ''} title="Toggle completion">
                   <div class="flex-1 min-w-0 space-y-1.5">
                     <div class="flex items-center flex-wrap gap-2">
                       <span class="text-sm font-semibold ${asg.completed ? 'line-through text-slate-400' : 'text-white'}">${esc(asg.title)}</span>
@@ -18711,8 +19268,8 @@ function createClassroomApp(options = {}) {
                       <span class="${dl.pill} text-[10px]">${dl.text}</span>
                       ${asg.priority === 'high' && !asg.completed ? `<span class="dm-pill dm-pill-danger text-[10px]">High Priority</span>` : ''}
                     </div>
-                    ${asg.notes ? `<p class="text-xs leading-relaxed" style="color: #A1A1AA;">${esc(asg.notes)}</p>` : ''}
-                    <div class="flex items-center flex-wrap gap-4 text-[11px]" style="color: #71717A;">
+                    ${asg.notes ? `<p class="text-xs leading-relaxed" style="color: var(--dm-text-secondary);">${esc(asg.notes)}</p>` : ''}
+                    <div class="flex items-center flex-wrap gap-4 text-[11px]" style="color: var(--dm-text-muted);">
                       <span><i class="far fa-calendar mr-1"></i>Due ${esc(asg.dueDate || 'Unscheduled')}</span>
                       <span>Status: <strong style="color: ${asg.completed ? '#6EE7B7' : '#E4E4E7'};">${asg.completed ? 'Completed' : 'In Progress'}</strong></span>
                     </div>
@@ -18752,19 +19309,19 @@ function createClassroomApp(options = {}) {
                 return `
                   <button type="button" class="sch-day-btn dm-tab-btn py-1.5 px-3 text-xs shrink-0 ${isSelected ? 'active' : ''}" data-day="${day}">
                     <span>${day.slice(0, 3)}</span>
-                    ${isToday ? `<span class="w-1.5 h-1.5 rounded-full" style="background: #C0A062;"></span>` : ''}
+                    ${isToday ? `<span class="w-1.5 h-1.5 rounded-full" style="background: var(--dm-accent);"></span>` : ''}
                   </button>
                 `;
               }).join('')}
             </div>
 
             <button type="button" id="toggle-lesson-form-btn" class="dm-btn-secondary py-1.5 px-3 text-xs">
-              <i class="fas fa-plus text-[10px]" style="color: #C0A062;"></i> Add Lesson
+              <i class="fas fa-plus text-[10px]" style="color: var(--dm-accent);"></i> Add Lesson
             </button>
           </div>
 
           <!-- Add Lesson Form -->
-          <div id="lesson-form-panel" class="${isLessonFormOpen ? '' : 'hidden'} dm-card p-4 space-y-3" style="border-color: rgba(192,160,98,0.34);">
+          <div id="lesson-form-panel" class="${isLessonFormOpen ? '' : 'hidden'} dm-card p-4 space-y-3" style="border-color: var(--dm-accent-border);">
             <div class="text-xs font-semibold text-white">Add Lesson to ${esc(selectedDay)}</div>
             <div class="grid grid-cols-2 gap-2.5 text-xs">
               <select id="new-lesson-subject" class="dm-input text-xs">
@@ -18786,18 +19343,18 @@ function createClassroomApp(options = {}) {
           <div class="space-y-2.5">
             ${dayLessons.length === 0 ? `
               <div class="dm-empty-state space-y-2">
-                <i class="fas fa-calendar-day text-2xl" style="color: #71717A;"></i>
+                <i class="fas fa-calendar-day text-2xl" style="color: var(--dm-text-muted);"></i>
                 <div class="text-sm font-semibold text-white">No lessons scheduled for ${esc(selectedDay)}</div>
-                <p class="text-xs" style="color: #9A9AA2;">Click "Add Lesson" to customize your timetable.</p>
+                <p class="text-xs" style="color: var(--dm-text-secondary);">Click "Add Lesson" to customize your timetable.</p>
               </div>
             ` : dayLessons.map((lesson) => {
               const startM = parseMinutes(lesson.startTime);
               const endM = parseMinutes(lesson.endTime);
               const isNow = selectedDay === todayDay && nowMins >= startM && nowMins <= endM;
               return `
-                <div class="dm-card p-4 flex items-center justify-between gap-3" style="${isNow ? 'border-color: rgba(192,160,98,0.45); background: #292620;' : ''}">
+                <div class="dm-card p-4 flex items-center justify-between gap-3" style="${isNow ? 'border-color: var(--dm-accent-border); background: var(--dm-accent-muted);' : ''}">
                   <div class="flex items-center gap-4 min-w-0">
-                    <div class="text-xs font-mono shrink-0 w-24" style="color: ${isNow ? '#C0A062' : '#A1A1AA'};">
+                    <div class="text-xs font-mono shrink-0 w-24" style="color: ${isNow ? 'var(--dm-accent)' : 'var(--dm-text-secondary)'};">
                       ${esc(lesson.startTime)} – ${esc(lesson.endTime)}
                     </div>
                     <div class="min-w-0">
@@ -18805,7 +19362,7 @@ function createClassroomApp(options = {}) {
                         <span class="text-sm font-semibold text-white truncate">${esc(lesson.subject)}</span>
                         ${isNow ? `<span class="dm-pill dm-pill-gold text-[10px]">In Session</span>` : ''}
                       </div>
-                      <div class="text-xs mt-0.5 truncate" style="color: #9A9AA2;">
+                      <div class="text-xs mt-0.5 truncate" style="color: var(--dm-text-secondary);">
                         ${esc(lesson.room || 'Classroom')}${lesson.teacher ? ` &middot; ${esc(lesson.teacher)}` : ''}
                       </div>
                     </div>
@@ -18823,15 +19380,15 @@ function createClassroomApp(options = {}) {
         <div class="lg:col-span-5 space-y-4">
           <div class="flex items-center justify-between">
             <h2 class="text-sm font-semibold text-white flex items-center gap-2">
-              <i class="fas fa-star text-xs" style="color: #C0A062;"></i> School Events
+              <i class="fas fa-star text-xs" style="color: var(--dm-accent);"></i> School Events
             </h2>
             <button type="button" id="toggle-event-form-btn" class="dm-btn-secondary py-1.5 px-3 text-xs">
-              <i class="fas fa-plus text-[10px]" style="color: #C0A062;"></i> Add Event
+              <i class="fas fa-plus text-[10px]" style="color: var(--dm-accent);"></i> Add Event
             </button>
           </div>
 
           <!-- Add Event Form -->
-          <div id="event-form-panel" class="${isEventFormOpen ? '' : 'hidden'} dm-card p-4 space-y-3" style="border-color: rgba(192,160,98,0.34);">
+          <div id="event-form-panel" class="${isEventFormOpen ? '' : 'hidden'} dm-card p-4 space-y-3" style="border-color: var(--dm-accent-border);">
             <div class="text-xs font-semibold text-white">Add School Event</div>
             <div class="space-y-2.5 text-xs">
               <input type="text" id="new-evt-title" class="dm-input text-xs" placeholder="Event title (e.g. Biology Practical Exam)">
@@ -18871,11 +19428,11 @@ function createClassroomApp(options = {}) {
                       <i class="fas fa-times text-xs"></i>
                     </button>
                   </div>
-                  <div class="flex items-center justify-between text-[11px] pt-1" style="color: #9A9AA2;">
+                  <div class="flex items-center justify-between text-[11px] pt-1" style="color: var(--dm-text-secondary);">
                     <span><i class="far fa-calendar mr-1"></i>${esc(evt.date)} &middot; ${esc(evt.time || '')}</span>
                     <span class="${dl.pill} text-[10px]">${dl.text}</span>
                   </div>
-                  ${evt.location ? `<div class="text-[11px]" style="color: #71717A;"><i class="fas fa-location-dot mr-1"></i>${esc(evt.location)}</div>` : ''}
+                  ${evt.location ? `<div class="text-[11px]" style="color: var(--dm-text-muted);"><i class="fas fa-location-dot mr-1"></i>${esc(evt.location)}</div>` : ''}
                 </div>
               `;
             }).join('')}
@@ -22691,19 +23248,22 @@ function createExplorerApp(options = {}) {
  * Complete Implementation: Network, Personalization, Display, Accounts, Security, System & About
  */
 const { stateStore, WALLPAPER_PRESETS, DEFAULT_PERSONALIZATION } = window.__dawamuModules;
+const { themeEngine, THEME_PRESETS, CURATED_ACCENTS, DEFAULT_THEME_CONFIG, buildResolvedTokens, getThemePreset, getSystemAppearance, normalizeHex } = window.__dawamuModules;
 const { dawamuDialogs } = window.__dawamuModules;
 function createSettingsApp(options = {}) {
   const root = document.createElement('div');
-  root.className = 'flex flex-col h-full bg-[#181818] text-white font-sans select-none overflow-hidden';
+  root.className = 'flex flex-col h-full font-sans select-none overflow-hidden';
+  root.style.cssText = 'background: var(--dm-bg); color: var(--dm-text);';
 
   let currentCategory = options.category || 'personalization';
   let isAdminUnlocked = Boolean(options.isAdminUnlocked);
   let cachedNetworkInfo = null;
   let isTestingLatency = false;
   let latencyResult = null;
+  let livePreviewHover = null; // temporary hovered theme config for live preview
 
   const categories = [
-    { id: 'personalization', name: 'Personalization & Theme', icon: 'fas fa-palette' },
+    { id: 'personalization', name: 'Theme Studio', icon: 'fas fa-palette' },
     { id: 'network', name: 'Network & Internet', icon: 'fas fa-wifi' },
     { id: 'system', name: 'System & Hardware', icon: 'fas fa-laptop' },
     { id: 'display', name: 'Display & Brightness', icon: 'fas fa-sun' },
@@ -22713,15 +23273,7 @@ function createSettingsApp(options = {}) {
   ];
 
   const WALLPAPERS = WALLPAPER_PRESETS;
-
-  const ACCENTS = [
-    { name: 'Dawamu Gold', hex: '#C0A062' },
-    { name: 'Emerald', hex: '#10b981' },
-    { name: 'Sapphire', hex: '#3b82f6' },
-    { name: 'Amethyst', hex: '#8b5cf6' },
-    { name: 'Amber', hex: '#f59e0b' },
-    { name: 'Rose', hex: '#f43f5e' }
-  ];
+  const ACCENTS = CURATED_ACCENTS;
 
   function getSavedPersonalization() {
     return stateStore.getPersonalization();
@@ -22812,47 +23364,47 @@ function createSettingsApp(options = {}) {
 
     root.innerHTML = `
       <!-- Header -->
-      <div class="bg-[#141414] border-b border-white/5 px-6 py-3.5 flex items-center justify-between shrink-0">
+      <div class="px-6 py-3.5 flex items-center justify-between shrink-0" style="background: var(--dm-bg-deep); border-bottom: 1px solid var(--dm-border);">
         <div class="flex items-center gap-2.5">
-          <div class="w-7 h-7 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xs border border-emerald-500/30">
-            <i class="fas fa-cog"></i>
+          <div class="w-8 h-8 rounded-xl flex items-center justify-center text-xs" style="background: var(--dm-accent-muted); border: 1px solid var(--dm-accent-border); color: var(--dm-accent);">
+            <i class="fas fa-sliders"></i>
           </div>
           <div>
-            <h1 class="text-sm font-bold text-white tracking-wide">Dawamu OS Settings</h1>
-            <div class="text-[10px] text-slate-400">System Preferences & Network Configuration</div>
+            <h1 class="text-sm font-semibold tracking-tight" style="color: var(--dm-text);">DawamuOS Settings</h1>
+            <div class="text-[10px]" style="color: var(--dm-text-secondary);">Theme Studio, System Preferences &amp; Policy</div>
           </div>
         </div>
         <div class="flex items-center gap-2 text-xs">
-          <span class="w-2 h-2 rounded-full ${navigator.onLine ? 'bg-emerald-400' : 'bg-rose-400'} animate-pulse"></span>
-          <span class="text-slate-300 font-mono text-[11px]">${navigator.onLine ? 'Online' : 'Offline'}</span>
+          <span class="w-2 h-2 rounded-full" style="background: ${navigator.onLine ? 'var(--dm-success)' : 'var(--dm-danger)'};"></span>
+          <span class="font-mono text-[11px]" style="color: var(--dm-text-secondary);">${navigator.onLine ? 'Online' : 'Offline'}</span>
         </div>
       </div>
 
       <!-- Main Layout -->
       <div class="flex-1 flex overflow-hidden">
         <!-- Sidebar Navigation -->
-        <div class="w-60 bg-[#161616] border-r border-white/5 p-3 space-y-1.5 overflow-y-auto shrink-0 text-xs">
+        <div class="w-60 p-3 space-y-1.5 overflow-y-auto shrink-0 text-xs" style="background: var(--dm-bg-deep); border-right: 1px solid var(--dm-border);">
           <!-- Student Mini Card -->
-          <div class="p-3 bg-[#202020] rounded-2xl mb-3 flex items-center gap-3 border border-white/5 shadow-inner">
-            <div class="w-9 h-9 rounded-xl bg-emerald-600/30 border border-emerald-500/30 flex items-center justify-center text-emerald-400 font-bold text-sm">
-              <i class="fas ${user.role === 'admin' ? 'fa-user-shield' : (user.role === 'teacher' ? 'fa-chalkboard-user' : 'fa-user-graduate')}"></i>
+          <div class="p-3 rounded-xl mb-3 flex items-center gap-3" style="background: var(--dm-surface-soft); border: 1px solid var(--dm-border);">
+            <div class="w-9 h-9 rounded-xl flex items-center justify-center font-bold text-sm" style="background: var(--dm-accent-muted); border: 1px solid var(--dm-accent-border); color: var(--dm-accent);">
+              <i class="fas ${user.role === 'admin' || user.role === 'it_admin' ? 'fa-user-shield' : (user.role === 'teacher' ? 'fa-chalkboard-user' : 'fa-user-graduate')}"></i>
             </div>
             <div class="truncate">
-              <div class="font-bold text-white text-xs truncate">${user.name}</div>
-              <div class="text-[10px] text-slate-400">${user.admNo} • ${user.grade || user.role}</div>
+              <div class="font-semibold text-xs truncate" style="color: var(--dm-text);">${user.name}</div>
+              <div class="text-[10px]" style="color: var(--dm-text-secondary);">${user.admNo} &middot; ${user.grade || user.role}</div>
             </div>
           </div>
 
           ${categories.map(c => `
-            <button class="settings-nav-btn w-full text-left flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all ${currentCategory === c.id ? 'bg-[#252525] text-white border-l-4 border-emerald-500 shadow-sm' : 'text-slate-400 hover:text-white hover:bg-white/5'}" data-cat="${c.id}">
-              <i class="${c.icon} w-4 text-center ${currentCategory === c.id ? 'text-emerald-400' : 'text-slate-400'}"></i>
+            <button class="settings-nav-btn w-full text-left flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-medium transition-all cursor-pointer" style="${currentCategory === c.id ? 'background: var(--dm-surface); color: var(--dm-text); border: 1px solid var(--dm-accent-border);' : 'background: transparent; color: var(--dm-text-secondary); border: 1px solid transparent;'}" data-cat="${c.id}">
+              <i class="${c.icon} w-4 text-center" style="color: ${currentCategory === c.id ? 'var(--dm-accent)' : 'var(--dm-text-muted)'};"></i>
               <span>${c.name}</span>
             </button>
           `).join('')}
         </div>
 
         <!-- Content Area -->
-        <div class="flex-1 bg-[#1a1a1a] p-8 overflow-y-auto">
+        <div class="flex-1 p-6 md:p-8 overflow-y-auto" style="background: var(--dm-bg);">
           ${renderCategoryContent(settings, user)}
         </div>
       </div>
@@ -22975,126 +23527,282 @@ function createSettingsApp(options = {}) {
         const wpFit = personalization.wallpaperFit || 'cover';
         const wpDim = typeof personalization.wallpaperDim === 'number' ? personalization.wallpaperDim : 20;
 
+        const activeThemeId = personalization.themeId || DEFAULT_THEME_CONFIG.themeId;
+        const activeAppearance = personalization.appearanceMode || personalization.themeMode || DEFAULT_THEME_CONFIG.appearanceMode;
+        const activeAccent = normalizeHex(personalization.accentHex || getThemePreset(activeThemeId).defaultAccent);
+        const activePresetObj = getThemePreset(activeThemeId);
+        const systemModeLabel = getSystemAppearance() === 'light' ? 'Light' : 'Dark';
+
+        const previewTokens = buildResolvedTokens(livePreviewHover || {
+          themeId: activeThemeId,
+          appearanceMode: activeAppearance,
+          accentHex: activeAccent
+        });
+        const pv = previewTokens.palette;
+
         return `
-          <div class="max-w-2xl space-y-6">
-            <div class="flex items-start justify-between gap-4">
+          <div class="max-w-3xl space-y-6">
+            <!-- Studio Title Bar -->
+            <div class="flex flex-wrap items-start justify-between gap-4">
               <div>
-                <h2 class="text-2xl font-bold text-white flex items-center gap-2.5">
-                  <i class="fas fa-palette text-emerald-400 text-xl"></i>
-                  Personalization & Appearance
+                <h2 class="text-xl font-semibold flex items-center gap-2.5" style="color: var(--dm-text);">
+                  <i class="fas fa-palette text-base" style="color: var(--dm-accent);"></i>
+                  Theme Studio
                 </h2>
-                <p class="text-xs text-slate-400 mt-1">Customize your desktop wallpaper, custom image background, and system accent color.</p>
+                <p class="text-xs mt-1" style="color: var(--dm-text-secondary);">
+                  Choose a system theme, switch appearance mode, or craft a custom accent colour. Saved automatically for ${user.name}.
+                </p>
               </div>
-              <div class="px-3 py-1.5 rounded-xl bg-emerald-950/30 border border-emerald-500/30 text-[11px] text-emerald-300 font-semibold flex items-center gap-2 shrink-0">
-                <i class="fas fa-user-lock text-emerald-400"></i>
-                <span>Saved for ${user.name} (${user.admNo})</span>
+              <button type="button" id="theme-reset-top-btn" class="dm-btn-secondary py-1.5 px-3 text-xs shrink-0" title="Reset to Obsidian Gold default">
+                <i class="fas fa-rotate-left text-[11px]" style="color: var(--dm-accent);"></i>
+                <span>Reset to Default</span>
+              </button>
+            </div>
+
+            <!-- Live Theme Preview Stage -->
+            <div class="dm-card p-4 space-y-3">
+              <div class="flex items-center justify-between text-xs">
+                <div class="flex items-center gap-2">
+                  <span class="font-semibold" style="color: var(--dm-text);">Live Preview</span>
+                  <span id="ts-preview-badge" class="dm-pill dm-pill-gold text-[10px]">
+                    ${previewTokens.preset.name} &middot; ${previewTokens.effectiveAppearance === 'light' ? 'Light' : 'Dark'}
+                  </span>
+                </div>
+                <span class="text-[11px]" style="color: var(--dm-text-muted);">Hover any theme card to preview live across DawamuOS</span>
+              </div>
+
+              <!-- Interactive Mini-OS Preview Canvas -->
+              <div id="ts-live-stage" class="rounded-xl p-3 flex flex-col justify-between gap-2.5 overflow-hidden" style="background: ${pv.desktopBg}; border: 1px solid ${pv.borderStrong}; min-height: 132px;">
+                <!-- Mini Window -->
+                <div class="rounded-xl overflow-hidden shadow-md mx-auto w-full max-w-md" style="background: ${pv.bg}; border: 1px solid ${pv.borderStrong};">
+                  <div class="px-3 py-2 flex items-center justify-between" style="background: ${pv.windowHeaderFocused}; border-bottom: 1px solid ${pv.border};">
+                    <div class="flex items-center gap-1.5">
+                      <span class="w-2.5 h-2.5 rounded-full" style="background: #ff5f56;"></span>
+                      <span class="w-2.5 h-2.5 rounded-full" style="background: #ffbd2e;"></span>
+                      <span class="w-2.5 h-2.5 rounded-full" style="background: #28c840;"></span>
+                    </div>
+                    <span class="text-[10px] font-medium" style="color: ${pv.text};">DawamuOS — ${previewTokens.preset.name}</span>
+                    <span class="w-8"></span>
+                  </div>
+                  <div class="p-3 flex items-center justify-between gap-3">
+                    <div class="space-y-1 min-w-0">
+                      <div class="text-xs font-semibold truncate" style="color: ${pv.text};">Good morning, ${user.name.split(' ')[0]}</div>
+                      <div class="text-[10px] truncate" style="color: ${pv.textSecondary};">Unified design tokens applied across windows, dock &amp; alerts.</div>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                      <span class="px-2.5 py-1 rounded-lg text-[10px] font-medium" style="background: ${pv.surface}; color: ${pv.text}; border: 1px solid ${pv.borderStrong};">Notes</span>
+                      <span class="px-2.5 py-1 rounded-lg text-[10px] font-semibold" style="background: ${previewTokens.accent}; color: ${previewTokens.accentContrast};">Dawamu AI</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Mini Dock -->
+                <div class="mx-auto px-3 py-1.5 rounded-xl flex items-center gap-2" style="background: ${pv.dockBg}; border: 1px solid ${pv.borderStrong};">
+                  <span class="w-5 h-5 rounded-md flex items-center justify-center text-[9px]" style="background: ${previewTokens.accentMuted}; color: ${previewTokens.accent}; border: 1px solid ${previewTokens.accentBorder};"><i class="fas fa-compass"></i></span>
+                  <span class="w-5 h-5 rounded-md flex items-center justify-center text-[9px]" style="background: ${pv.surface}; color: ${previewTokens.accent};"><i class="fas fa-wand-magic-sparkles"></i></span>
+                  <span class="w-5 h-5 rounded-md flex items-center justify-center text-[9px]" style="background: ${pv.surface}; color: ${pv.textSecondary};"><i class="fas fa-book-open"></i></span>
+                  <span class="w-5 h-5 rounded-md flex items-center justify-center text-[9px]" style="background: ${pv.surface}; color: ${pv.textSecondary};"><i class="fas fa-calendar-check"></i></span>
+                  <span class="w-[1px] h-3.5" style="background: ${pv.borderStrong};"></span>
+                  <span class="px-1.5 py-0.5 rounded-full text-[9px] font-mono font-semibold" style="background: ${previewTokens.accent}; color: ${previewTokens.accentContrast};">2</span>
+                </div>
               </div>
             </div>
 
-            <!-- Custom Wallpaper Upload & Image URL Card -->
-            <div class="bg-[#242424] border border-white/5 rounded-2xl p-5 space-y-4">
+            <!-- Appearance Mode Selector (Light / Dark / System) -->
+            <div class="dm-card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <div class="text-sm font-semibold" style="color: var(--dm-text);">Appearance Mode</div>
+                <p class="text-xs mt-0.5" style="color: var(--dm-text-secondary);">
+                  Switch between Dark, Light, or automatically match your device (${systemModeLabel}).
+                </p>
+              </div>
+              <div class="dm-segment-group shrink-0" role="radiogroup" aria-label="Appearance Mode">
+                <button type="button" class="ts-appearance-btn dm-segment-btn ${activeAppearance === 'dark' ? 'active' : ''}" data-mode="dark">
+                  <i class="fas fa-moon text-[11px]" style="color: ${activeAppearance === 'dark' ? 'var(--dm-accent)' : 'var(--dm-text-muted)'};"></i>
+                  <span>Dark</span>
+                </button>
+                <button type="button" class="ts-appearance-btn dm-segment-btn ${activeAppearance === 'light' ? 'active' : ''}" data-mode="light">
+                  <i class="fas fa-sun text-[11px]" style="color: ${activeAppearance === 'light' ? 'var(--dm-accent)' : 'var(--dm-text-muted)'};"></i>
+                  <span>Light</span>
+                </button>
+                <button type="button" class="ts-appearance-btn dm-segment-btn ${activeAppearance === 'system' ? 'active' : ''}" data-mode="system">
+                  <i class="fas fa-desktop text-[11px]" style="color: ${activeAppearance === 'system' ? 'var(--dm-accent)' : 'var(--dm-text-muted)'};"></i>
+                  <span>System</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- 5 Curated Preset Themes -->
+            <div class="dm-card p-5 space-y-4">
               <div class="flex items-center justify-between">
                 <div>
-                  <div class="font-bold text-xs text-white uppercase tracking-wider flex items-center gap-2">
-                    <i class="fas fa-image text-emerald-400"></i>
-                    Custom Image Wallpaper
-                  </div>
-                  <div class="text-[11px] text-slate-400 mt-0.5">Choose any photo or image from your computer or paste an image path/URL. Saved exclusively to your student profile (${user.admNo}).</div>
+                  <div class="text-sm font-semibold" style="color: var(--dm-text);">Preset Themes</div>
+                  <div class="text-xs mt-0.5" style="color: var(--dm-text-secondary);">5 handcrafted themes designed for clarity, comfort, and focus.</div>
                 </div>
+                <span class="dm-pill">5 presets</span>
               </div>
 
-              <div class="flex flex-wrap items-center gap-3">
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                ${THEME_PRESETS.map((theme) => {
+                  const isActive = activeThemeId === theme.id;
+                  const samplePal = theme.defaultAppearance === 'light' ? theme.light : theme.dark;
+                  return `
+                    <button type="button" class="ts-theme-preset-card dm-theme-card ${isActive ? 'active' : ''}" data-theme-id="${theme.id}">
+                      <!-- Miniature Visual Preview -->
+                      <div class="dm-theme-mini-os" style="background: ${samplePal.desktopBg};">
+                        <div class="rounded-md p-2 flex flex-col gap-1.5" style="background: ${samplePal.bg}; border: 1px solid ${samplePal.borderStrong};">
+                          <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-1">
+                              <span class="w-1.5 h-1.5 rounded-full" style="background: #ff5f56;"></span>
+                              <span class="w-1.5 h-1.5 rounded-full" style="background: #ffbd2e;"></span>
+                              <span class="w-1.5 h-1.5 rounded-full" style="background: #28c840;"></span>
+                            </div>
+                            <span class="w-8 h-1.5 rounded-full" style="background: ${theme.defaultAccent};"></span>
+                          </div>
+                          <div class="flex items-center gap-1.5">
+                            <span class="flex-1 h-2 rounded" style="background: ${samplePal.surface};"></span>
+                            <span class="w-7 h-2 rounded" style="background: ${theme.defaultAccent};"></span>
+                          </div>
+                        </div>
+                        <div class="mx-auto w-20 h-2.5 rounded-full" style="background: ${samplePal.dockBg}; border: 1px solid ${samplePal.borderStrong};"></div>
+                      </div>
+
+                      <!-- Label & Swatches -->
+                      <div class="space-y-1">
+                        <div class="flex items-center justify-between gap-2">
+                          <span class="text-xs font-semibold truncate" style="color: var(--dm-text);">${theme.name}</span>
+                          ${isActive
+                            ? `<span class="w-4 h-4 rounded-full flex items-center justify-center text-[9px] shrink-0" style="background: var(--dm-accent); color: var(--dm-accent-contrast);"><i class="fas fa-check"></i></span>`
+                            : (theme.id === 'obsidian-gold' ? `<span class="text-[9px] font-medium px-1.5 py-0.5 rounded" style="background: var(--dm-surface); color: var(--dm-text-secondary);">Default</span>` : '')}
+                        </div>
+                        <div class="text-[11px] leading-snug line-clamp-1" style="color: var(--dm-text-secondary);">${theme.tagline}</div>
+                        <div class="flex items-center justify-between pt-1">
+                          <div class="flex items-center gap-1">
+                            ${theme.swatches.map((hex) => `<span class="w-3 h-3 rounded-full" style="background: ${hex}; border: 1px solid rgba(128,128,128,0.35);"></span>`).join('')}
+                          </div>
+                          <span class="text-[10px] capitalize" style="color: var(--dm-text-muted);">${theme.defaultAppearance}</span>
+                        </div>
+                      </div>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <!-- Custom Accent Colour Picker -->
+            <div class="dm-card p-5 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div class="text-sm font-semibold" style="color: var(--dm-text);">Accent Colour</div>
+                  <div class="text-xs mt-0.5" style="color: var(--dm-text-secondary);">Applies to active controls, dock indicators, focus rings, and badges.</div>
+                </div>
+                ${activeAccent !== activePresetObj.defaultAccent ? `
+                  <button type="button" id="ts-match-preset-accent-btn" class="dm-btn-ghost text-xs py-1 px-2.5" style="color: var(--dm-accent);">
+                    Use ${activePresetObj.name} Accent (${activePresetObj.defaultAccent})
+                  </button>
+                ` : ''}
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-4">
+                <!-- Curated Swatches -->
+                <div class="flex flex-wrap items-center gap-2.5">
+                  ${ACCENTS.map((acc) => {
+                    const isSelected = activeAccent === normalizeHex(acc.hex);
+                    return `
+                      <button type="button" class="accent-color-btn dm-accent-swatch ${isSelected ? 'active' : ''}" style="background-color: ${acc.hex};" data-hex="${acc.hex}" title="${acc.name} (${acc.hex})">
+                        ${isSelected ? `<i class="fas fa-check text-[10px]" style="color: ${buildResolvedTokens({ accentHex: acc.hex }).accentContrast};"></i>` : ''}
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+
+                <!-- Custom Colour Wheel + Hex Input -->
+                <div class="flex items-center gap-2">
+                  <label class="text-[11px] font-medium" style="color: var(--dm-text-secondary);" for="theme-custom-accent-picker">Custom:</label>
+                  <input type="color" id="theme-custom-accent-picker" class="dm-color-well" value="${activeAccent}" title="Pick custom accent colour">
+                  <input type="text" id="theme-custom-accent-hex" class="dm-input font-mono text-xs py-1.5 px-2.5 uppercase" style="width: 96px;" maxlength="7" value="${activeAccent}" aria-label="Custom accent hex code">
+                </div>
+              </div>
+            </div>
+
+            <!-- Desktop Wallpaper (Preserved Existing Feature) -->
+            <div class="dm-card p-5 space-y-4">
+              <div class="flex items-center justify-between flex-wrap gap-2">
+                <div>
+                  <div class="text-sm font-semibold" style="color: var(--dm-text);">Desktop Backdrop &amp; Custom Wallpaper</div>
+                  <div class="text-xs mt-0.5" style="color: var(--dm-text-secondary);">Use your active theme's native backdrop or upload a personal photo.</div>
+                </div>
+                ${personalization.wallpaperId && personalization.wallpaperId !== 'theme_default' ? `
+                  <button type="button" id="wp-use-theme-backdrop-btn" class="dm-btn-secondary py-1.5 px-3 text-xs">
+                    Use Theme Backdrop
+                  </button>
+                ` : `<span class="dm-pill dm-pill-gold text-[10px]">Theme Backdrop Active</span>`}
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2.5">
                 <input type="file" id="wp-file-input" accept="image/*" class="hidden" />
-                <button id="wp-upload-btn" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center gap-2 shadow-lg transition-all cursor-pointer">
-                  <i class="fas fa-upload"></i>
-                  <span>Choose Image from Computer...</span>
+                <button type="button" id="wp-upload-btn" class="dm-btn-primary py-2 px-3.5 text-xs">
+                  <i class="fas fa-upload text-[11px]"></i>
+                  <span>Choose Image…</span>
                 </button>
 
                 <div class="flex-1 min-w-[220px] flex items-center gap-2">
                   <input
                     type="text"
                     id="wp-url-input"
-                    placeholder="Or paste image URL / path (e.g. assets/dawamu-logo.png)..."
+                    placeholder="Or paste image URL / path…"
                     value="${hasCustomWp && !personalization.customWallpaperDataUrl.startsWith('data:') ? personalization.customWallpaperDataUrl : ''}"
-                    class="flex-1 px-3 py-2 rounded-xl bg-[#181818] border border-white/10 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500"
+                    class="dm-input py-1.5 px-3 text-xs flex-1"
                   />
-                  <button id="wp-url-apply-btn" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-xs font-semibold text-white transition-all cursor-pointer shrink-0">
+                  <button type="button" id="wp-url-apply-btn" class="dm-btn-secondary py-1.5 px-3 text-xs shrink-0">
                     Use Image
                   </button>
                 </div>
               </div>
 
               ${hasCustomWp ? `
-                <div class="p-3.5 rounded-2xl bg-[#1a1a1a] border ${isCustomActive ? 'border-emerald-500 ring-2 ring-emerald-500/20' : 'border-white/10'} flex flex-col gap-3">
+                <div class="p-3.5 rounded-xl flex flex-col gap-3" style="background: var(--dm-surface-soft); border: 1px solid ${isCustomActive ? 'var(--dm-accent)' : 'var(--dm-border)'};">
                   <div class="flex items-center justify-between gap-3">
                     <div class="flex items-center gap-3 min-w-0 cursor-pointer wallpaper-option" data-wp-id="custom">
-                      <img src="${personalization.customWallpaperDataUrl}" alt="Custom Wallpaper Preview" class="w-20 h-12 rounded-xl object-cover border border-white/15 shrink-0 bg-black" />
+                      <img src="${personalization.customWallpaperDataUrl}" alt="Custom Wallpaper Preview" class="w-16 h-10 rounded-lg object-cover shrink-0 bg-black" style="border: 1px solid var(--dm-border-strong);" />
                       <div class="min-w-0">
                         <div class="flex items-center gap-2">
-                          <span class="text-xs font-bold text-white truncate">${customName}</span>
-                          ${isCustomActive ? '<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[10px] font-bold">Active</span>' : '<span class="text-[10px] text-slate-400 underline">Click to activate</span>'}
+                          <span class="text-xs font-semibold truncate" style="color: var(--dm-text);">${customName}</span>
+                          ${isCustomActive ? '<span class="dm-pill dm-pill-gold text-[10px]">Active</span>' : '<span class="text-[10px] underline" style="color: var(--dm-text-secondary);">Click to activate</span>'}
                         </div>
-                        <div class="text-[10px] text-slate-400 mt-0.5">Personal wallpaper bound to Adm No. ${user.admNo}</div>
+                        <div class="text-[10px] mt-0.5" style="color: var(--dm-text-muted);">Saved to profile ${user.admNo}</div>
                       </div>
                     </div>
-                    <button id="wp-remove-custom-btn" class="px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 text-[11px] font-semibold transition-all cursor-pointer shrink-0">
-                      <i class="fas fa-trash-alt mr-1"></i> Remove
+                    <button type="button" id="wp-remove-custom-btn" class="dm-btn-secondary py-1 px-2.5 text-[11px]" style="color: var(--dm-danger);">
+                      <i class="fas fa-trash-can text-[10px]"></i> Remove
                     </button>
                   </div>
 
-                  <div class="grid grid-cols-2 gap-3 pt-2 border-t border-white/5 text-xs">
+                  <div class="grid grid-cols-2 gap-3 pt-2 text-xs" style="border-top: 1px solid var(--dm-border);">
                     <div class="flex items-center justify-between gap-2">
-                      <span class="text-slate-400 text-[11px]">Picture Fit:</span>
-                      <select id="wp-fit-select" class="px-2.5 py-1 rounded-lg bg-[#252525] border border-white/10 text-white text-xs focus:outline-none focus:border-emerald-500 cursor-pointer">
+                      <span class="text-[11px]" style="color: var(--dm-text-secondary);">Picture Fit:</span>
+                      <select id="wp-fit-select" class="dm-input dm-select-inline py-1 px-2 text-xs">
                         <option value="cover" ${wpFit === 'cover' ? 'selected' : ''}>Fill Screen (Cover)</option>
                         <option value="contain" ${wpFit === 'contain' ? 'selected' : ''}>Fit Inside (Contain)</option>
                         <option value="center" ${wpFit === 'center' ? 'selected' : ''}>Centered</option>
                       </select>
                     </div>
                     <div class="flex items-center justify-between gap-2">
-                      <span class="text-slate-400 text-[11px]">Contrast Dim: <b id="wp-dim-val" class="text-slate-200">${wpDim}%</b></span>
-                      <input type="range" id="wp-dim-range" min="0" max="70" value="${wpDim}" class="w-24 accent-emerald-500 cursor-pointer" />
+                      <span class="text-[11px]" style="color: var(--dm-text-secondary);">Dim: <b id="wp-dim-val" style="color: var(--dm-text);">${wpDim}%</b></span>
+                      <input type="range" id="wp-dim-range" min="0" max="70" value="${wpDim}" class="w-24 cursor-pointer" style="accent-color: var(--dm-accent);" />
                     </div>
                   </div>
                 </div>
               ` : ''}
             </div>
 
-            <!-- Built-in Wallpaper Presets -->
-            <div class="bg-[#242424] border border-white/5 rounded-2xl p-5 space-y-4">
-              <div class="flex items-center justify-between">
-                <div class="font-bold text-xs text-white uppercase tracking-wider">Dawamu OS Theme Wallpapers</div>
-                <span class="text-[10px] text-emerald-400 font-semibold">Changes take effect immediately</span>
-              </div>
-              <div class="grid grid-cols-3 gap-3.5">
-                ${WALLPAPERS.map(wp => `
-                  <div class="wallpaper-option p-3 rounded-2xl border transition-all cursor-pointer text-center group ${personalization.wallpaperId === wp.id ? 'border-emerald-500 bg-emerald-950/30 shadow-lg ring-2 ring-emerald-500/20' : 'border-white/5 bg-[#1a1a1a] hover:border-white/20'}" data-wp-id="${wp.id}">
-                    <div class="h-16 rounded-xl mb-2.5 border border-white/10 group-hover:scale-[1.02] transition-transform shadow-inner" style="background: ${wp.bgCss}"></div>
-                    <div class="text-xs font-semibold text-slate-200 group-hover:text-white truncate">${wp.name}</div>
-                  </div>
-                `).join('')}
-              </div>
-            </div>
-
-            <!-- Accent Color Picker -->
-            <div class="bg-[#242424] border border-white/5 rounded-2xl p-5 space-y-4">
-              <div class="font-bold text-xs text-white uppercase tracking-wider">System Accent Color</div>
-              <div class="flex items-center gap-4">
-                ${ACCENTS.map(acc => `
-                  <button class="accent-color-btn w-9 h-9 rounded-2xl border-2 transition-transform hover:scale-110 flex items-center justify-center cursor-pointer ${personalization.accentHex === acc.hex ? 'border-white scale-110 shadow-lg' : 'border-transparent'}" style="background-color: ${acc.hex}" data-hex="${acc.hex}" title="${acc.name}">
-                    ${personalization.accentHex === acc.hex ? '<i class="fas fa-check text-white text-xs"></i>' : ''}
-                  </button>
-                `).join('')}
-              </div>
-            </div>
-
-            <!-- Reset to Defaults -->
-            <div class="flex justify-between items-center p-4 rounded-2xl bg-[#202020] border border-white/5 text-xs">
+            <!-- Reset to Default Footer Card -->
+            <div class="dm-card p-4 flex items-center justify-between gap-4 text-xs">
               <div>
-                <div class="font-bold text-white">Restore Standard Theme</div>
-                <div class="text-[10px] text-slate-400">Revert wallpaper and accent colors back to Dawamu official green for ${user.name}.</div>
+                <div class="font-semibold" style="color: var(--dm-text);">Reset Theme Studio to Default</div>
+                <div class="text-[11px] mt-0.5" style="color: var(--dm-text-secondary);">Restore Obsidian Gold, Dark appearance, Dawamu Gold accent (#C0A062), and default backdrop.</div>
               </div>
-              <button id="theme-reset-btn" class="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 font-semibold text-slate-300 hover:text-white transition-all cursor-pointer">
+              <button type="button" id="theme-reset-btn" class="dm-btn-secondary shrink-0">
                 Reset Defaults
               </button>
             </div>
@@ -23523,12 +24231,18 @@ function createSettingsApp(options = {}) {
     // Remove Custom Wallpaper
     root.querySelector('#wp-remove-custom-btn')?.addEventListener('click', () => {
       savePersonalization({
-        wallpaperId: 'emerald',
+        wallpaperId: 'theme_default',
         customWallpaperDataUrl: null,
         customWallpaperName: null
       });
       render();
       dawamuDialogs.toast('Custom wallpaper removed.', 'info');
+    });
+
+    root.querySelector('#wp-use-theme-backdrop-btn')?.addEventListener('click', () => {
+      savePersonalization({ wallpaperId: 'theme_default' });
+      render();
+      dawamuDialogs.toast('Switched to active theme backdrop.', 'success');
     });
 
     // Custom Wallpaper Fit & Dimming controls
@@ -23551,7 +24265,7 @@ function createSettingsApp(options = {}) {
       });
     });
 
-    // Personalization Wallpaper click (Presets + Custom preview card)
+    // Personalization Wallpaper click (Custom preview card)
     root.querySelectorAll('.wallpaper-option').forEach(el => {
       el.addEventListener('click', () => {
         const wpId = el.dataset.wpId;
@@ -23561,29 +24275,147 @@ function createSettingsApp(options = {}) {
       });
     });
 
-    // Accent colors
-    root.querySelectorAll('.accent-color-btn').forEach(btn => {
+    // Theme Studio: Appearance Mode (Dark / Light / System)
+    root.querySelectorAll('.ts-appearance-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const hex = btn.dataset.hex;
-        savePersonalization({ accentHex: hex });
+        const mode = btn.getAttribute('data-mode') || 'dark';
+        livePreviewHover = null;
+        savePersonalization({ appearanceMode: mode, themeMode: mode });
         render();
-        dawamuDialogs.toast('Accent color updated for your account.', 'success');
+        const label = mode === 'system' ? `System (${getSystemAppearance()})` : mode.charAt(0).toUpperCase() + mode.slice(1);
+        dawamuDialogs.toast(`Appearance set to ${label}.`, 'success');
       });
     });
 
-    // Theme reset
-    root.querySelector('#theme-reset-btn')?.addEventListener('click', async () => {
+    // Theme Studio: 5 Preset Themes (Live Preview on Hover + Commit on Click)
+    root.querySelectorAll('.ts-theme-preset-card').forEach((card) => {
+      const themeId = card.getAttribute('data-theme-id');
+      const preset = getThemePreset(themeId);
+
+      const triggerPreview = () => {
+        const curPers = getSavedPersonalization();
+        const hasCustomWp = curPers.wallpaperId === 'custom' && Boolean(curPers.customWallpaperDataUrl);
+        const previewCfg = {
+          themeId: preset.id,
+          appearanceMode: preset.defaultAppearance,
+          accentHex: preset.defaultAccent
+        };
+        livePreviewHover = previewCfg;
+        themeEngine.preview(previewCfg, { hasCustomWallpaper: hasCustomWp });
+        const badge = root.querySelector('#ts-preview-badge');
+        if (badge) {
+          badge.textContent = `Previewing: ${preset.name} · ${preset.defaultAppearance === 'light' ? 'Light' : 'Dark'}`;
+        }
+      };
+
+      const cancelPreview = () => {
+        if (!livePreviewHover) return;
+        livePreviewHover = null;
+        const curPers = getSavedPersonalization();
+        const hasCustomWp = curPers.wallpaperId === 'custom' && Boolean(curPers.customWallpaperDataUrl);
+        themeEngine.clearPreview({ hasCustomWallpaper: hasCustomWp });
+        const badge = root.querySelector('#ts-preview-badge');
+        if (badge) {
+          const curTokens = buildResolvedTokens({
+            themeId: curPers.themeId,
+            appearanceMode: curPers.appearanceMode,
+            accentHex: curPers.accentHex
+          });
+          badge.textContent = `${curTokens.preset.name} · ${curTokens.effectiveAppearance === 'light' ? 'Light' : 'Dark'}`;
+        }
+      };
+
+      card.addEventListener('mouseenter', triggerPreview);
+      card.addEventListener('mouseleave', cancelPreview);
+      card.addEventListener('click', () => {
+        livePreviewHover = null;
+        const curPers = getSavedPersonalization();
+        savePersonalization({
+          themeId: preset.id,
+          appearanceMode: preset.defaultAppearance,
+          themeMode: preset.defaultAppearance,
+          accentHex: preset.defaultAccent,
+          wallpaperId: curPers.wallpaperId === 'custom' ? 'custom' : 'theme_default'
+        });
+        render();
+        dawamuDialogs.toast(`Applied ${preset.name} theme.`, 'success');
+      });
+    });
+
+    // Accent swatches
+    root.querySelectorAll('.accent-color-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const hex = normalizeHex(btn.dataset.hex);
+        livePreviewHover = null;
+        savePersonalization({ accentHex: hex });
+        render();
+        dawamuDialogs.toast(`Accent colour set to ${hex}.`, 'success');
+      });
+    });
+
+    // Custom Accent Colour Picker (live preview on drag + persist on change)
+    const colorPicker = root.querySelector('#theme-custom-accent-picker');
+    const hexInput = root.querySelector('#theme-custom-accent-hex');
+
+    colorPicker?.addEventListener('input', (e) => {
+      const hex = normalizeHex(e.target.value);
+      if (hexInput) hexInput.value = hex;
+      const curPers = getSavedPersonalization();
+      themeEngine.preview(
+        {
+          themeId: curPers.themeId,
+          appearanceMode: curPers.appearanceMode,
+          accentHex: hex
+        },
+        { hasCustomWallpaper: curPers.wallpaperId === 'custom' && Boolean(curPers.customWallpaperDataUrl) }
+      );
+    });
+
+    colorPicker?.addEventListener('change', (e) => {
+      const hex = normalizeHex(e.target.value);
+      savePersonalization({ accentHex: hex });
+      render();
+      dawamuDialogs.toast(`Custom accent ${hex} saved.`, 'success');
+    });
+
+    hexInput?.addEventListener('change', (e) => {
+      const raw = String(e.target.value || '').trim();
+      const formatted = raw.startsWith('#') ? raw : `#${raw}`;
+      if (!/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(formatted)) {
+        dawamuDialogs.toast('Enter a valid hex colour (e.g. #C0A062).', 'warning');
+        e.target.value = normalizeHex(getSavedPersonalization().accentHex);
+        return;
+      }
+      const hex = normalizeHex(formatted);
+      savePersonalization({ accentHex: hex });
+      render();
+      dawamuDialogs.toast(`Custom accent ${hex} applied.`, 'success');
+    });
+
+    root.querySelector('#ts-match-preset-accent-btn')?.addEventListener('click', () => {
+      const preset = getThemePreset(getSavedPersonalization().themeId);
+      savePersonalization({ accentHex: preset.defaultAccent });
+      render();
+      dawamuDialogs.toast(`Restored ${preset.name} accent (${preset.defaultAccent}).`, 'info');
+    });
+
+    // Theme reset (header + footer buttons)
+    const handleResetDefaults = async () => {
       const confirmed = await dawamuDialogs.confirm({
-        title: 'Restore Default Theme',
-        message: 'Are you sure you want to revert your personal wallpaper and accent color to Dawamu default?',
-        confirmText: 'Restore'
+        title: 'Reset Theme Studio',
+        message: 'Restore Obsidian Gold, Dark appearance, Dawamu Gold accent (#C0A062), and default backdrop?',
+        confirmText: 'Reset to Default'
       });
       if (confirmed) {
+        livePreviewHover = null;
         savePersonalization({ ...DEFAULT_PERSONALIZATION });
         render();
-        dawamuDialogs.toast('Theme reset to defaults.', 'info');
+        dawamuDialogs.toast('Theme Studio reset to Obsidian Gold default.', 'info');
       }
-    });
+    };
+
+    root.querySelector('#theme-reset-btn')?.addEventListener('click', handleResetDefaults);
+    root.querySelector('#theme-reset-top-btn')?.addEventListener('click', handleResetDefaults);
 
     // Brightness slider
     root.querySelector('#set-bright')?.addEventListener('input', (e) => {
@@ -23738,6 +24570,18 @@ function createSettingsApp(options = {}) {
 
   // Apply the active user's personalization on startup
   stateStore.applyPersonalization(getSavedPersonalization());
+
+  root.__dawamuAppController = {
+    loadFromOptions(opts = {}) {
+      if (opts.category) {
+        currentCategory = opts.category;
+        render();
+      }
+    },
+    onDestroy() {
+      themeEngine.clearPreview();
+    }
+  };
 
   render();
   return root;
@@ -27094,9 +27938,9 @@ function createEduGuardApp(student = null, options = {}) {
 
     root.innerHTML = `
       <!-- Top Application Header Bar (Dawamu Obsidian & Gold) -->
-      <header class="px-5 py-3 flex items-center justify-between shrink-0 z-20" style="background: #181818; border-bottom: 1px solid rgba(255,255,255,0.08);">
+      <header class="px-5 py-3 flex items-center justify-between shrink-0 z-20" style="background: var(--dm-bg-deep); border-bottom: 1px solid var(--dm-border);">
         <div class="flex items-center gap-3">
-          <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style="background: rgba(192,160,98,0.14); border: 1px solid rgba(192,160,98,0.34); color: #C0A062;">
+          <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style="background: var(--dm-accent-muted); border: 1px solid var(--dm-accent-border); color: var(--dm-accent);">
             <i class="fas fa-wand-magic-sparkles text-sm"></i>
           </div>
           <div>
@@ -27104,31 +27948,31 @@ function createEduGuardApp(student = null, options = {}) {
               <span class="font-semibold text-sm tracking-tight text-white">Dawamu AI</span>
               <span class="dm-pill dm-pill-gold text-[10px]">Academic Studio</span>
             </div>
-            <div class="text-[11px]" style="color: #9A9AA2;">Concept explanations, homework breakdowns, revision &amp; EduGuard diagnostics</div>
+            <div class="text-[11px]" style="color: var(--dm-text-secondary);">Concept explanations, homework breakdowns, revision &amp; EduGuard diagnostics</div>
           </div>
         </div>
 
         <!-- Backend Connectivity & Profile -->
         <div class="flex items-center gap-2.5 text-xs">
-          <button id="eduguard-retry-conn-btn" type="button" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg cursor-pointer transition-colors" style="background: #232323; border: 1px solid rgba(255,255,255,0.09); color: ${isBackendOnline ? '#6EE7B7' : '#D4D4D8'};" title="Check Dawamu AI backend connection (localhost:8000)">
+          <button id="eduguard-retry-conn-btn" type="button" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg cursor-pointer transition-colors" style="background: var(--dm-card-bg); border: 1px solid var(--dm-border); color: ${isBackendOnline ? '#6EE7B7' : 'var(--dm-text-secondary)'};" title="Check Dawamu AI backend connection (localhost:8000)">
             <span class="w-2 h-2 rounded-full" style="background: ${isBackendOnline ? '#34D399' : '#E5A93C'};"></span>
             <span class="text-[11px] font-medium">${isCheckingBackend ? 'Checking server…' : (isBackendOnline ? 'AI Backend Online · :8000' : 'AI Backend Offline · Retry')}</span>
           </button>
 
           <!-- Mode Switcher Toggle: Native OS UI vs Flutter Web Canvas -->
           <button id="eduguard-canvas-toggle" class="dm-btn-secondary py-1.5 px-3 text-[11px]" title="Toggle Flutter Canvas Engine">
-            <i class="fas ${isCanvasMode ? 'fa-desktop' : 'fa-layer-group'}" style="color: #C0A062;"></i>
+            <i class="fas ${isCanvasMode ? 'fa-desktop' : 'fa-layer-group'}" style="color: var(--dm-accent);"></i>
             <span>${isCanvasMode ? 'Native View' : 'Canvas View'}</span>
           </button>
 
           <!-- User Badge -->
-          <div class="flex items-center gap-2 pl-2.5" style="border-left: 1px solid rgba(255,255,255,0.08);">
-            <div class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-semibold" style="background: #2B2B2B; border: 1px solid rgba(192,160,98,0.3); color: #C0A062;">
+          <div class="flex items-center gap-2 pl-2.5" style="border-left: 1px solid var(--dm-border);">
+            <div class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-semibold" style="background: var(--dm-surface); border: 1px solid var(--dm-accent-border); color: var(--dm-accent);">
               ${initials}
             </div>
             <div class="hidden md:flex flex-col text-left leading-tight">
               <span class="text-white font-medium text-xs">${esc(currentStudent.name)}</span>
-              <span class="text-[10px] font-mono" style="color: #9A9AA2;">Adm ${esc(currentStudent.admNo)} &middot; ${esc(currentStudent.grade)}</span>
+              <span class="text-[10px] font-mono" style="color: var(--dm-text-secondary);">Adm ${esc(currentStudent.admNo)} &middot; ${esc(currentStudent.grade)}</span>
             </div>
           </div>
         </div>
@@ -27138,17 +27982,17 @@ function createEduGuardApp(student = null, options = {}) {
       <div class="flex-1 flex overflow-hidden relative">
         ${isCanvasMode ? `
           <!-- Flutter Web Live Canvas Mode Embed -->
-          <div class="w-full h-full flex flex-col" style="background: #1A1A1A;">
-            <div class="px-4 py-2 flex items-center justify-between text-xs" style="background: #222222; border-bottom: 1px solid rgba(255,255,255,0.08); color: #D4D4D8;">
+          <div class="w-full h-full flex flex-col" style="background: var(--dm-bg);">
+            <div class="px-4 py-2 flex items-center justify-between text-xs" style="background: #222222; border-bottom: 1px solid var(--dm-border); color: var(--dm-text-secondary);">
               <div class="flex items-center gap-2">
-                <i class="fas fa-layer-group" style="color: #C0A062;"></i>
+                <i class="fas fa-layer-group" style="color: var(--dm-accent);"></i>
                 <span class="font-medium text-white">EduGuard Flutter Web Canvas Engine</span>
               </div>
               <button id="exit-canvas-mode-btn" class="dm-btn-secondary py-1 px-3 text-[11px]">
                 Back to Native View
               </button>
             </div>
-            <iframe id="flutter-web-frame" src="EduGuard/frontend/build/web/index.html" class="w-full flex-1 border-0" style="background: #1A1A1A;"></iframe>
+            <iframe id="flutter-web-frame" src="EduGuard/frontend/build/web/index.html" class="w-full flex-1 border-0" style="background: var(--dm-bg);"></iframe>
           </div>
         ` : `
           <!-- Desktop Navigation Sidebar -->
@@ -27157,14 +28001,14 @@ function createEduGuardApp(student = null, options = {}) {
 
               <!-- Section: DAWAMU AI -->
               <div>
-                <div class="px-3 mb-2 text-[10px] font-semibold tracking-wider uppercase" style="color: #71717A;">Dawamu AI</div>
+                <div class="px-3 mb-2 text-[10px] font-semibold tracking-wider uppercase" style="color: var(--dm-text-muted);">Dawamu AI</div>
                 <div class="space-y-1">
                   <button class="eduguard-nav-item w-full ${activeTab === 'tutor' ? 'active' : ''}" data-tab="tutor">
-                    <i class="fas fa-wand-magic-sparkles w-4 text-center" style="color: ${activeTab === 'tutor' ? '#C0A062' : '#71717A'};"></i>
+                    <i class="fas fa-wand-magic-sparkles w-4 text-center" style="color: ${activeTab === 'tutor' ? 'var(--dm-accent)' : 'var(--dm-text-muted)'};"></i>
                     <span>AI Study Assistant</span>
                   </button>
                   <button class="eduguard-nav-item w-full ${activeTab === 'notes' ? 'active' : ''}" data-tab="notes">
-                    <i class="fas fa-file-lines w-4 text-center" style="color: ${activeTab === 'notes' ? '#C0A062' : '#71717A'};"></i>
+                    <i class="fas fa-file-lines w-4 text-center" style="color: ${activeTab === 'notes' ? 'var(--dm-accent)' : 'var(--dm-text-muted)'};"></i>
                     <span>Notes Summariser</span>
                   </button>
                 </div>
@@ -27172,34 +28016,34 @@ function createEduGuardApp(student = null, options = {}) {
 
               <!-- Section: LEARNING INTELLIGENCE -->
               <div>
-                <div class="px-3 mb-2 text-[10px] font-semibold tracking-wider uppercase" style="color: #71717A;">Revision &amp; Diagnostics</div>
+                <div class="px-3 mb-2 text-[10px] font-semibold tracking-wider uppercase" style="color: var(--dm-text-muted);">Revision &amp; Diagnostics</div>
                 <div class="space-y-1">
                   <button class="eduguard-nav-item w-full ${activeTab === 'dashboard' ? 'active' : ''}" data-tab="dashboard">
-                    <i class="fas fa-gauge-high w-4 text-center" style="color: ${activeTab === 'dashboard' ? '#C0A062' : '#71717A'};"></i>
+                    <i class="fas fa-gauge-high w-4 text-center" style="color: ${activeTab === 'dashboard' ? 'var(--dm-accent)' : 'var(--dm-text-muted)'};"></i>
                     <span>Mastery Overview</span>
                   </button>
                   <button class="eduguard-nav-item w-full ${activeTab === 'curriculum' ? 'active' : ''}" data-tab="curriculum">
-                    <i class="fas fa-book-bookmark w-4 text-center" style="color: ${activeTab === 'curriculum' ? '#C0A062' : '#71717A'};"></i>
+                    <i class="fas fa-book-bookmark w-4 text-center" style="color: ${activeTab === 'curriculum' ? 'var(--dm-accent)' : 'var(--dm-text-muted)'};"></i>
                     <span>Curriculum Explorer</span>
                   </button>
                   <button class="eduguard-nav-item w-full ${activeTab === 'diagnostic' ? 'active' : ''}" data-tab="diagnostic">
-                    <i class="fas fa-stethoscope w-4 text-center" style="color: ${activeTab === 'diagnostic' ? '#C0A062' : '#71717A'};"></i>
+                    <i class="fas fa-stethoscope w-4 text-center" style="color: ${activeTab === 'diagnostic' ? 'var(--dm-accent)' : 'var(--dm-text-muted)'};"></i>
                     <span>Diagnostic Test</span>
                   </button>
                   <button class="eduguard-nav-item w-full ${activeTab === 'whystruggling' ? 'active' : ''}" data-tab="whystruggling">
-                    <i class="fas fa-magnifying-glass-chart w-4 text-center" style="color: ${activeTab === 'whystruggling' ? '#C0A062' : '#71717A'};"></i>
+                    <i class="fas fa-magnifying-glass-chart w-4 text-center" style="color: ${activeTab === 'whystruggling' ? 'var(--dm-accent)' : 'var(--dm-text-muted)'};"></i>
                     <span>Gap Diagnosis</span>
                   </button>
                   <button class="eduguard-nav-item w-full ${activeTab === 'retention' ? 'active' : ''}" data-tab="retention">
-                    <i class="fas fa-rotate-right w-4 text-center" style="color: ${activeTab === 'retention' ? '#C0A062' : '#71717A'};"></i>
+                    <i class="fas fa-rotate-right w-4 text-center" style="color: ${activeTab === 'retention' ? 'var(--dm-accent)' : 'var(--dm-text-muted)'};"></i>
                     <span>Retention Center</span>
                   </button>
                   <button class="eduguard-nav-item w-full ${activeTab === 'knowledgemap' ? 'active' : ''}" data-tab="knowledgemap">
-                    <i class="fas fa-circle-nodes w-4 text-center" style="color: ${activeTab === 'knowledgemap' ? '#C0A062' : '#71717A'};"></i>
+                    <i class="fas fa-circle-nodes w-4 text-center" style="color: ${activeTab === 'knowledgemap' ? 'var(--dm-accent)' : 'var(--dm-text-muted)'};"></i>
                     <span>Knowledge Map</span>
                   </button>
                   <button class="eduguard-nav-item w-full ${activeTab === 'timeline' ? 'active' : ''}" data-tab="timeline">
-                    <i class="fas fa-timeline w-4 text-center" style="color: ${activeTab === 'timeline' ? '#C0A062' : '#71717A'};"></i>
+                    <i class="fas fa-timeline w-4 text-center" style="color: ${activeTab === 'timeline' ? 'var(--dm-accent)' : 'var(--dm-text-muted)'};"></i>
                     <span>Learning Timeline</span>
                   </button>
                 </div>
@@ -27207,14 +28051,14 @@ function createEduGuardApp(student = null, options = {}) {
 
               <!-- Section: EDUCATOR & INTEGRITY -->
               <div>
-                <div class="px-3 mb-2 text-[10px] font-semibold tracking-wider uppercase" style="color: #71717A;">Educator &amp; Exam</div>
+                <div class="px-3 mb-2 text-[10px] font-semibold tracking-wider uppercase" style="color: var(--dm-text-muted);">Educator &amp; Exam</div>
                 <div class="space-y-1">
                   <button class="eduguard-nav-item w-full ${activeTab === 'teacher' ? 'active' : ''}" data-tab="teacher">
-                    <i class="fas fa-chalkboard-user w-4 text-center" style="color: ${activeTab === 'teacher' ? '#C0A062' : '#71717A'};"></i>
+                    <i class="fas fa-chalkboard-user w-4 text-center" style="color: ${activeTab === 'teacher' ? 'var(--dm-accent)' : 'var(--dm-text-muted)'};"></i>
                     <span>Teacher Class Hub</span>
                   </button>
                   <button class="eduguard-nav-item w-full ${activeTab === 'proctor' ? 'active' : ''}" data-tab="proctor">
-                    <i class="fas fa-shield-halved w-4 text-center" style="color: ${proctorActive ? '#F87171' : (activeTab === 'proctor' ? '#C0A062' : '#71717A')};"></i>
+                    <i class="fas fa-shield-halved w-4 text-center" style="color: ${proctorActive ? '#F87171' : (activeTab === 'proctor' ? 'var(--dm-accent)' : 'var(--dm-text-muted)')};"></i>
                     <span>Exam Guard Shield</span>
                   </button>
                 </div>
@@ -27222,20 +28066,20 @@ function createEduGuardApp(student = null, options = {}) {
             </div>
 
             <!-- Sidebar Footer: Offline Sync -->
-            <div class="p-3.5 text-xs" style="border-top: 1px solid rgba(255,255,255,0.08); background: #141414;">
+            <div class="p-3.5 text-xs" style="border-top: 1px solid var(--dm-border); background: var(--dm-bg-deep);">
               <div class="flex items-center justify-between mb-2">
-                <span class="text-[11px]" style="color: #9A9AA2;">Offline Queue</span>
-                <span class="font-mono text-[11px] font-semibold" style="color: #C0A062;">${client.getPendingQueueCount()} cached</span>
+                <span class="text-[11px]" style="color: var(--dm-text-secondary);">Offline Queue</span>
+                <span class="font-mono text-[11px] font-semibold" style="color: var(--dm-accent);">${client.getPendingQueueCount()} cached</span>
               </div>
               <button id="eduguard-sync-btn" class="dm-btn-secondary w-full py-2 text-xs">
-                <i class="fas fa-arrows-rotate text-[11px]" style="color: #C0A062;"></i>
+                <i class="fas fa-arrows-rotate text-[11px]" style="color: var(--dm-accent);"></i>
                 <span>Sync with Server</span>
               </button>
             </div>
           </aside>
 
           <!-- Main Dynamic Content Workspace -->
-          <main id="eduguard-content-area" class="flex-1 overflow-y-auto p-6 md:p-8 relative" style="background: #1A1A1A;">
+          <main id="eduguard-content-area" class="flex-1 overflow-y-auto p-6 md:p-8 relative" style="background: var(--dm-bg);">
             <!-- Dynamic Tab Content Rendered Here -->
           </main>
         `}
@@ -28316,9 +29160,9 @@ function createEduGuardApp(student = null, options = {}) {
     const activeSubjectObj = LOCAL_SUBJECTS.find((s) => s.id === selectedSubjectId) || LOCAL_SUBJECTS[0];
 
     container.innerHTML = `
-      <div class="flex flex-col h-full -m-6 md:-m-8 p-6 md:p-7" style="background: #1A1A1A;">
+      <div class="flex flex-col h-full -m-6 md:-m-8 p-6 md:p-7" style="background: var(--dm-bg);">
         <!-- Dawamu AI Study Studio Top Controls -->
-        <div class="flex flex-wrap items-center justify-between gap-2.5 pb-3.5 shrink-0" style="border-bottom: 1px solid rgba(255,255,255,0.08);">
+        <div class="flex flex-wrap items-center justify-between gap-2.5 pb-3.5 shrink-0" style="border-bottom: 1px solid var(--dm-border);">
           <div class="flex flex-wrap items-center gap-2">
             <select id="dawamu-ai-subject-select" class="dm-input dm-select-inline py-1.5 px-3 text-xs">
               ${LOCAL_SUBJECTS.map((s) => `<option value="${s.id}" ${s.id === selectedSubjectId ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}
@@ -28330,10 +29174,10 @@ function createEduGuardApp(student = null, options = {}) {
 
           <div class="flex items-center gap-2">
             <button type="button" id="dawamu-ai-summarise-btn" class="dm-btn-secondary py-1.5 px-3 text-[11px]">
-              <i class="fas fa-file-lines" style="color: #C0A062;"></i> Summarise Notes
+              <i class="fas fa-file-lines" style="color: var(--dm-accent);"></i> Summarise Notes
             </button>
             <button type="button" id="dawamu-ai-resources-btn" class="dm-btn-secondary py-1.5 px-3 text-[11px]">
-              <i class="fas fa-book-open" style="color: #C0A062;"></i> Find Resources
+              <i class="fas fa-book-open" style="color: var(--dm-accent);"></i> Find Resources
             </button>
             ${chatMessages.length > 0 ? `
               <button type="button" id="dawamu-ai-clear-btn" class="dm-btn-ghost py-1.5 px-2.5 text-[11px]" title="Clear conversation">
@@ -28344,10 +29188,10 @@ function createEduGuardApp(student = null, options = {}) {
         </div>
 
         <!-- Study Mode Selector Bar -->
-        <div class="flex items-center flex-wrap gap-1.5 py-2.5 shrink-0" style="border-bottom: 1px solid rgba(255,255,255,0.06);">
+        <div class="flex items-center flex-wrap gap-1.5 py-2.5 shrink-0" style="border-bottom: 1px solid var(--dm-border);">
           ${studyModes.map((m) => `
             <button type="button" class="dawamu-ai-mode-btn dm-tab-btn shrink-0 ${tutorMode === m.id ? 'active' : ''}" style="padding: 5px 10px; font-size: 11px;" data-mode="${m.id}">
-              <i class="fas ${m.icon} text-[10px]" style="color: ${tutorMode === m.id ? '#C0A062' : '#71717A'};"></i>
+              <i class="fas ${m.icon} text-[10px]" style="color: ${tutorMode === m.id ? 'var(--dm-accent)' : 'var(--dm-text-muted)'};"></i>
               <span>${m.label}</span>
             </button>
           `).join('')}
@@ -28355,12 +29199,12 @@ function createEduGuardApp(student = null, options = {}) {
 
         <!-- Honest Backend Connection Status Notice (only when backend is offline) -->
         ${!isBackendOnline ? `
-          <div class="mt-3 px-4 py-3 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0" style="background: #24221E; border: 1px solid rgba(192,160,98,0.28);">
+          <div class="mt-3 px-4 py-3 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0" style="background: var(--dm-accent-muted); border: 1px solid var(--dm-accent-border);">
             <div class="flex items-start gap-3">
-              <i class="fas fa-plug-circle-exclamation mt-0.5 text-sm" style="color: #C0A062;"></i>
+              <i class="fas fa-plug-circle-exclamation mt-0.5 text-sm" style="color: var(--dm-accent);"></i>
               <div class="space-y-0.5">
                 <div class="text-xs font-semibold text-white">Dawamu AI Backend Not Connected</div>
-                <p class="text-[11px] leading-relaxed" style="color: #A1A1AA;">
+                <p class="text-[11px] leading-relaxed" style="color: var(--dm-text-secondary);">
                   Live AI tutoring connects to <code class="font-mono text-white">http://127.0.0.1:8000</code> (EduGuard FastAPI + Gemini). Start the backend server for live AI responses, or use your offline Learning Hub coursebooks &amp; Diagnostics below.
                 </p>
               </div>
@@ -28381,11 +29225,11 @@ function createEduGuardApp(student = null, options = {}) {
           ${chatMessages.length === 0 ? `
             <div class="max-w-2xl mx-auto py-6 space-y-6">
               <div class="text-center space-y-2">
-                <div class="w-12 h-12 rounded-2xl mx-auto flex items-center justify-center" style="background: rgba(192,160,98,0.12); border: 1px solid rgba(192,160,98,0.3); color: #C0A062;">
+                <div class="w-12 h-12 rounded-2xl mx-auto flex items-center justify-center" style="background: var(--dm-accent-muted); border: 1px solid var(--dm-accent-border); color: var(--dm-accent);">
                   <i class="fas fa-wand-magic-sparkles text-lg"></i>
                 </div>
                 <h2 class="text-lg font-semibold text-white tracking-tight">How can I help with ${esc(tutorTopicTitle)}?</h2>
-                <p class="text-xs max-w-md mx-auto leading-relaxed" style="color: #9A9AA2;">
+                <p class="text-xs max-w-md mx-auto leading-relaxed" style="color: var(--dm-text-secondary);">
                   Ask a question in ${esc(activeSubjectObj.name)}, paste a homework problem to break down step by step, or pick a study prompt below.
                 </p>
               </div>
@@ -28394,10 +29238,10 @@ function createEduGuardApp(student = null, options = {}) {
                 ${studyModes.slice(0, 4).map((m) => `
                   <button type="button" class="tutor-quick-prompt-btn dm-card dm-card-interactive p-3.5 text-left space-y-1" data-mode="${m.id}" data-prompt="${esc(m.prompt)}">
                     <div class="flex items-center gap-2 text-xs font-semibold text-white">
-                      <i class="fas ${m.icon} text-[11px]" style="color: #C0A062;"></i>
+                      <i class="fas ${m.icon} text-[11px]" style="color: var(--dm-accent);"></i>
                       <span>${m.label}</span>
                     </div>
-                    <div class="text-[11px] leading-snug" style="color: #9A9AA2;">${esc(m.prompt)}</div>
+                    <div class="text-[11px] leading-snug" style="color: var(--dm-text-secondary);">${esc(m.prompt)}</div>
                   </button>
                 `).join('')}
               </div>
@@ -28406,9 +29250,9 @@ function createEduGuardApp(student = null, options = {}) {
             if (msg.sender === 'user') {
               return `
                 <div class="flex justify-end">
-                  <div class="max-w-xl rounded-2xl px-4 py-3 text-xs leading-relaxed" style="background: #2B2B2B; border: 1px solid rgba(192,160,98,0.30); color: #FFFFFF;">
+                  <div class="max-w-xl rounded-2xl px-4 py-3 text-xs leading-relaxed" style="background: var(--dm-surface); border: 1px solid var(--dm-accent-border); color: #FFFFFF;">
                     <div class="whitespace-pre-wrap selectable-text">${esc(msg.text)}</div>
-                    <div class="flex items-center justify-end gap-2 mt-1.5 text-[10px] font-mono" style="color: #9A9AA2;">
+                    <div class="flex items-center justify-end gap-2 mt-1.5 text-[10px] font-mono" style="color: var(--dm-text-secondary);">
                       <span>${esc(msg.mode || '')}</span>
                       <span>&middot;</span>
                       <span>${esc(msg.time)}</span>
@@ -28421,7 +29265,7 @@ function createEduGuardApp(student = null, options = {}) {
             if (msg.offlineError) {
               return `
                 <div class="flex items-start gap-3">
-                  <div class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0" style="background: #2B2B2B; border: 1px solid rgba(229,169,60,0.35); color: #E5A93C;">
+                  <div class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0" style="background: var(--dm-surface); border: 1px solid rgba(229,169,60,0.35); color: #E5A93C;">
                     <i class="fas fa-plug-circle-xmark text-xs"></i>
                   </div>
                   <div class="max-w-2xl dm-card p-4 space-y-3 text-xs">
@@ -28429,8 +29273,8 @@ function createEduGuardApp(student = null, options = {}) {
                       <span class="font-semibold text-white">Unable to Reach Dawamu AI Server</span>
                       <span class="dm-pill dm-pill-warn text-[10px]">Offline</span>
                     </div>
-                    <p class="leading-relaxed" style="color: #A1A1AA;">${esc(msg.error)}</p>
-                    <p class="text-[11px]" style="color: #71717A;">
+                    <p class="leading-relaxed" style="color: var(--dm-text-secondary);">${esc(msg.error)}</p>
+                    <p class="text-[11px]" style="color: var(--dm-text-muted);">
                       Dawamu AI does not generate simulated responses when disconnected. Start the local backend (<code class="font-mono text-slate-300">uvicorn app.main:app --port 8000</code> inside <code class="font-mono text-slate-300">EduGuard/backend</code>) and retry, or study directly using your offline curriculum tools:
                     </p>
                     <div class="flex flex-wrap gap-2 pt-1">
@@ -28438,10 +29282,10 @@ function createEduGuardApp(student = null, options = {}) {
                         <i class="fas fa-rotate"></i> Retry Prompt
                       </button>
                       <button type="button" class="dawamu-ai-open-hub-topic dm-btn-secondary py-1.5 px-3 text-[11px]" data-subject="${esc(activeSubjectObj.name)}">
-                        <i class="fas fa-book-open" style="color: #C0A062;"></i> Open ${esc(activeSubjectObj.name)} in Learning Hub
+                        <i class="fas fa-book-open" style="color: var(--dm-accent);"></i> Open ${esc(activeSubjectObj.name)} in Learning Hub
                       </button>
                       <button type="button" class="dawamu-ai-start-diag dm-btn-secondary py-1.5 px-3 text-[11px]">
-                        <i class="fas fa-stethoscope" style="color: #C0A062;"></i> Take Offline Diagnostic
+                        <i class="fas fa-stethoscope" style="color: var(--dm-accent);"></i> Take Offline Diagnostic
                       </button>
                     </div>
                   </div>
@@ -28452,7 +29296,7 @@ function createEduGuardApp(student = null, options = {}) {
             const s = msg.structured;
             return `
               <div class="flex items-start gap-3">
-                <div class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0" style="background: rgba(192,160,98,0.14); border: 1px solid rgba(192,160,98,0.34); color: #C0A062;">
+                <div class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0" style="background: var(--dm-accent-muted); border: 1px solid var(--dm-accent-border); color: var(--dm-accent);">
                   <i class="fas fa-wand-magic-sparkles text-xs"></i>
                 </div>
                 <div class="max-w-2xl dm-card p-4 space-y-3 text-xs leading-relaxed">
@@ -28466,25 +29310,25 @@ function createEduGuardApp(student = null, options = {}) {
                         <i class="far fa-copy"></i> Copy
                       </button>
                     </div>
-                    ${s.explanation ? `<p class="whitespace-pre-wrap selectable-text" style="color: #E4E4E7;">${esc(s.explanation)}</p>` : ''}
+                    ${s.explanation ? `<p class="whitespace-pre-wrap selectable-text" style="color: var(--dm-text);">${esc(s.explanation)}</p>` : ''}
                     ${s.steps && s.steps.length ? `
-                      <div class="p-3 rounded-xl space-y-1.5" style="background: #1C1C1C; border: 1px solid rgba(255,255,255,0.06);">
-                        <div class="text-[10px] font-semibold uppercase tracking-wider" style="color: #C0A062;">Step-by-Step</div>
-                        <ol class="space-y-1 list-decimal list-inside selectable-text" style="color: #D4D4D8;">
+                      <div class="p-3 rounded-xl space-y-1.5" style="background: var(--dm-surface-soft); border: 1px solid var(--dm-border);">
+                        <div class="text-[10px] font-semibold uppercase tracking-wider" style="color: var(--dm-accent);">Step-by-Step</div>
+                        <ol class="space-y-1 list-decimal list-inside selectable-text" style="color: var(--dm-text-secondary);">
                           ${s.steps.map((st) => `<li>${esc(st)}</li>`).join('')}
                         </ol>
                       </div>
                     ` : ''}
                     ${s.example ? `
-                      <div class="p-3 rounded-xl space-y-1" style="background: #1C1C1C; border-left: 2px solid #C0A062;">
-                        <div class="text-[10px] font-semibold uppercase tracking-wider" style="color: #C0A062;">Worked Example</div>
-                        <div class="whitespace-pre-wrap selectable-text" style="color: #E4E4E7;">${esc(s.example)}</div>
+                      <div class="p-3 rounded-xl space-y-1" style="background: var(--dm-surface-soft); border-left: 2px solid var(--dm-accent);">
+                        <div class="text-[10px] font-semibold uppercase tracking-wider" style="color: var(--dm-accent);">Worked Example</div>
+                        <div class="whitespace-pre-wrap selectable-text" style="color: var(--dm-text);">${esc(s.example)}</div>
                       </div>
                     ` : ''}
                     ${s.checkQuestion ? `
-                      <div class="p-3 rounded-xl flex flex-col md:flex-row md:items-center justify-between gap-2" style="background: #282621; border: 1px solid rgba(192,160,98,0.25);">
+                      <div class="p-3 rounded-xl flex flex-col md:flex-row md:items-center justify-between gap-2" style="background: var(--dm-accent-muted); border: 1px solid var(--dm-accent-border);">
                         <div>
-                          <div class="text-[10px] font-semibold uppercase tracking-wider" style="color: #C0A062;">Check Your Understanding</div>
+                          <div class="text-[10px] font-semibold uppercase tracking-wider" style="color: var(--dm-accent);">Check Your Understanding</div>
                           <div class="text-white mt-0.5 selectable-text">${esc(s.checkQuestion)}</div>
                         </div>
                         <button type="button" class="dawamu-ai-answer-check dm-btn-secondary py-1 px-2.5 text-[11px] shrink-0" data-question="${esc(s.checkQuestion)}">
@@ -28492,9 +29336,9 @@ function createEduGuardApp(student = null, options = {}) {
                         </button>
                       </div>
                     ` : ''}
-                    ${s.encouragement ? `<div class="text-[11px] italic" style="color: #9A9AA2;">${esc(s.encouragement)}</div>` : ''}
-                  ` : `<div class="whitespace-pre-wrap selectable-text" style="color: #E4E4E7;">${esc(msg.text)}</div>`}
-                  <div class="text-[10px] font-mono text-right" style="color: #71717A;">${esc(msg.time)}</div>
+                    ${s.encouragement ? `<div class="text-[11px] italic" style="color: var(--dm-text-secondary);">${esc(s.encouragement)}</div>` : ''}
+                  ` : `<div class="whitespace-pre-wrap selectable-text" style="color: var(--dm-text);">${esc(msg.text)}</div>`}
+                  <div class="text-[10px] font-mono text-right" style="color: var(--dm-text-muted);">${esc(msg.time)}</div>
                 </div>
               </div>
             `;
@@ -28502,16 +29346,16 @@ function createEduGuardApp(student = null, options = {}) {
 
           ${tutorIsLoading ? `
             <div class="flex items-center gap-3">
-              <div class="w-8 h-8 rounded-xl flex items-center justify-center text-xs" style="background: rgba(192,160,98,0.14); color: #C0A062;">
+              <div class="w-8 h-8 rounded-xl flex items-center justify-center text-xs" style="background: var(--dm-accent-muted); color: var(--dm-accent);">
                 <i class="fas fa-circle-notch fa-spin"></i>
               </div>
-              <div class="text-xs" style="color: #A1A1AA;">Dawamu AI is preparing a structured explanation for ${esc(tutorTopicTitle)}…</div>
+              <div class="text-xs" style="color: var(--dm-text-secondary);">Dawamu AI is preparing a structured explanation for ${esc(tutorTopicTitle)}…</div>
             </div>
           ` : ''}
         </div>
 
         <!-- Composer Bar -->
-        <div class="pt-3 shrink-0" style="border-top: 1px solid rgba(255,255,255,0.08);">
+        <div class="pt-3 shrink-0" style="border-top: 1px solid var(--dm-border);">
           <form id="tutor-chat-form" class="flex items-center gap-2.5">
             <input type="text" id="tutor-chat-input" placeholder="Ask Dawamu AI to explain a concept, break down homework, or quiz you on ${esc(tutorTopicTitle)}…"
               autocomplete="off" class="dm-input flex-1 py-2.5 px-4 text-xs">
@@ -28763,12 +29607,12 @@ function createEduGuardApp(student = null, options = {}) {
       if (notesErrorMessage) {
         const errBox = document.createElement('div');
         errBox.className = 'max-w-3xl mx-auto mt-4 p-4 rounded-xl text-xs flex items-start gap-3';
-        errBox.style.cssText = 'background: #24221E; border: 1px solid rgba(192,160,98,0.34); color: #E4E4E7;';
+        errBox.style.cssText = 'background: var(--dm-accent-muted); border: 1px solid var(--dm-accent-border); color: var(--dm-text);';
         errBox.innerHTML = `
-          <i class="fas fa-plug-circle-exclamation mt-0.5" style="color: #C0A062;"></i>
+          <i class="fas fa-plug-circle-exclamation mt-0.5" style="color: var(--dm-accent);"></i>
           <div>
             <div class="font-semibold text-white">Live AI Server Required for Notes Analysis</div>
-            <p class="mt-1" style="color: #A1A1AA;">${esc(notesErrorMessage)} Start <code class="font-mono text-white">EduGuard/backend</code> on port 8000 and try again.</p>
+            <p class="mt-1" style="color: var(--dm-text-secondary);">${esc(notesErrorMessage)} Start <code class="font-mono text-white">EduGuard/backend</code> on port 8000 and try again.</p>
           </div>
         `;
         container.appendChild(errBox);
@@ -29810,14 +30654,14 @@ function startDawamuOS() {
     {
       id: 'home',
       title: 'Home Dashboard',
-      icon: '<i class="fas fa-compass" style="color: #C0A062;"></i>',
+      icon: '<i class="fas fa-compass" style="color: var(--dm-accent);"></i>',
       bgColor: 'bg-[#2B2B2B]',
       keywords: ['home', 'dashboard', 'overview', 'welcome', 'announcements', 'schedule', 'progress'],
       launch: () => {
         windowManager.createWindow({
           id: 'home',
           title: 'Home — DawamuOS',
-          icon: '<i class="fas fa-compass" style="color: #C0A062;"></i>',
+          icon: '<i class="fas fa-compass" style="color: var(--dm-accent);"></i>',
           content: () => createHomeDashboardApp(),
           width: 1060,
           height: 680
@@ -29827,14 +30671,14 @@ function startDawamuOS() {
     {
       id: 'eduguard',
       title: 'Dawamu AI',
-      icon: '<i class="fas fa-wand-magic-sparkles" style="color: #C0A062;"></i>',
+      icon: '<i class="fas fa-wand-magic-sparkles" style="color: var(--dm-accent);"></i>',
       bgColor: 'bg-[#2B2B2B]',
       keywords: ['dawamu ai', 'eduguard', 'ai', 'tutor', 'assistant', 'homework', 'explain', 'revision', 'diagnostic', 'exam', 'proctor', 'kcse'],
       launch: (opts = {}) => {
         windowManager.createWindow({
           id: 'eduguard',
           title: 'Dawamu AI — Academic Assistant & EduGuard',
-          icon: '<i class="fas fa-wand-magic-sparkles" style="color: #C0A062;"></i>',
+          icon: '<i class="fas fa-wand-magic-sparkles" style="color: var(--dm-accent);"></i>',
           content: () => createEduGuardApp(currentStudent, opts),
           appOptions: opts && Object.keys(opts).length ? opts : undefined,
           width: 1140,
@@ -29845,14 +30689,14 @@ function startDawamuOS() {
     {
       id: 'learningHub',
       title: 'Learning Hub',
-      icon: '<i class="fas fa-book-open" style="color: #C0A062;"></i>',
+      icon: '<i class="fas fa-book-open" style="color: var(--dm-accent);"></i>',
       bgColor: 'bg-[#2B2B2B]',
       keywords: ['learning hub', 'notes', 'books', '844', 'revision', 'past papers', 'resources', 'subjects', 'kcse', 'library'],
       launch: (opts = {}) => {
         windowManager.createWindow({
           id: 'learningHub',
           title: 'Learning Hub — DawamuOS',
-          icon: '<i class="fas fa-book-open" style="color: #C0A062;"></i>',
+          icon: '<i class="fas fa-book-open" style="color: var(--dm-accent);"></i>',
           content: () => createLearningHubApp(opts),
           appOptions: opts && Object.keys(opts).length ? opts : undefined,
           width: 1080,
@@ -29863,14 +30707,14 @@ function startDawamuOS() {
     {
       id: 'classroom',
       title: 'Assignments & Schedule',
-      icon: '<i class="fas fa-calendar-check" style="color: #C0A062;"></i>',
+      icon: '<i class="fas fa-calendar-check" style="color: var(--dm-accent);"></i>',
       bgColor: 'bg-[#2B2B2B]',
       keywords: ['assignments', 'schedule', 'timetable', 'lessons', 'classroom', 'deadlines', 'homework', 'events'],
       launch: (opts = {}) => {
         windowManager.createWindow({
           id: 'classroom',
           title: 'Assignments & Schedule — DawamuOS',
-          icon: '<i class="fas fa-calendar-check" style="color: #C0A062;"></i>',
+          icon: '<i class="fas fa-calendar-check" style="color: var(--dm-accent);"></i>',
           content: () => createClassroomApp(opts),
           appOptions: opts && Object.keys(opts).length ? opts : undefined,
           width: 960,
@@ -29933,14 +30777,14 @@ function startDawamuOS() {
     {
       id: 'books844',
       title: '8-4-4 Coursebooks (F3 & F4)',
-      icon: '<i class="fas fa-book-reader" style="color: #C0A062;"></i>',
+      icon: '<i class="fas fa-book-reader" style="color: var(--dm-accent);"></i>',
       bgColor: 'bg-[#2B2B2B]',
       keywords: ['books', '844', 'form 3', 'form 4', 'kcse', 'curriculum', 'mathematics', 'biology', 'chemistry', 'physics', 'history', 'geography', 'business', 'literature', 'fasihi'],
       launch: () => {
         windowManager.createWindow({
           id: 'learningHub',
           title: 'Learning Hub — DawamuOS',
-          icon: '<i class="fas fa-book-open" style="color: #C0A062;"></i>',
+          icon: '<i class="fas fa-book-open" style="color: var(--dm-accent);"></i>',
           content: () => createLearningHubApp({ category: 'revision' }),
           appOptions: { category: 'revision' },
           width: 1080,
@@ -30108,8 +30952,9 @@ function startDawamuOS() {
           title: 'Settings - Dawamu OS',
           icon: '<i class="fas fa-cog text-slate-300"></i>',
           content: () => createSettingsApp(options),
-          width: 860,
-          height: 580
+          appOptions: options && Object.keys(options).length ? options : undefined,
+          width: 960,
+          height: 680
         });
       }
     },

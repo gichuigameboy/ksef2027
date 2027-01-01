@@ -149,11 +149,11 @@ class Launcher {
     return appList
       .map(
         (app) => `
-      <button class="app-grid-item launcher-app-item p-2.5 rounded-xl hover:bg-white/5 border border-transparent hover:border-white/10 flex flex-col items-center gap-1.5 text-center transition-all duration-150 cursor-pointer group" data-app-id="${app.id}" title="Launch ${app.title}">
-        <div class="w-10 h-10 rounded-xl flex items-center justify-center text-base text-white transition-transform duration-150" style="background: #2B2B2B; border: 1px solid rgba(255,255,255,0.09);">
+      <button class="app-grid-item launcher-app-item p-2.5 rounded-xl border border-transparent flex flex-col items-center gap-1.5 text-center transition-all duration-150 cursor-pointer group" data-app-id="${app.id}" title="Launch ${app.title}">
+        <div class="w-10 h-10 rounded-xl flex items-center justify-center text-base transition-transform duration-150" style="background: var(--dm-surface); border: 1px solid var(--dm-border); color: var(--dm-text);">
           ${app.icon}
         </div>
-        <span class="text-[11px] font-medium text-slate-300 group-hover:text-white line-clamp-1 truncate w-full leading-tight transition-colors">${app.title}</span>
+        <span class="text-[11px] font-medium line-clamp-1 truncate w-full leading-tight transition-colors" style="color: var(--dm-text-secondary);">${app.title}</span>
       </button>
     `
       )

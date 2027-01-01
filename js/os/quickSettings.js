@@ -32,22 +32,22 @@ class QuickSettings {
       : 'ST';
 
     this.overlayEl.innerHTML = `
-      <div class="flex items-center justify-between pb-3" style="border-bottom: 1px solid rgba(255,255,255,0.08);">
+      <div class="flex items-center justify-between pb-3" style="border-bottom: 1px solid var(--dm-border);">
         <div class="flex items-center gap-3 cursor-pointer" id="qs-user-header" title="Open Account Settings">
-          <div class="w-10 h-10 rounded-xl flex items-center justify-center font-semibold text-sm" style="background: rgba(192,160,98,0.16); border: 1px solid rgba(192,160,98,0.34); color: #C0A062;">
+          <div class="w-10 h-10 rounded-xl flex items-center justify-center font-semibold text-sm" style="background: var(--dm-accent-muted); border: 1px solid var(--dm-accent-border); color: var(--dm-accent);">
             ${initials}
           </div>
           <div>
-            <div class="font-semibold text-sm text-white flex items-center gap-1.5">
+            <div class="font-semibold text-sm flex items-center gap-1.5" style="color: var(--dm-text);">
               <span>${currentUser.name || 'Student Account'}</span>
               <span class="dm-pill dm-pill-gold text-[9px] uppercase">${currentUser.role || 'student'}</span>
             </div>
-            <div class="text-[11px]" style="color: #9A9AA2;">Adm ${currentUser.admNo || '1001'} &bull; ${currentUser.grade || 'Student'}</div>
+            <div class="text-[11px]" style="color: var(--dm-text-secondary);">Adm ${currentUser.admNo || '1001'} &bull; ${currentUser.grade || 'Student'}</div>
           </div>
         </div>
 
         <button id="qs-admin-btn" class="dm-btn-secondary py-1.5 px-2.5 text-[11px]" title="Parental & District Policy">
-          <i class="fas fa-shield-halved text-xs" style="color: #C0A062;"></i>
+          <i class="fas fa-shield-halved text-xs" style="color: var(--dm-accent);"></i>
           <span>Policy</span>
         </button>
       </div>
@@ -55,95 +55,95 @@ class QuickSettings {
       <!-- Quick Profile Actions -->
       <div class="grid grid-cols-2 gap-2">
         <button id="qs-account-settings-btn" class="dm-btn-secondary py-2 px-3 text-[11px] justify-start">
-          <i class="fas fa-user-gear text-xs" style="color: #C0A062;"></i>
+          <i class="fas fa-user-gear text-xs" style="color: var(--dm-accent);"></i>
           <span>Profile &amp; Settings</span>
         </button>
         <button id="qs-home-btn" class="dm-btn-secondary py-2 px-3 text-[11px] justify-start">
-          <i class="fas fa-compass text-xs" style="color: #C0A062;"></i>
+          <i class="fas fa-compass text-xs" style="color: var(--dm-accent);"></i>
           <span>Open Home</span>
         </button>
       </div>
 
       <!-- Quick Toggles Grid -->
       <div class="grid grid-cols-2 gap-2">
-        <button id="toggle-wifi" class="qs-tile flex items-center gap-2.5 p-2.5 rounded-xl transition-all cursor-pointer" style="background: ${settings.wifiConnected ? '#282621' : '#262626'}; border: 1px solid ${settings.wifiConnected ? 'rgba(192,160,98,0.34)' : 'rgba(255,255,255,0.08)'};">
-          <div id="toggle-wifi-icon-box" class="w-8 h-8 rounded-lg flex items-center justify-center text-xs" style="background: ${settings.wifiConnected ? '#C0A062' : '#1A1A1A'}; color: ${settings.wifiConnected ? '#141414' : '#71717A'};">
+        <button id="toggle-wifi" class="qs-tile flex items-center gap-2.5 p-2.5 rounded-xl transition-all cursor-pointer" style="background: ${settings.wifiConnected ? 'var(--dm-accent-muted)' : 'var(--dm-surface-soft)'}; border: 1px solid ${settings.wifiConnected ? 'var(--dm-accent-border)' : 'var(--dm-border)'};">
+          <div id="toggle-wifi-icon-box" class="w-8 h-8 rounded-lg flex items-center justify-center text-xs" style="background: ${settings.wifiConnected ? 'var(--dm-accent)' : 'var(--dm-surface)'}; color: ${settings.wifiConnected ? 'var(--dm-accent-contrast)' : 'var(--dm-text-muted)'};">
             <i id="toggle-wifi-icon" class="fas ${settings.wifiConnected ? 'fa-wifi' : 'fa-wifi-slash'}"></i>
           </div>
           <div class="text-left">
-            <div class="text-xs font-semibold leading-tight text-white">Wi-Fi</div>
-            <div id="toggle-wifi-sub" class="text-[10px]" style="color: #9A9AA2;">${settings.wifiConnected ? (navigator.onLine ? 'Connected' : 'Offline') : 'Disabled'}</div>
+            <div class="text-xs font-semibold leading-tight" style="color: var(--dm-text);">Wi-Fi</div>
+            <div id="toggle-wifi-sub" class="text-[10px]" style="color: var(--dm-text-secondary);">${settings.wifiConnected ? (navigator.onLine ? 'Connected' : 'Offline') : 'Disabled'}</div>
           </div>
         </button>
 
-        <button id="toggle-bt" class="qs-tile flex items-center gap-2.5 p-2.5 rounded-xl transition-all cursor-pointer" style="background: ${settings.bluetoothConnected ? '#282621' : '#262626'}; border: 1px solid ${settings.bluetoothConnected ? 'rgba(192,160,98,0.34)' : 'rgba(255,255,255,0.08)'};">
-          <div id="toggle-bt-icon-box" class="w-8 h-8 rounded-lg flex items-center justify-center text-xs" style="background: ${settings.bluetoothConnected ? '#C0A062' : '#1A1A1A'}; color: ${settings.bluetoothConnected ? '#141414' : '#71717A'};">
+        <button id="toggle-bt" class="qs-tile flex items-center gap-2.5 p-2.5 rounded-xl transition-all cursor-pointer" style="background: ${settings.bluetoothConnected ? 'var(--dm-accent-muted)' : 'var(--dm-surface-soft)'}; border: 1px solid ${settings.bluetoothConnected ? 'var(--dm-accent-border)' : 'var(--dm-border)'};">
+          <div id="toggle-bt-icon-box" class="w-8 h-8 rounded-lg flex items-center justify-center text-xs" style="background: ${settings.bluetoothConnected ? 'var(--dm-accent)' : 'var(--dm-surface)'}; color: ${settings.bluetoothConnected ? 'var(--dm-accent-contrast)' : 'var(--dm-text-muted)'};">
             <i class="fab fa-bluetooth-b"></i>
           </div>
           <div class="text-left">
-            <div class="text-xs font-semibold leading-tight text-white">Bluetooth</div>
-            <div id="toggle-bt-sub" class="text-[10px]" style="color: #9A9AA2;">${settings.bluetoothConnected ? 'On' : 'Off'}</div>
+            <div class="text-xs font-semibold leading-tight" style="color: var(--dm-text);">Bluetooth</div>
+            <div id="toggle-bt-sub" class="text-[10px]" style="color: var(--dm-text-secondary);">${settings.bluetoothConnected ? 'On' : 'Off'}</div>
           </div>
         </button>
 
-        <button id="toggle-night" class="qs-tile flex items-center gap-2.5 p-2.5 rounded-xl transition-all cursor-pointer" style="background: ${settings.nightLight ? '#282621' : '#262626'}; border: 1px solid ${settings.nightLight ? 'rgba(192,160,98,0.34)' : 'rgba(255,255,255,0.08)'};">
-          <div id="toggle-night-icon-box" class="w-8 h-8 rounded-lg flex items-center justify-center text-xs" style="background: ${settings.nightLight ? '#C0A062' : '#1A1A1A'}; color: ${settings.nightLight ? '#141414' : '#71717A'};">
+        <button id="toggle-night" class="qs-tile flex items-center gap-2.5 p-2.5 rounded-xl transition-all cursor-pointer" style="background: ${settings.nightLight ? 'var(--dm-accent-muted)' : 'var(--dm-surface-soft)'}; border: 1px solid ${settings.nightLight ? 'var(--dm-accent-border)' : 'var(--dm-border)'};">
+          <div id="toggle-night-icon-box" class="w-8 h-8 rounded-lg flex items-center justify-center text-xs" style="background: ${settings.nightLight ? 'var(--dm-accent)' : 'var(--dm-surface)'}; color: ${settings.nightLight ? 'var(--dm-accent-contrast)' : 'var(--dm-text-muted)'};">
             <i class="fas fa-moon"></i>
           </div>
           <div class="text-left">
-            <div class="text-xs font-semibold leading-tight text-white">Night Shift</div>
-            <div id="toggle-night-sub" class="text-[10px]" style="color: #9A9AA2;">${settings.nightLight ? 'Warm' : 'Off'}</div>
+            <div class="text-xs font-semibold leading-tight" style="color: var(--dm-text);">Night Shift</div>
+            <div id="toggle-night-sub" class="text-[10px]" style="color: var(--dm-text-secondary);">${settings.nightLight ? 'Warm' : 'Off'}</div>
           </div>
         </button>
 
-        <button id="lock-screen-btn" class="qs-tile flex items-center gap-2.5 p-2.5 rounded-xl transition-all cursor-pointer" style="background: #262626; border: 1px solid rgba(255,255,255,0.08);">
-          <div class="w-8 h-8 rounded-lg flex items-center justify-center text-xs text-rose-300" style="background: rgba(248,113,113,0.14);">
+        <button id="lock-screen-btn" class="qs-tile flex items-center gap-2.5 p-2.5 rounded-xl transition-all cursor-pointer" style="background: var(--dm-surface-soft); border: 1px solid var(--dm-border);">
+          <div class="w-8 h-8 rounded-lg flex items-center justify-center text-xs" style="background: rgba(248,113,113,0.14); color: var(--dm-danger);">
             <i class="fas fa-lock"></i>
           </div>
           <div class="text-left">
-            <div class="text-xs font-semibold leading-tight text-white">Lock Screen</div>
-            <div class="text-[10px]" style="color: #9A9AA2;">Curfew Shield</div>
+            <div class="text-xs font-semibold leading-tight" style="color: var(--dm-text);">Lock Screen</div>
+            <div class="text-[10px]" style="color: var(--dm-text-secondary);">Curfew Shield</div>
           </div>
         </button>
       </div>
 
       <!-- Audio & Brightness Sliders -->
-      <div class="space-y-2.5 pt-2" style="border-top: 1px solid rgba(255,255,255,0.08);">
-        <div class="p-2.5 rounded-xl space-y-1.5" style="background: #262626; border: 1px solid rgba(255,255,255,0.06);">
-          <div class="flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider px-1" style="color: #9A9AA2;">
+      <div class="space-y-2.5 pt-2" style="border-top: 1px solid var(--dm-border);">
+        <div class="p-2.5 rounded-xl space-y-1.5" style="background: var(--dm-surface-soft); border: 1px solid var(--dm-border);">
+          <div class="flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider px-1" style="color: var(--dm-text-secondary);">
             <span>Sound</span>
-            <span id="qs-volume-label" class="font-mono" style="color: #C0A062;">${settings.volume}%</span>
+            <span id="qs-volume-label" class="font-mono" style="color: var(--dm-accent);">${settings.volume}%</span>
           </div>
           <div class="flex items-center gap-2.5 text-xs px-1">
-            <i class="fas fa-volume-up w-4 text-center" style="color: #C0A062;"></i>
-            <input type="range" id="volume-slider" min="0" max="100" value="${settings.volume}" class="w-full cursor-pointer h-1.5 rounded-lg" style="accent-color: #C0A062;">
+            <i class="fas fa-volume-up w-4 text-center" style="color: var(--dm-accent);"></i>
+            <input type="range" id="volume-slider" min="0" max="100" value="${settings.volume}" class="w-full cursor-pointer h-1.5 rounded-lg" style="accent-color: var(--dm-accent);">
           </div>
         </div>
 
-        <div class="p-2.5 rounded-xl space-y-1.5" style="background: #262626; border: 1px solid rgba(255,255,255,0.06);">
-          <div class="flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider px-1" style="color: #9A9AA2;">
+        <div class="p-2.5 rounded-xl space-y-1.5" style="background: var(--dm-surface-soft); border: 1px solid var(--dm-border);">
+          <div class="flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider px-1" style="color: var(--dm-text-secondary);">
             <span>Display</span>
-            <span id="qs-brightness-label" class="font-mono" style="color: #C0A062;">${settings.brightness}%</span>
+            <span id="qs-brightness-label" class="font-mono" style="color: var(--dm-accent);">${settings.brightness}%</span>
           </div>
           <div class="flex items-center gap-2.5 text-xs px-1">
-            <i class="fas fa-sun w-4 text-center" style="color: #C0A062;"></i>
-            <input type="range" id="brightness-slider" min="20" max="100" value="${settings.brightness}" class="w-full cursor-pointer h-1.5 rounded-lg" style="accent-color: #C0A062;">
+            <i class="fas fa-sun w-4 text-center" style="color: var(--dm-accent);"></i>
+            <input type="range" id="brightness-slider" min="20" max="100" value="${settings.brightness}" class="w-full cursor-pointer h-1.5 rounded-lg" style="accent-color: var(--dm-accent);">
           </div>
         </div>
       </div>
 
       <!-- Power & Session Controls -->
-      <div class="grid grid-cols-3 gap-2 pt-2.5" style="border-top: 1px solid rgba(255,255,255,0.08);">
+      <div class="grid grid-cols-3 gap-2 pt-2.5" style="border-top: 1px solid var(--dm-border);">
         <button id="qs-signout-btn" class="dm-btn-secondary py-2 px-2 flex-col gap-1" title="Sign Out">
-          <i class="fas fa-sign-out-alt text-xs" style="color: #C0A062;"></i>
+          <i class="fas fa-sign-out-alt text-xs" style="color: var(--dm-accent);"></i>
           <span class="text-[10px]">Sign Out</span>
         </button>
         <button id="qs-reboot-btn" class="dm-btn-secondary py-2 px-2 flex-col gap-1" title="Restart OS">
-          <i class="fas fa-redo text-xs text-slate-300"></i>
+          <i class="fas fa-redo text-xs" style="color: var(--dm-text-secondary);"></i>
           <span class="text-[10px]">Restart</span>
         </button>
-        <button id="qs-shutdown-btn" class="dm-btn-secondary py-2 px-2 flex-col gap-1" style="border-color: rgba(248,113,113,0.28); color: #FCA5A5;" title="Shut Down OS">
-          <i class="fas fa-power-off text-xs text-rose-400"></i>
+        <button id="qs-shutdown-btn" class="dm-btn-secondary py-2 px-2 flex-col gap-1" style="border-color: rgba(248,113,113,0.3); color: var(--dm-danger);" title="Shut Down OS">
+          <i class="fas fa-power-off text-xs"></i>
           <span class="text-[10px]">Power Off</span>
         </button>
       </div>

@@ -9,6 +9,7 @@ import re
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 MODULES_IN_ORDER = [
+    "js/os/themeEngine.js",
     "js/os/state.js",
     "js/os/dialogs.js",
     "js/os/restrictionManager.js",

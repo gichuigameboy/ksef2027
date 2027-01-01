@@ -246,7 +246,7 @@ export function createLearningHubApp(options = {}) {
             </button>
             <div class="min-w-0">
               <div class="text-sm font-semibold text-white truncate">${esc(readerView.title)}</div>
-              <div class="text-[11px] truncate" style="color: #9A9AA2;">${esc(readerView.subtitle)}</div>
+              <div class="text-[11px] truncate" style="color: var(--dm-text-secondary);">${esc(readerView.subtitle)}</div>
             </div>
           </div>
 
@@ -256,24 +256,24 @@ export function createLearningHubApp(options = {}) {
             </button>
             ${readerView.bookRef ? `
               <button type="button" id="hub-save-note-btn" class="dm-btn-secondary py-1.5 px-3 text-xs">
-                <i class="fas fa-bookmark text-[11px]" style="color: #C0A062;"></i> Save to Notes
+                <i class="fas fa-bookmark text-[11px]" style="color: var(--dm-accent);"></i> Save to Notes
               </button>
             ` : ''}
           </div>
         </div>
 
         <!-- Reader Body -->
-        <div class="flex-1 overflow-y-auto p-6" style="background: #1A1A1A;">
+        <div class="flex-1 overflow-y-auto p-6" style="background: var(--dm-bg);">
           ${readerView.kind === 'paper' ? `
             <div class="max-w-3xl mx-auto space-y-4">
               <div class="dm-card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                  <div class="text-xs uppercase tracking-wider font-semibold" style="color: #C0A062;">KCSE Practice Set</div>
+                  <div class="text-xs uppercase tracking-wider font-semibold" style="color: var(--dm-accent);">KCSE Practice Set</div>
                   <h2 class="text-base font-semibold text-white mt-0.5">${esc(readerView.title)}</h2>
-                  <p class="text-xs mt-1" style="color: #9A9AA2;">Work through each question independently, then reveal the official marking scheme explanation.</p>
+                  <p class="text-xs mt-1" style="color: var(--dm-text-secondary);">Work through each question independently, then reveal the official marking scheme explanation.</p>
                 </div>
                 <button type="button" id="hub-launch-diag-btn" class="dm-btn-secondary shrink-0">
-                  <i class="fas fa-stethoscope" style="color: #C0A062;"></i> Timed Diagnostic
+                  <i class="fas fa-stethoscope" style="color: var(--dm-accent);"></i> Timed Diagnostic
                 </button>
               </div>
 
@@ -289,20 +289,20 @@ export function createLearningHubApp(options = {}) {
                     <div class="space-y-1.5">
                       ${(q.options || []).map((opt, oi) => `
                         <div class="px-3.5 py-2.5 rounded-xl text-xs border ${isRev && opt.is_correct ? 'border-emerald-500/50 bg-emerald-950/30 text-emerald-200 font-medium' : 'border-white/5 bg-[#1C1C1C] text-slate-300'}">
-                          <span class="font-mono mr-2" style="color: #9A9AA2;">${String.fromCharCode(65 + oi)}.</span>${esc(opt.text)}
+                          <span class="font-mono mr-2" style="color: var(--dm-text-secondary);">${String.fromCharCode(65 + oi)}.</span>${esc(opt.text)}
                         </div>
                       `).join('')}
                     </div>
                     <div class="flex items-center justify-between pt-1">
                       <button type="button" class="hub-reveal-answer-btn dm-btn-secondary py-1.5 px-3 text-xs" data-qid="${esc(q.id)}">
-                        <i class="fas ${isRev ? 'fa-eye-slash' : 'fa-eye'} text-[11px]" style="color: #C0A062;"></i>
+                        <i class="fas ${isRev ? 'fa-eye-slash' : 'fa-eye'} text-[11px]" style="color: var(--dm-accent);"></i>
                         <span>${isRev ? 'Hide Marking Scheme' : 'Reveal Marking Scheme'}</span>
                       </button>
-                      ${q.hint && !isRev ? `<span class="text-[11px]" style="color: #9A9AA2;">Hint: ${esc(q.hint)}</span>` : ''}
+                      ${q.hint && !isRev ? `<span class="text-[11px]" style="color: var(--dm-text-secondary);">Hint: ${esc(q.hint)}</span>` : ''}
                     </div>
                     ${isRev ? `
-                      <div class="p-3.5 rounded-xl text-xs leading-relaxed selectable-text" style="background: #1C1C1C; border-left: 2px solid #C0A062; color: #E4E4E7;">
-                        <div class="text-[10px] font-semibold uppercase tracking-wider mb-1" style="color: #C0A062;">Worked Solution</div>
+                      <div class="p-3.5 rounded-xl text-xs leading-relaxed selectable-text" style="background: #1C1C1C; border-left: 2px solid var(--dm-accent); color: #E4E4E7;">
+                        <div class="text-[10px] font-semibold uppercase tracking-wider mb-1" style="color: var(--dm-accent);">Worked Solution</div>
                         ${esc(q.explanation)}
                       </div>
                     ` : ''}
@@ -353,20 +353,20 @@ export function createLearningHubApp(options = {}) {
       <!-- Top Header -->
       <header class="dm-app-header">
         <div class="flex items-center gap-3">
-          <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style="background: rgba(192,160,98,0.14); border: 1px solid rgba(192,160,98,0.34); color: #C0A062;">
+          <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style="background: var(--dm-accent-muted); border: 1px solid var(--dm-accent-border); color: var(--dm-accent);">
             <i class="fas fa-book-open text-sm"></i>
           </div>
           <div>
             <h1 class="text-sm font-semibold text-white tracking-tight">Learning Hub</h1>
-            <p class="text-[11px]" style="color: #9A9AA2;">Class notes, KLB revision books, KCSE past papers &amp; curated references</p>
+            <p class="text-[11px]" style="color: var(--dm-text-secondary);">Class notes, KLB revision books, KCSE past papers &amp; curated references</p>
           </div>
         </div>
 
         <div class="flex items-center gap-2.5">
           <div class="relative w-56 sm:w-72">
-            <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-[11px]" style="color: #71717A;"></i>
+            <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-[11px]" style="color: var(--dm-text-muted);"></i>
             <input type="text" id="hub-search-input" class="dm-input dm-input-icon pr-8 py-1.5 text-xs" placeholder="Search notes, subjects, books…" value="${esc(searchQuery)}">
-            ${searchQuery ? `<button type="button" id="hub-search-clear" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs" style="color: #9A9AA2;"><i class="fas fa-times-circle"></i></button>` : ''}
+            ${searchQuery ? `<button type="button" id="hub-search-clear" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs" style="color: var(--dm-text-secondary);"><i class="fas fa-times-circle"></i></button>` : ''}
           </div>
           <button type="button" id="hub-new-note-btn" class="dm-btn-primary py-1.5 px-3 text-xs shrink-0">
             <i class="fas fa-plus text-[10px]"></i> New Note
@@ -377,38 +377,38 @@ export function createLearningHubApp(options = {}) {
       <!-- Main Split Layout: Subject Sidebar + Resource Workspace -->
       <div class="flex-1 flex overflow-hidden">
         <!-- Subject Sidebar -->
-        <aside class="w-52 shrink-0 overflow-y-auto p-3 space-y-1" style="background: #161616; border-right: 1px solid rgba(255,255,255,0.08);">
-          <div class="px-2.5 pb-1.5 text-[10px] font-semibold uppercase tracking-wider" style="color: #71717A;">Subjects</div>
+        <aside class="w-52 shrink-0 overflow-y-auto p-3 space-y-1" style="background: var(--dm-bg-deep); border-right: 1px solid var(--dm-border);">
+          <div class="px-2.5 pb-1.5 text-[10px] font-semibold uppercase tracking-wider" style="color: var(--dm-text-muted);">Subjects</div>
           ${SUBJECT_LIST.map((subj) => {
             const count = subj.id === 'All'
               ? baseList.length
               : baseList.filter((i) => i.subject === subj.id).length;
             const isActive = activeSubject === subj.id;
             return `
-              <button type="button" class="hub-subject-btn w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-xs transition-colors cursor-pointer ${isActive ? 'text-white font-medium' : 'text-slate-400 hover:text-white hover:bg-white/5'}" style="${isActive ? 'background: #2B2B2B; border: 1px solid rgba(192,160,98,0.32);' : 'border: 1px solid transparent;'}" data-subject="${esc(subj.id)}">
+              <button type="button" class="hub-subject-btn w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-xs transition-colors cursor-pointer ${isActive ? 'text-white font-medium' : 'text-slate-400 hover:text-white hover:bg-white/5'}" style="${isActive ? 'background: var(--dm-surface); border: 1px solid var(--dm-accent-border);' : 'border: 1px solid transparent;'}" data-subject="${esc(subj.id)}">
                 <span class="flex items-center gap-2.5 truncate">
-                  <i class="fas ${subj.icon} w-3.5 text-center text-[11px]" style="color: ${isActive ? '#C0A062' : '#71717A'};"></i>
+                  <i class="fas ${subj.icon} w-3.5 text-center text-[11px]" style="color: ${isActive ? 'var(--dm-accent)' : 'var(--dm-text-muted)'};"></i>
                   <span class="truncate">${esc(subj.label)}</span>
                 </span>
-                <span class="text-[10px] font-mono" style="color: ${isActive ? '#C0A062' : '#71717A'};">${count}</span>
+                <span class="text-[10px] font-mono" style="color: ${isActive ? 'var(--dm-accent)' : 'var(--dm-text-muted)'};">${count}</span>
               </button>
             `;
           }).join('')}
         </aside>
 
         <!-- Content Area -->
-        <main class="flex-1 flex flex-col overflow-hidden" style="background: #1A1A1A;">
+        <main class="flex-1 flex flex-col overflow-hidden" style="background: var(--dm-bg);">
           <!-- Category Tabs -->
-          <div class="px-6 py-3 flex items-center justify-between gap-3 flex-wrap shrink-0" style="border-bottom: 1px solid rgba(255,255,255,0.06);">
+          <div class="px-6 py-3 flex items-center justify-between gap-3 flex-wrap shrink-0" style="border-bottom: 1px solid var(--dm-border);">
             <div class="flex items-center gap-1.5 overflow-x-auto">
               ${categories.map((c) => `
                 <button type="button" class="hub-cat-btn dm-tab-btn shrink-0 ${activeCategory === c.id ? 'active' : ''}" data-cat="${c.id}">
                   <span>${c.label}</span>
-                  <span class="text-[10px] font-mono" style="color: ${activeCategory === c.id ? '#C0A062' : '#71717A'};">${c.count}</span>
+                  <span class="text-[10px] font-mono" style="color: ${activeCategory === c.id ? 'var(--dm-accent)' : 'var(--dm-text-muted)'};">${c.count}</span>
                 </button>
               `).join('')}
             </div>
-            <div class="text-[11px]" style="color: #9A9AA2;">
+            <div class="text-[11px]" style="color: var(--dm-text-secondary);">
               Showing <span class="text-white font-medium">${filtered.length}</span> resource${filtered.length === 1 ? '' : 's'}
             </div>
           </div>
@@ -417,9 +417,9 @@ export function createLearningHubApp(options = {}) {
           <div class="flex-1 overflow-y-auto p-6">
             ${filtered.length === 0 ? `
               <div class="dm-empty-state max-w-md mx-auto mt-8 space-y-3">
-                <i class="fas fa-book-open text-2xl" style="color: #71717A;"></i>
+                <i class="fas fa-book-open text-2xl" style="color: var(--dm-text-muted);"></i>
                 <div class="text-sm font-semibold text-white">No learning materials found</div>
-                <p class="text-xs leading-relaxed" style="color: #9A9AA2;">
+                <p class="text-xs leading-relaxed" style="color: var(--dm-text-secondary);">
                   Try clearing your search or switching subjects to explore all notes, coursebooks, and past papers.
                 </p>
                 <button type="button" id="hub-reset-filters-btn" class="dm-btn-secondary mt-2">
@@ -444,14 +444,14 @@ export function createLearningHubApp(options = {}) {
                           <span class="dm-pill dm-pill-gold text-[10px]">
                             <i class="fas ${typeIcon} text-[9px]"></i> ${typeLabel}
                           </span>
-                          <span class="text-[10px] font-medium" style="color: #9A9AA2;">${esc(item.subject)}</span>
+                          <span class="text-[10px] font-medium" style="color: var(--dm-text-secondary);">${esc(item.subject)}</span>
                         </div>
                         <h3 class="text-sm font-semibold text-white leading-snug">${esc(item.title)}</h3>
-                        <p class="text-xs leading-relaxed line-clamp-2" style="color: #9A9AA2;">${esc(item.summary)}</p>
+                        <p class="text-xs leading-relaxed line-clamp-2" style="color: var(--dm-text-secondary);">${esc(item.summary)}</p>
                       </div>
-                      <div class="flex items-center justify-between pt-2 text-[11px]" style="border-top: 1px solid rgba(255,255,255,0.06); color: #71717A;">
+                      <div class="flex items-center justify-between pt-2 text-[11px]" style="border-top: 1px solid var(--dm-border); color: var(--dm-text-muted);">
                         <span class="truncate">${esc(item.meta)}</span>
-                        <span class="font-medium shrink-0 ml-2" style="color: #C0A062;">Open <i class="fas fa-arrow-right text-[9px] ml-0.5"></i></span>
+                        <span class="font-medium shrink-0 ml-2" style="color: var(--dm-accent);">Open <i class="fas fa-arrow-right text-[9px] ml-0.5"></i></span>
                       </div>
                     </article>
                   `;

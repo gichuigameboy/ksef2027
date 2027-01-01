@@ -132,7 +132,7 @@ function renderHomeMarkup({ compact = false } = {}) {
   return `
     <div class="${compact ? 'dm-home-surface' : 'p-6 md:p-8 max-w-6xl mx-auto w-full space-y-6'}">
       <!-- Top Greeting & Clock Row -->
-      <div class="dm-card p-5 flex flex-col md:flex-row md:items-center justify-between gap-4" style="background: rgba(31, 31, 31, 0.94);">
+      <div class="dm-card p-5 flex flex-col md:flex-row md:items-center justify-between gap-4" style="background: var(--dm-card-translucent);">
         <div class="space-y-1">
           <div class="flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.14em]" style="color: var(--dm-accent);">
             <span>Dawamu School</span>
@@ -176,7 +176,7 @@ function renderHomeMarkup({ compact = false } = {}) {
         <!-- Left Column (7 cols): Today's Schedule + Upcoming Assignments -->
         <div class="lg:col-span-7 space-y-4">
           <!-- Today's Lesson Schedule -->
-          <div class="dm-card p-5 space-y-3.5" style="background: rgba(31, 31, 31, 0.94);">
+          <div class="dm-card p-5 space-y-3.5" style="background: var(--dm-card-translucent);">
             <div class="flex items-center justify-between">
               <div class="flex items-center gap-2">
                 <i class="fas fa-clock text-xs" style="color: var(--dm-accent);"></i>
@@ -201,7 +201,7 @@ function renderHomeMarkup({ compact = false } = {}) {
                   const isNext = !isCurrent && isToday && startM > nowMins &&
                     dayLessons.find((l) => parseMinutes(l.startTime) > nowMins)?.id === lesson.id;
                   return `
-                    <div class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl border ${isCurrent ? 'border-[#C0A062]/40 bg-[#2A2721]' : 'border-white/5 bg-[#242424]'}">
+                    <div class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl" style="background: ${isCurrent ? 'var(--dm-accent-muted)' : 'var(--dm-surface-soft)'}; border: 1px solid ${isCurrent ? 'var(--dm-accent-border)' : 'var(--dm-border)'};">
                       <div class="flex items-center gap-3 min-w-0">
                         <span class="text-[11px] font-mono shrink-0" style="color: ${isCurrent ? 'var(--dm-accent)' : 'var(--dm-text-secondary)'};">
                           ${esc(lesson.startTime)} – ${esc(lesson.endTime)}
@@ -224,7 +224,7 @@ function renderHomeMarkup({ compact = false } = {}) {
           </div>
 
           <!-- Upcoming Assignments -->
-          <div class="dm-card p-5 space-y-3.5" style="background: rgba(31, 31, 31, 0.94);">
+          <div class="dm-card p-5 space-y-3.5" style="background: var(--dm-card-translucent);">
             <div class="flex items-center justify-between">
               <div class="flex items-center gap-2">
                 <i class="fas fa-list-check text-xs" style="color: var(--dm-accent);"></i>
@@ -245,9 +245,9 @@ function renderHomeMarkup({ compact = false } = {}) {
                 ${upcomingAssignments.map((asg) => {
                   const badge = getDueBadge(asg.dueDate);
                   return `
-                    <div class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-[#242424] border border-white/5 hover:border-white/10 transition-colors">
+                    <div class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl transition-colors" style="background: var(--dm-surface-soft); border: 1px solid var(--dm-border);">
                       <div class="flex items-center gap-3 min-w-0">
-                        <input type="checkbox" class="dm-home-asg-chk w-4 h-4 rounded cursor-pointer shrink-0" style="accent-color: #C0A062;" data-asg-id="${esc(asg.id)}" title="Mark completed">
+                        <input type="checkbox" class="dm-home-asg-chk w-4 h-4 rounded cursor-pointer shrink-0" style="accent-color: var(--dm-accent);" data-asg-id="${esc(asg.id)}" title="Mark completed">
                         <div class="min-w-0">
                           <div class="text-xs font-medium text-white truncate">${esc(asg.title)}</div>
                           <div class="text-[11px] truncate" style="color: var(--dm-text-muted);">${esc(asg.subject)}</div>
@@ -265,7 +265,7 @@ function renderHomeMarkup({ compact = false } = {}) {
         <!-- Right Column (5 cols): Academic Progress + School Announcements -->
         <div class="lg:col-span-5 space-y-4">
           <!-- Small Academic Progress Overview -->
-          <div class="dm-card p-5 space-y-4" style="background: rgba(31, 31, 31, 0.94);">
+          <div class="dm-card p-5 space-y-4" style="background: var(--dm-card-translucent);">
             <div class="flex items-center justify-between">
               <div class="flex items-center gap-2">
                 <i class="fas fa-chart-simple text-xs" style="color: var(--dm-accent);"></i>
@@ -278,19 +278,19 @@ function renderHomeMarkup({ compact = false } = {}) {
 
             <div class="space-y-3">
               <!-- Coursework completion -->
-              <div class="p-3.5 rounded-xl bg-[#242424] border border-white/5 space-y-2">
+              <div class="p-3.5 rounded-xl space-y-2" style="background: var(--dm-surface-soft); border: 1px solid var(--dm-border);">
                 <div class="flex items-center justify-between text-xs">
                   <span style="color: var(--dm-text-secondary);">Assignments completed</span>
                   <span class="font-semibold text-white font-mono">${progress.doneAsg}/${progress.totalAsg} (${progress.asgPct}%)</span>
                 </div>
-                <div class="w-full h-1.5 rounded-full overflow-hidden" style="background: #1A1A1A;">
+                <div class="w-full h-1.5 rounded-full overflow-hidden" style="background: var(--dm-bg-deep);">
                   <div class="h-full rounded-full transition-all duration-300" style="width: ${progress.asgPct}%; background: var(--dm-accent);"></div>
                 </div>
               </div>
 
               <!-- Mastery snapshot -->
               <div class="grid grid-cols-2 gap-2.5">
-                <div class="p-3.5 rounded-xl bg-[#242424] border border-white/5">
+                <div class="p-3.5 rounded-xl" style="background: var(--dm-surface-soft); border: 1px solid var(--dm-border);">
                   <div class="text-[11px]" style="color: var(--dm-text-muted);">Diagnostic Mastery</div>
                   <div class="text-lg font-semibold text-white mt-0.5 font-mono">
                     ${progress.avgMastery !== null ? `${progress.avgMastery}%` : '—'}
@@ -299,7 +299,7 @@ function renderHomeMarkup({ compact = false } = {}) {
                     ${progress.attemptsCount > 0 ? `${progress.assessedTopics} topic${progress.assessedTopics === 1 ? '' : 's'} assessed` : 'No quiz taken yet'}
                   </div>
                 </div>
-                <div class="p-3.5 rounded-xl bg-[#242424] border border-white/5">
+                <div class="p-3.5 rounded-xl" style="background: var(--dm-surface-soft); border: 1px solid var(--dm-border);">
                   <div class="text-[11px]" style="color: var(--dm-text-muted);">Study Notes</div>
                   <div class="text-lg font-semibold text-white mt-0.5 font-mono">
                     ${(state.documents || []).length + (stateStore.getFolderFiles ? stateStore.getFolderFiles('documents').length : 0)}
@@ -311,7 +311,7 @@ function renderHomeMarkup({ compact = false } = {}) {
           </div>
 
           <!-- Important School Announcements -->
-          <div class="dm-card p-5 space-y-3.5" style="background: rgba(31, 31, 31, 0.94);">
+          <div class="dm-card p-5 space-y-3.5" style="background: var(--dm-card-translucent);">
             <div class="flex items-center justify-between">
               <div class="flex items-center gap-2">
                 <i class="fas fa-bullhorn text-xs" style="color: var(--dm-accent);"></i>
@@ -325,7 +325,7 @@ function renderHomeMarkup({ compact = false } = {}) {
             ` : `
               <div class="space-y-2.5">
                 ${announcements.map((ann) => `
-                  <div class="p-3.5 rounded-xl bg-[#242424] border border-white/5 space-y-1">
+                  <div class="p-3.5 rounded-xl space-y-1" style="background: var(--dm-surface-soft); border: 1px solid var(--dm-border);">
                     <div class="flex items-center justify-between gap-2">
                       <span class="text-xs font-semibold text-white">${esc(ann.title)}</span>
                       <span class="text-[10px] shrink-0" style="color: var(--dm-text-muted);">${esc(ann.dateLabel || '')}</span>

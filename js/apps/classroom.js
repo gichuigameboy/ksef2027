@@ -91,31 +91,31 @@ export function createClassroomApp(options = {}) {
       <!-- Header -->
       <header class="dm-app-header">
         <div class="flex items-center gap-3">
-          <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style="background: rgba(192,160,98,0.14); border: 1px solid rgba(192,160,98,0.34); color: #C0A062;">
+          <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style="background: var(--dm-accent-muted); border: 1px solid var(--dm-accent-border); color: var(--dm-accent);">
             <i class="fas fa-calendar-check text-sm"></i>
           </div>
           <div>
             <h1 class="text-sm font-semibold text-white tracking-tight">Assignments &amp; Schedule</h1>
-            <p class="text-[11px]" style="color: #9A9AA2;">Coursework deadlines, daily lesson timetable &amp; school calendar</p>
+            <p class="text-[11px]" style="color: var(--dm-text-secondary);">Coursework deadlines, daily lesson timetable &amp; school calendar</p>
           </div>
         </div>
 
         <!-- Primary View Switcher -->
-        <div class="flex items-center gap-1.5 p-1 rounded-xl" style="background: #232323; border: 1px solid rgba(255,255,255,0.08);">
+        <div class="flex items-center gap-1.5 p-1 rounded-xl" style="background: var(--dm-card-bg); border: 1px solid var(--dm-border);">
           <button type="button" class="asg-view-tab dm-tab-btn py-1.5 px-3 ${activeView === 'assignments' ? 'active' : ''}" data-view="assignments">
-            <i class="fas fa-list-check text-[11px]" style="color: ${activeView === 'assignments' ? '#C0A062' : '#71717A'};"></i>
+            <i class="fas fa-list-check text-[11px]" style="color: ${activeView === 'assignments' ? 'var(--dm-accent)' : 'var(--dm-text-muted)'};"></i>
             <span>Assignments</span>
-            <span class="text-[10px] font-mono" style="color: ${activeView === 'assignments' ? '#C0A062' : '#71717A'};">${pendingCount}</span>
+            <span class="text-[10px] font-mono" style="color: ${activeView === 'assignments' ? 'var(--dm-accent)' : 'var(--dm-text-muted)'};">${pendingCount}</span>
           </button>
           <button type="button" class="asg-view-tab dm-tab-btn py-1.5 px-3 ${activeView === 'schedule' ? 'active' : ''}" data-view="schedule">
-            <i class="fas fa-calendar-days text-[11px]" style="color: ${activeView === 'schedule' ? '#C0A062' : '#71717A'};"></i>
+            <i class="fas fa-calendar-days text-[11px]" style="color: ${activeView === 'schedule' ? 'var(--dm-accent)' : 'var(--dm-text-muted)'};"></i>
             <span>Schedule &amp; Events</span>
           </button>
         </div>
       </header>
 
       <!-- Workspace Body -->
-      <div class="flex-1 overflow-y-auto p-6" style="background: #1A1A1A;">
+      <div class="flex-1 overflow-y-auto p-6" style="background: var(--dm-bg);">
         ${activeView === 'assignments'
           ? renderAssignmentsView(assignments, { total, completedCount, pendingCount, urgentCount, percent })
           : renderScheduleView(schedule, events)}
@@ -154,25 +154,25 @@ export function createClassroomApp(options = {}) {
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div class="dm-card p-4 flex items-center justify-between">
             <div>
-              <div class="text-[11px]" style="color: #9A9AA2;">Pending Tasks</div>
+              <div class="text-[11px]" style="color: var(--dm-text-secondary);">Pending Tasks</div>
               <div class="text-xl font-semibold text-white font-mono mt-0.5">${stats.pendingCount}</div>
             </div>
             <span class="dm-pill">${stats.total} total</span>
           </div>
           <div class="dm-card p-4 flex items-center justify-between">
             <div>
-              <div class="text-[11px]" style="color: #9A9AA2;">Approaching Deadlines</div>
+              <div class="text-[11px]" style="color: var(--dm-text-secondary);">Approaching Deadlines</div>
               <div class="text-xl font-semibold font-mono mt-0.5" style="color: ${stats.urgentCount > 0 ? '#E5A93C' : '#FFFFFF'};">${stats.urgentCount}</div>
             </div>
             <span class="${stats.urgentCount > 0 ? 'dm-pill dm-pill-warn' : 'dm-pill'}">Within 3 days</span>
           </div>
           <div class="dm-card p-4 space-y-2">
             <div class="flex items-center justify-between text-[11px]">
-              <span style="color: #9A9AA2;">Completion</span>
+              <span style="color: var(--dm-text-secondary);">Completion</span>
               <span class="font-mono text-white font-semibold">${stats.percent}%</span>
             </div>
-            <div class="w-full h-1.5 rounded-full overflow-hidden" style="background: #1A1A1A;">
-              <div class="h-full rounded-full transition-all duration-300" style="width: ${stats.percent}%; background: #C0A062;"></div>
+            <div class="w-full h-1.5 rounded-full overflow-hidden" style="background: var(--dm-bg);">
+              <div class="h-full rounded-full transition-all duration-300" style="width: ${stats.percent}%; background: var(--dm-accent);"></div>
             </div>
           </div>
         </div>
@@ -181,9 +181,9 @@ export function createClassroomApp(options = {}) {
         <div class="dm-card p-3.5 space-y-3">
           <div class="flex items-center justify-between flex-wrap gap-2.5 text-xs">
             <div class="relative flex-1 min-w-[200px] max-w-xs">
-              <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-[11px]" style="color: #71717A;"></i>
+              <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-[11px]" style="color: var(--dm-text-muted);"></i>
               <input type="text" id="asg-search" class="dm-input dm-input-icon pr-8 py-1.5 text-xs" placeholder="Search assignments…" value="${esc(searchQuery)}">
-              ${searchQuery ? `<button type="button" id="clear-search-btn" class="absolute right-2.5 top-1/2 -translate-y-1/2" style="color: #9A9AA2;"><i class="fas fa-times-circle"></i></button>` : ''}
+              ${searchQuery ? `<button type="button" id="clear-search-btn" class="absolute right-2.5 top-1/2 -translate-y-1/2" style="color: var(--dm-text-secondary);"><i class="fas fa-times-circle"></i></button>` : ''}
             </div>
 
             <div class="flex items-center flex-wrap gap-2">
@@ -224,28 +224,28 @@ export function createClassroomApp(options = {}) {
         </div>
 
         <!-- Add Assignment Form -->
-        <div id="asg-form-container" class="${isAsgFormOpen ? '' : 'hidden'} dm-card p-5 space-y-4" style="border-color: rgba(192,160,98,0.34);">
-          <div class="flex items-center justify-between pb-2" style="border-bottom: 1px solid rgba(255,255,255,0.08);">
+        <div id="asg-form-container" class="${isAsgFormOpen ? '' : 'hidden'} dm-card p-5 space-y-4" style="border-color: var(--dm-accent-border);">
+          <div class="flex items-center justify-between pb-2" style="border-bottom: 1px solid var(--dm-border);">
             <h3 class="text-sm font-semibold text-white">New Assignment</h3>
             <button type="button" id="close-form-btn" class="dm-btn-ghost p-1"><i class="fas fa-times"></i></button>
           </div>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-xs">
             <div>
-              <label class="block mb-1 font-medium" style="color: #A1A1AA;">Title <span style="color: #F87171;">*</span></label>
+              <label class="block mb-1 font-medium" style="color: var(--dm-text-secondary);">Title <span style="color: #F87171;">*</span></label>
               <input type="text" id="new-asg-title" class="dm-input text-xs" placeholder="e.g. Form 4 Calculus Problem Set">
             </div>
             <div>
-              <label class="block mb-1 font-medium" style="color: #A1A1AA;">Subject</label>
+              <label class="block mb-1 font-medium" style="color: var(--dm-text-secondary);">Subject</label>
               <select id="new-asg-subject" class="dm-input text-xs">
                 ${KENYAN_SUBJECTS.map((sub) => `<option value="${esc(sub)}">${esc(sub)}</option>`).join('')}
               </select>
             </div>
             <div>
-              <label class="block mb-1 font-medium" style="color: #A1A1AA;">Due Date</label>
+              <label class="block mb-1 font-medium" style="color: var(--dm-text-secondary);">Due Date</label>
               <input type="date" id="new-asg-date" class="dm-input text-xs" value="${new Date(Date.now() + 86400000).toISOString().split('T')[0]}">
             </div>
             <div>
-              <label class="block mb-1 font-medium" style="color: #A1A1AA;">Priority</label>
+              <label class="block mb-1 font-medium" style="color: var(--dm-text-secondary);">Priority</label>
               <select id="new-asg-priority" class="dm-input text-xs">
                 <option value="low">Low</option>
                 <option value="medium" selected>Medium</option>
@@ -254,7 +254,7 @@ export function createClassroomApp(options = {}) {
             </div>
           </div>
           <div class="text-xs">
-            <label class="block mb-1 font-medium" style="color: #A1A1AA;">Description / Instructions</label>
+            <label class="block mb-1 font-medium" style="color: var(--dm-text-secondary);">Description / Instructions</label>
             <textarea id="new-asg-notes" rows="2" class="dm-input text-xs resize-none" placeholder="Key exercises, page references, or submission notes…"></textarea>
           </div>
           <div class="flex justify-end gap-2">
@@ -267,16 +267,16 @@ export function createClassroomApp(options = {}) {
         <div class="space-y-2.5">
           ${filtered.length === 0 ? `
             <div class="dm-empty-state space-y-2">
-              <i class="fas fa-clipboard-check text-2xl" style="color: #71717A;"></i>
+              <i class="fas fa-clipboard-check text-2xl" style="color: var(--dm-text-muted);"></i>
               <div class="text-sm font-semibold text-white">No assignments match your filters</div>
-              <p class="text-xs" style="color: #9A9AA2;">Add a new assignment or reset your search filters.</p>
+              <p class="text-xs" style="color: var(--dm-text-secondary);">Add a new assignment or reset your search filters.</p>
             </div>
           ` : filtered.map((asg) => {
             const dl = getDeadlineMeta(asg.dueDate, asg.completed);
             return `
               <div class="asg-card dm-card p-4 flex items-start justify-between gap-4" style="${dl.urgent && !asg.completed ? 'border-color: rgba(229,169,60,0.34);' : ''} ${asg.completed ? 'opacity: 0.72;' : ''}">
                 <div class="flex items-start gap-3.5 flex-1 min-w-0">
-                  <input type="checkbox" class="asg-chk w-4 h-4 mt-1 cursor-pointer rounded shrink-0" style="accent-color: #C0A062;" data-id="${esc(asg.id)}" ${asg.completed ? 'checked' : ''} title="Toggle completion">
+                  <input type="checkbox" class="asg-chk w-4 h-4 mt-1 cursor-pointer rounded shrink-0" style="accent-color: var(--dm-accent);" data-id="${esc(asg.id)}" ${asg.completed ? 'checked' : ''} title="Toggle completion">
                   <div class="flex-1 min-w-0 space-y-1.5">
                     <div class="flex items-center flex-wrap gap-2">
                       <span class="text-sm font-semibold ${asg.completed ? 'line-through text-slate-400' : 'text-white'}">${esc(asg.title)}</span>
@@ -284,8 +284,8 @@ export function createClassroomApp(options = {}) {
                       <span class="${dl.pill} text-[10px]">${dl.text}</span>
                       ${asg.priority === 'high' && !asg.completed ? `<span class="dm-pill dm-pill-danger text-[10px]">High Priority</span>` : ''}
                     </div>
-                    ${asg.notes ? `<p class="text-xs leading-relaxed" style="color: #A1A1AA;">${esc(asg.notes)}</p>` : ''}
-                    <div class="flex items-center flex-wrap gap-4 text-[11px]" style="color: #71717A;">
+                    ${asg.notes ? `<p class="text-xs leading-relaxed" style="color: var(--dm-text-secondary);">${esc(asg.notes)}</p>` : ''}
+                    <div class="flex items-center flex-wrap gap-4 text-[11px]" style="color: var(--dm-text-muted);">
                       <span><i class="far fa-calendar mr-1"></i>Due ${esc(asg.dueDate || 'Unscheduled')}</span>
                       <span>Status: <strong style="color: ${asg.completed ? '#6EE7B7' : '#E4E4E7'};">${asg.completed ? 'Completed' : 'In Progress'}</strong></span>
                     </div>
@@ -325,19 +325,19 @@ export function createClassroomApp(options = {}) {
                 return `
                   <button type="button" class="sch-day-btn dm-tab-btn py-1.5 px-3 text-xs shrink-0 ${isSelected ? 'active' : ''}" data-day="${day}">
                     <span>${day.slice(0, 3)}</span>
-                    ${isToday ? `<span class="w-1.5 h-1.5 rounded-full" style="background: #C0A062;"></span>` : ''}
+                    ${isToday ? `<span class="w-1.5 h-1.5 rounded-full" style="background: var(--dm-accent);"></span>` : ''}
                   </button>
                 `;
               }).join('')}
             </div>
 
             <button type="button" id="toggle-lesson-form-btn" class="dm-btn-secondary py-1.5 px-3 text-xs">
-              <i class="fas fa-plus text-[10px]" style="color: #C0A062;"></i> Add Lesson
+              <i class="fas fa-plus text-[10px]" style="color: var(--dm-accent);"></i> Add Lesson
             </button>
           </div>
 
           <!-- Add Lesson Form -->
-          <div id="lesson-form-panel" class="${isLessonFormOpen ? '' : 'hidden'} dm-card p-4 space-y-3" style="border-color: rgba(192,160,98,0.34);">
+          <div id="lesson-form-panel" class="${isLessonFormOpen ? '' : 'hidden'} dm-card p-4 space-y-3" style="border-color: var(--dm-accent-border);">
             <div class="text-xs font-semibold text-white">Add Lesson to ${esc(selectedDay)}</div>
             <div class="grid grid-cols-2 gap-2.5 text-xs">
               <select id="new-lesson-subject" class="dm-input text-xs">
@@ -359,18 +359,18 @@ export function createClassroomApp(options = {}) {
           <div class="space-y-2.5">
             ${dayLessons.length === 0 ? `
               <div class="dm-empty-state space-y-2">
-                <i class="fas fa-calendar-day text-2xl" style="color: #71717A;"></i>
+                <i class="fas fa-calendar-day text-2xl" style="color: var(--dm-text-muted);"></i>
                 <div class="text-sm font-semibold text-white">No lessons scheduled for ${esc(selectedDay)}</div>
-                <p class="text-xs" style="color: #9A9AA2;">Click "Add Lesson" to customize your timetable.</p>
+                <p class="text-xs" style="color: var(--dm-text-secondary);">Click "Add Lesson" to customize your timetable.</p>
               </div>
             ` : dayLessons.map((lesson) => {
               const startM = parseMinutes(lesson.startTime);
               const endM = parseMinutes(lesson.endTime);
               const isNow = selectedDay === todayDay && nowMins >= startM && nowMins <= endM;
               return `
-                <div class="dm-card p-4 flex items-center justify-between gap-3" style="${isNow ? 'border-color: rgba(192,160,98,0.45); background: #292620;' : ''}">
+                <div class="dm-card p-4 flex items-center justify-between gap-3" style="${isNow ? 'border-color: var(--dm-accent-border); background: var(--dm-accent-muted);' : ''}">
                   <div class="flex items-center gap-4 min-w-0">
-                    <div class="text-xs font-mono shrink-0 w-24" style="color: ${isNow ? '#C0A062' : '#A1A1AA'};">
+                    <div class="text-xs font-mono shrink-0 w-24" style="color: ${isNow ? 'var(--dm-accent)' : 'var(--dm-text-secondary)'};">
                       ${esc(lesson.startTime)} – ${esc(lesson.endTime)}
                     </div>
                     <div class="min-w-0">
@@ -378,7 +378,7 @@ export function createClassroomApp(options = {}) {
                         <span class="text-sm font-semibold text-white truncate">${esc(lesson.subject)}</span>
                         ${isNow ? `<span class="dm-pill dm-pill-gold text-[10px]">In Session</span>` : ''}
                       </div>
-                      <div class="text-xs mt-0.5 truncate" style="color: #9A9AA2;">
+                      <div class="text-xs mt-0.5 truncate" style="color: var(--dm-text-secondary);">
                         ${esc(lesson.room || 'Classroom')}${lesson.teacher ? ` &middot; ${esc(lesson.teacher)}` : ''}
                       </div>
                     </div>
@@ -396,15 +396,15 @@ export function createClassroomApp(options = {}) {
         <div class="lg:col-span-5 space-y-4">
           <div class="flex items-center justify-between">
             <h2 class="text-sm font-semibold text-white flex items-center gap-2">
-              <i class="fas fa-star text-xs" style="color: #C0A062;"></i> School Events
+              <i class="fas fa-star text-xs" style="color: var(--dm-accent);"></i> School Events
             </h2>
             <button type="button" id="toggle-event-form-btn" class="dm-btn-secondary py-1.5 px-3 text-xs">
-              <i class="fas fa-plus text-[10px]" style="color: #C0A062;"></i> Add Event
+              <i class="fas fa-plus text-[10px]" style="color: var(--dm-accent);"></i> Add Event
             </button>
           </div>
 
           <!-- Add Event Form -->
-          <div id="event-form-panel" class="${isEventFormOpen ? '' : 'hidden'} dm-card p-4 space-y-3" style="border-color: rgba(192,160,98,0.34);">
+          <div id="event-form-panel" class="${isEventFormOpen ? '' : 'hidden'} dm-card p-4 space-y-3" style="border-color: var(--dm-accent-border);">
             <div class="text-xs font-semibold text-white">Add School Event</div>
             <div class="space-y-2.5 text-xs">
               <input type="text" id="new-evt-title" class="dm-input text-xs" placeholder="Event title (e.g. Biology Practical Exam)">
@@ -444,11 +444,11 @@ export function createClassroomApp(options = {}) {
                       <i class="fas fa-times text-xs"></i>
                     </button>
                   </div>
-                  <div class="flex items-center justify-between text-[11px] pt-1" style="color: #9A9AA2;">
+                  <div class="flex items-center justify-between text-[11px] pt-1" style="color: var(--dm-text-secondary);">
                     <span><i class="far fa-calendar mr-1"></i>${esc(evt.date)} &middot; ${esc(evt.time || '')}</span>
                     <span class="${dl.pill} text-[10px]">${dl.text}</span>
                   </div>
-                  ${evt.location ? `<div class="text-[11px]" style="color: #71717A;"><i class="fas fa-location-dot mr-1"></i>${esc(evt.location)}</div>` : ''}
+                  ${evt.location ? `<div class="text-[11px]" style="color: var(--dm-text-muted);"><i class="fas fa-location-dot mr-1"></i>${esc(evt.location)}</div>` : ''}
                 </div>
               `;
             }).join('')}

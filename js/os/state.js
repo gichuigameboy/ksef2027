@@ -8,6 +8,8 @@
  * - Isolated persistent storage for student assignments, documents, and study metrics.
  */
 
+import { themeEngine, DEFAULT_THEME_CONFIG, getThemePreset } from './themeEngine.js';
+
 const GLOBAL_POLICY_KEY = 'dawamu_os_policy_v2';
 const STUDENT_STORAGE_PREFIX = 'dawamu_student_state_';
 const STUDENT_PERSONALIZATION_PREFIX = 'dawamu_personalization_';
@@ -58,12 +60,14 @@ export const WALLPAPER_PRESETS = [
 ];
 
 export const DEFAULT_PERSONALIZATION = {
-  wallpaperId: 'dawamu_obsidian',
+  themeId: DEFAULT_THEME_CONFIG.themeId,
+  appearanceMode: DEFAULT_THEME_CONFIG.appearanceMode,
+  wallpaperId: 'theme_default',
   customWallpaperDataUrl: null,
   customWallpaperName: null,
   wallpaperFit: 'cover', // 'cover' | 'contain' | 'center'
   wallpaperDim: 20,      // 0 to 70 (%)
-  accentHex: '#C0A062',
+  accentHex: DEFAULT_THEME_CONFIG.accentHex,
   themeMode: 'dark'
 };
 
@@ -653,8 +657,19 @@ class OSState {
     const rootStyle = document.documentElement.style;
     const desktopEl = document.getElementById('desktop');
 
-    rootStyle.setProperty('--primary', pers.accentHex || '#C0A062');
-    rootStyle.setProperty('--dm-accent', pers.accentHex || '#C0A062');
+    const hasExplicitWallpaper =
+      (pers.wallpaperId === 'custom' && Boolean(pers.customWallpaperDataUrl)) ||
+      (pers.wallpaperId && pers.wallpaperId !== 'theme_default' && pers.wallpaperId !== 'dawamu_obsidian');
+
+    // Commit full design-token theme via ThemeEngine
+    themeEngine.commit(
+      {
+        themeId: pers.themeId || DEFAULT_THEME_CONFIG.themeId,
+        appearanceMode: pers.appearanceMode || pers.themeMode || DEFAULT_THEME_CONFIG.appearanceMode,
+        accentHex: pers.accentHex || getThemePreset(pers.themeId).defaultAccent
+      },
+      { animate: true, hasCustomWallpaper: hasExplicitWallpaper }
+    );
 
     if (pers.wallpaperId === 'custom' && pers.customWallpaperDataUrl) {
       const dim = typeof pers.wallpaperDim === 'number' ? Math.max(0, Math.min(80, pers.wallpaperDim)) / 100 : 0.2;
@@ -662,20 +677,24 @@ class OSState {
       const sizeValue = fit === 'contain' ? 'contain' : (fit === 'center' ? 'auto' : 'cover');
       const safeUrl = String(pers.customWallpaperDataUrl).replace(/"/g, '\\"');
       const bgCss = dim > 0
-        ? `linear-gradient(rgba(2, 6, 23, ${dim}), rgba(2, 6, 23, ${Math.min(0.85, dim + 0.1)})), url("${safeUrl}") center / ${sizeValue} no-repeat fixed, #030712`
-        : `url("${safeUrl}") center / ${sizeValue} no-repeat fixed, #030712`;
+        ? `linear-gradient(rgba(2, 6, 23, ${dim}), rgba(2, 6, 23, ${Math.min(0.85, dim + 0.1)})), url("${safeUrl}") center / ${sizeValue} no-repeat fixed, var(--dm-bg-deep)`
+        : `url("${safeUrl}") center / ${sizeValue} no-repeat fixed, var(--dm-bg-deep)`;
       rootStyle.setProperty('--desktop-bg', bgCss);
       if (desktopEl) {
         desktopEl.style.background = bgCss;
         desktopEl.dataset.wallpaperId = 'custom';
       }
-    } else {
-      const wp = WALLPAPER_PRESETS.find(w => w.id === pers.wallpaperId) || WALLPAPER_PRESETS[0];
-      rootStyle.setProperty('--desktop-bg', wp.bgCss);
-      if (desktopEl) {
-        desktopEl.style.background = wp.bgCss;
-        desktopEl.dataset.wallpaperId = wp.id;
+    } else if (hasExplicitWallpaper) {
+      const wp = WALLPAPER_PRESETS.find(w => w.id === pers.wallpaperId);
+      if (wp) {
+        rootStyle.setProperty('--desktop-bg', wp.bgCss);
+        if (desktopEl) {
+          desktopEl.style.background = wp.bgCss;
+          desktopEl.dataset.wallpaperId = wp.id;
+        }
       }
+    } else if (desktopEl) {
+      desktopEl.dataset.wallpaperId = 'theme_default';
     }
 
     this.applyDisplaySettings();
