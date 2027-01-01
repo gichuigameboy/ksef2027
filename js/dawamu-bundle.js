@@ -27110,7 +27110,7 @@ function createEduGuardApp(student = null, options = {}) {
 
         <!-- Backend Connectivity & Profile -->
         <div class="flex items-center gap-2.5 text-xs">
-          <button id="eduguard-retry-conn-btn" type="button" class="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-lg cursor-pointer transition-colors" style="background: #232323; border: 1px solid rgba(255,255,255,0.09); color: ${isBackendOnline ? '#6EE7B7' : '#D4D4D8'};" title="Check Dawamu AI backend connection (localhost:8000)">
+          <button id="eduguard-retry-conn-btn" type="button" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg cursor-pointer transition-colors" style="background: #232323; border: 1px solid rgba(255,255,255,0.09); color: ${isBackendOnline ? '#6EE7B7' : '#D4D4D8'};" title="Check Dawamu AI backend connection (localhost:8000)">
             <span class="w-2 h-2 rounded-full" style="background: ${isBackendOnline ? '#34D399' : '#E5A93C'};"></span>
             <span class="text-[11px] font-medium">${isCheckingBackend ? 'Checking server…' : (isBackendOnline ? 'AI Backend Online · :8000' : 'AI Backend Offline · Retry')}</span>
           </button>
@@ -28482,7 +28482,7 @@ function createEduGuardApp(student = null, options = {}) {
                       </div>
                     ` : ''}
                     ${s.checkQuestion ? `
-                      <div class="p-3 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-2" style="background: #282621; border: 1px solid rgba(192,160,98,0.25);">
+                      <div class="p-3 rounded-xl flex flex-col md:flex-row md:items-center justify-between gap-2" style="background: #282621; border: 1px solid rgba(192,160,98,0.25);">
                         <div>
                           <div class="text-[10px] font-semibold uppercase tracking-wider" style="color: #C0A062;">Check Your Understanding</div>
                           <div class="text-white mt-0.5 selectable-text">${esc(s.checkQuestion)}</div>

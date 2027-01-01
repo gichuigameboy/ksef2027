@@ -68,7 +68,7 @@ function createWindow() {
     titleBarStyle: 'hidden',
     kiosk:      isKioskMode,
     fullscreen: true,
-    backgroundColor: '#020c07',
+    backgroundColor: '#1A1A1A',
     show: false,
     webPreferences: {
       preload:         path.join(__dirname, 'preload.js'),
